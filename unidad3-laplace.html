@@ -1,0 +1,854 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad III: Solución de Circuitos por Laplace - FPUNE (8316)</title>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #f4a261;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+      position: relative;
+    }
+
+    .back-link {
+      display: inline-block;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    header .inst {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    header h1 {
+      font-size: 1.95rem;
+      margin: 0.35rem 0;
+    }
+
+    header .meta {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 1.8rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      background: var(--card-bg);
+      padding: 0.6rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    }
+
+    .tab-btn {
+      flex: 1 1 200px;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: #eef2f6;
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--secondary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(29, 93, 155, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      color: var(--primary);
+      font-size: 1.3rem;
+      margin-bottom: 0.6rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    .card h3 {
+      color: var(--secondary);
+      font-size: 1.08rem;
+      margin: 1rem 0 0.4rem;
+    }
+
+    .subtitle-code {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--secondary);
+      padding: 0.9rem 1.1rem;
+      border-radius: 6px;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-size: 1.08rem;
+      margin: 0.8rem 0;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.8rem;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafbfc;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .control-group input[type="range"],
+    .control-group select {
+      width: 100%;
+      padding: 0.45rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+    }
+
+    .canvas-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .badge-regime {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+    }
+
+    .regime-sub { background: #dbeafe; color: #1e40af; }
+    .regime-crit { background: #dcfce7; color: #166534; }
+    .regime-sobre { background: #fef3c7; color: #92400e; }
+
+    .step-list {
+      padding-left: 1.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .step-list li {
+      margin-bottom: 0.45rem;
+      font-size: 0.94rem;
+    }
+
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: #fafbfc;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .quiz-btn {
+      text-align: left;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background 0.15s;
+    }
+
+    .quiz-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.5rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="back-link">← Volver al Programa de Circuitos Eléctricos II</a>
+    <div class="inst">Universidad Nacional del Este · Facultad Politécnica · Código 8316</div>
+    <h1>Unidad III: Solución de Circuitos por Laplace</h1>
+    <div class="meta">Docente: Ing. Alejandro Benítez · Ingeniería Eléctrica · Plan 2017 (V2 - 2022)</div>
+  </header>
+
+  <main class="container">
+    <!-- Navegación por secciones del programa -->
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="openTab('tab1', this)">3.1 – 3.4 Fundamentos y Teoremas</button>
+      <button class="tab-btn" onclick="openTab('tab2', this)">3.5 – 3.6 Circuitos en el Dominio s</button>
+      <button class="tab-btn" onclick="openTab('tab3', this)">3.7 – 3.8 Función de Transferencia y 2° Orden</button>
+      <button class="tab-btn" onclick="openTab('tab4', this)">Autoevaluación de Cátedra</button>
+    </nav>
+
+    <!-- PESTAÑA 1: 3.1 a 3.4 -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <span class="subtitle-code">Contenidos 3.1 y 3.2</span>
+        <h2>3.1 Introducción e Interpretación de la Transformada de Laplace</h2>
+        <p>La <strong>Transformada de Laplace unilateral</strong> convierte ecuaciones diferenciales e integro-diferenciales en el dominio del tiempo (<i>t</i>) en ecuaciones algebraicas en el dominio de la frecuencia compleja <i>s = σ + jω</i>, incorporando automáticamente las condiciones iniciales en <i>t = 0⁻</i>.</p>
+        <div class="formula-box">
+          F(s) = ℒ{f(t)} = ∫<sub>0⁻</sub><sup>∞</sup> f(t) · e<sup>−st</sup> dt &nbsp;&nbsp;|&nbsp;&nbsp; s = σ + jω &nbsp;[rad/s]
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Función en el Tiempo f(t), t ≥ 0</th>
+              <th>Transformada de Laplace F(s)</th>
+              <th>Región de Convergencia</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Impulso unitario: δ(t)</td>
+              <td>1</td>
+              <td>Todo el plano s</td>
+            </tr>
+            <tr>
+              <td>Escalón unitario: u(t)</td>
+              <td>1 / s</td>
+              <td>Re(s) &gt; 0</td>
+            </tr>
+            <tr>
+              <td>Rampa unitaria: t · u(t)</td>
+              <td>1 / s²</td>
+              <td>Re(s) &gt; 0</td>
+            </tr>
+            <tr>
+              <td>Exponencial: e<sup>−at</sup> · u(t)</td>
+              <td>1 / (s + a)</td>
+              <td>Re(s) &gt; −a</td>
+            </tr>
+            <tr>
+              <td>Seno amortiguado: e<sup>−at</sup> sen(ωt) · u(t)</td>
+              <td>ω / [(s + a)² + ω²]</td>
+              <td>Re(s) &gt; −a</td>
+            </tr>
+            <tr>
+              <td>Coseno amortiguado: e<sup>−at</sup> cos(ωt) · u(t)</td>
+              <td>(s + a) / [(s + a)² + ω²]</td>
+              <td>Re(s) &gt; −a</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <span class="subtitle-code">Contenidos 3.3 y 3.4</span>
+        <h2>3.3 Teoremas Fundamentales y 3.4 Ecuaciones Diferenciales</h2>
+        <p>Selecciona un teorema o propiedad para visualizar su expresión matemática y su aplicación directa en la resolución de ecuaciones diferenciales de circuitos:</p>
+
+        <div class="control-group" style="margin-top: 0.8rem;">
+          <label for="theoremSelect">Seleccionar Teorema / Propiedad:</label>
+          <select id="theoremSelect" onchange="updateTheorem()">
+            <option value="derivada">1. Derivación en el tiempo (condiciones iniciales)</option>
+            <option value="integral">2. Integración en el tiempo</option>
+            <option value="desplazamiento_t">3. Desplazamiento en el tiempo (retardo)</option>
+            <option value="desplazamiento_s">4. Desplazamiento en frecuencia (amortiguamiento)</option>
+            <option value="valor_inicial">5. Teorema del Valor Inicial</option>
+            <option value="valor_final">6. Teorema del Valor Final</option>
+          </select>
+        </div>
+
+        <div id="theoremDetail" class="result-box"></div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: 3.5 y 3.6 -->
+    <section id="tab2" class="tab-panel">
+      <div class="card">
+        <span class="subtitle-code">Contenidos 3.5 y 3.6</span>
+        <h2>3.5 – 3.6 Transformación y Resolución de Circuitos en el Dominio de Laplace</h2>
+        <p>Para transformar una red eléctrica al dominio <i>s</i>, se sustituyen fuentes, elementos pasivos y condiciones iniciales por sus impedancias operacionales y fuentes equivalentes:</p>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Elemento</th>
+              <th>Relación en el Tiempo</th>
+              <th>Impedancia Z(s)</th>
+              <th>Fuente Equivalente por Condición Inicial</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Resistor (R)</strong></td>
+              <td>v(t) = R · i(t)</td>
+              <td>R</td>
+              <td>No almacena energía (sin fuente inicial)</td>
+            </tr>
+            <tr>
+              <td><strong>Inductor (L)</strong></td>
+              <td>v(t) = L · di/dt</td>
+              <td>sL</td>
+              <td>Fuente de tensión en serie <strong>L·i(0⁻)</strong> (polaridad − a +) o fuente de corriente en paralelo <strong>i(0⁻)/s</strong></td>
+            </tr>
+            <tr>
+              <td><strong>Capacitor (C)</strong></td>
+              <td>i(t) = C · dv/dt</td>
+              <td>1 / (sC)</td>
+              <td>Fuente de tensión en serie <strong>v(0⁻)/s</strong> (polaridad + a −) o fuente de corriente en paralelo <strong>C·v(0⁻)</strong></td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Simulador Interactivo: Circuito RL Serie con Escalón y Condición Inicial</h2>
+        <p>Resuelve en el dominio de Laplace la corriente <i>i(t)</i> de un circuito RL serie excitado por un escalón <i>V₀·u(t)</i> con corriente inicial <i>i(0⁻)</i>:</p>
+        <div class="formula-box">
+          V₀/s + L·i(0⁻) = (R + sL)·I(s) &nbsp;⇒&nbsp; I(s) = (V₀/R)/s + [i(0⁻) − V₀/R] / (s + R/L)
+        </div>
+
+        <div class="grid-2" style="margin-top: 1rem;">
+          <div>
+            <div class="control-group">
+              <label>Tensión de entrada V₀: <span id="rlVVal">12 V</span></label>
+              <input type="range" id="rlV" min="0" max="24" step="1" value="12" oninput="updateRL()" />
+            </div>
+            <div class="control-group">
+              <label>Resistencia R: <span id="rlRVal">4 Ω</span></label>
+              <input type="range" id="rlR" min="1" max="20" step="1" value="4" oninput="updateRL()" />
+            </div>
+            <div class="control-group">
+              <label>Inductancia L: <span id="rlLVal">2 H</span></label>
+              <input type="range" id="rlL" min="0.5" max="10" step="0.5" value="2" oninput="updateRL()" />
+            </div>
+            <div class="control-group">
+              <label>Corriente inicial i(0⁻): <span id="rlI0Val">1.0 A</span></label>
+              <input type="range" id="rlI0" min="-3" max="5" step="0.5" value="1" oninput="updateRL()" />
+            </div>
+
+            <div class="result-box" id="rlMathOutput"></div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="rlCanvas" width="520" height="320"></canvas>
+            <small style="color: var(--muted);">Evolución temporal i(t) = Respuesta forzada + Respuesta natural</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: 3.7 y 3.8 -->
+    <section id="tab3" class="tab-panel">
+      <div class="card">
+        <span class="subtitle-code">Contenidos 3.7 y 3.8</span>
+        <h2>3.7 Función de Transferencia y 3.8 Ecuación de 2° Grado en el Denominador</h2>
+        <p>Con condiciones iniciales nulas, la <strong>Función de Transferencia H(s)</strong> relaciona la salida Y(s) con la entrada X(s). En un circuito RLC serie tomando la salida en el capacitor:</p>
+        <div class="formula-box">
+          H(s) = V<sub>C</sub>(s) / V<sub>in</sub>(s) = ω<sub>n</sub>² / (s² + 2ζω<sub>n</sub>s + ω<sub>n</sub>²) = (1/LC) / [s² + (R/L)s + 1/LC]
+        </div>
+
+        <div class="grid-2" style="margin-top: 1rem;">
+          <div>
+            <div class="control-group">
+              <label>Resistencia R: <span id="rlcRVal">4 Ω</span></label>
+              <input type="range" id="rlcR" min="0.5" max="25" step="0.5" value="4" oninput="updateRLC()" />
+            </div>
+            <div class="control-group">
+              <label>Inductancia L: <span id="rlcLVal">1.0 H</span></label>
+              <input type="range" id="rlcL" min="0.5" max="5" step="0.5" value="1" oninput="updateRLC()" />
+            </div>
+            <div class="control-group">
+              <label>Capacitancia C: <span id="rlcCVal">0.25 F</span></label>
+              <input type="range" id="rlcC" min="0.05" max="1" step="0.05" value="0.25" oninput="updateRLC()" />
+            </div>
+
+            <div class="result-box" id="rlcAnalysis"></div>
+          </div>
+
+          <div class="grid-2" style="grid-template-columns: 1fr;">
+            <div class="canvas-wrap">
+              <canvas id="stepCanvas" width="500" height="220"></canvas>
+              <small style="color: var(--muted);">Respuesta al escalón unitario v<sub>C</sub>(t)</small>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="poleCanvas" width="500" height="220"></canvas>
+              <small style="color: var(--muted);">Ubicación de Polos (×) en el Plano Complejo s (σ, jω)</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: AUTOEVALUACIÓN -->
+    <section id="tab4" class="tab-panel">
+      <div class="card">
+        <span class="subtitle-code">Verificación de Aprendizaje · Unidad III</span>
+        <h2>Ejercicios Rápidos de Comprensión</h2>
+
+        <div class="quiz-item">
+          <p><strong>1. (Punto 3.6)</strong> Al transformar al dominio de Laplace un inductor <i>L</i> con corriente inicial <i>i(0⁻)</i>, su modelo serie consiste en:</p>
+          <div class="quiz-options">
+            <button class="quiz-btn" onclick="checkQuiz(this, true, 'Correcto: v(t) = L·di/dt se transforma en V(s) = sL·I(s) − L·i(0⁻).')">a) Una impedancia sL en serie con una fuente de tensión L·i(0⁻).</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: 1/(sC) y v(0⁻)/s corresponden al capacitor.')">b) Una impedancia 1/(sC) en serie con una fuente v(0⁻)/s.</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: la fuente serie es L·i(0⁻), sin dividir por s.')">c) Una impedancia sL en serie con una fuente L·i(0⁻)/s.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>2. (Punto 3.7)</strong> ¿Qué condición indispensable debe cumplirse para definir la Función de Transferencia H(s) = Y(s)/X(s) de un circuito?</p>
+          <div class="quiz-options">
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: la excitación puede ser arbitraria; lo que se anula son las condiciones iniciales.')">a) Que la entrada x(t) sea siempre senoidal.</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, true, 'Correcto: H(s) describe exclusivamente la respuesta de estado cero (condiciones iniciales nulas).')">b) Que todas las condiciones iniciales del circuito sean iguales a cero.</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: H(s) aplica a circuitos con resistores, inductores y capacitores.')">c) Que el circuito no contenga elementos almacenadores de energía.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>3. (Punto 3.8)</strong> Si las raíces del denominador de 2° grado de H(s) son complejas conjugadas con parte real negativa (s = −α ± jω<sub>d</sub>), el circuito es:</p>
+          <div class="quiz-options">
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: el caso sobreamortiguado tiene dos polos reales distintos.')">a) Sobreamortiguado (ζ &gt; 1).</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: el caso críticamente amortiguado tiene dos polos reales iguales.')">b) Críticamente amortiguado (ζ = 1).</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, true, 'Correcto: 0 < ζ < 1 produce polos complejos conjugados en el semiplano izquierdo y respuesta oscilatoria amortiguada.')">c) Subamortiguado (0 &lt; ζ &lt; 1).</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Plataforma Educativa - Facultad Politécnica (FPUNE) · Ciudad del Este, Paraguay
+  </footer>
+
+  <script>
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'tab2') updateRL();
+      if (tabId === 'tab3') updateRLC();
+    }
+
+    const theorems = {
+      derivada: {
+        title: 'Derivación en el Tiempo',
+        formula: 'ℒ{ df(t)/dt } = s·F(s) − f(0⁻) &nbsp;&nbsp;|&nbsp;&nbsp; ℒ{ d²f(t)/dt² } = s²·F(s) − s·f(0⁻) − f'(0⁻)',
+        desc: 'Permite transformar ecuaciones diferenciales lineales de coeficientes constantes en polinomios en <i>s</i>, incorporando directamente las condiciones iniciales antes de la conmutación (t = 0⁻).'
+      },
+      integral: {
+        title: 'Integración en el Tiempo',
+        formula: 'ℒ{ ∫<sub>0⁻</sub><sup>t</sup> f(τ) dτ } = F(s)/s',
+        desc: 'Transforma la relación tensión-corriente integral del capacitor v(t) = (1/C)∫i(τ)dτ + v(0⁻) en V(s) = I(s)/(sC) + v(0⁻)/s.'
+      },
+      desplazamiento_t: {
+        title: 'Desplazamiento en el Tiempo (Retardo)',
+        formula: 'ℒ{ f(t − t₀)·u(t − t₀) } = e<sup>−s·t₀</sup> · F(s) &nbsp;(t₀ &gt; 0)',
+        desc: 'Fundamental para analizar pulsos rectangulares, trenes de ondas y conmutaciones retardadas en t = t₀.'
+      },
+      desplazamiento_s: {
+        title: 'Desplazamiento en Frecuencia',
+        formula: 'ℒ{ e<sup>−at</sup> · f(t) } = F(s + a)',
+        desc: 'Explica cómo el factor de amortiguamiento e<sup>−at</sup> desplaza los polos hacia la izquierda en el plano complejo s.'
+      },
+      valor_inicial: {
+        title: 'Teorema del Valor Inicial',
+        formula: 'f(0⁺) = lim<sub>t→0⁺</sub> f(t) = lim<sub>s→∞</sub> s·F(s)',
+        desc: 'Permite verificar el valor instantáneo de una tensión o corriente inmediatamente después de una conmutación sin antitransformar.'
+      },
+      valor_final: {
+        title: 'Teorema del Valor Final',
+        formula: 'f(∞) = lim<sub>t→∞</sub> f(t) = lim<sub>s→0</sub> s·F(s) &nbsp;(polos de s·F(s) en Re(s) &lt; 0)',
+        desc: 'Permite calcular el régimen permanente de corriente continua directamente desde F(s), siempre que el sistema sea estable.'
+      }
+    };
+
+    function updateTheorem() {
+      const key = document.getElementById('theoremSelect').value;
+      const t = theorems[key];
+      document.getElementById('theoremDetail').innerHTML = `
+        <strong>${t.title}</strong>
+        <div class="formula-box">${t.formula}</div>
+        <p style="font-size:0.94rem; color:var(--text);">${t.desc}</p>
+      `;
+    }
+
+    function updateRL() {
+      const V0 = parseFloat(document.getElementById('rlV').value);
+      const R = parseFloat(document.getElementById('rlR').value);
+      const L = parseFloat(document.getElementById('rlL').value);
+      const I0 = parseFloat(document.getElementById('rlI0').value);
+
+      document.getElementById('rlVVal').textContent = `${V0} V`;
+      document.getElementById('rlRVal').textContent = `${R} Ω`;
+      document.getElementById('rlLVal').textContent = `${L.toFixed(1)} H`;
+      document.getElementById('rlI0Val').textContent = `${I0.toFixed(1)} A`;
+
+      const Ifinal = V0 / R;
+      const tau = L / R;
+      const alpha = R / L;
+      const diff = I0 - Ifinal;
+
+      document.getElementById('rlMathOutput').innerHTML = `
+        <strong>Resultados Analíticos:</strong>
+        <ul class="step-list">
+          <li><strong>Corriente final (Valor Final):</strong> i(∞) = V₀/R = <strong>${Ifinal.toFixed(2)} A</strong></li>
+          <li><strong>Constante de tiempo:</strong> τ = L/R = <strong>${tau.toFixed(2)} s</strong> (polo en s = −${alpha.toFixed(2)})</li>
+          <li><strong>Solución en el tiempo:</strong><br>
+              i(t) = ${Ifinal.toFixed(2)} ${diff >= 0 ? '+' : '−'} ${Math.abs(diff).toFixed(2)}·e<sup>−${alpha.toFixed(2)}t</sup> A &nbsp;(t ≥ 0)
+          </li>
+        </ul>
+      `;
+
+      const canvas = document.getElementById('rlCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 48, padR = 20, padT = 20, padB = 34;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+      const tMax = Math.max(5 * tau, 2.5);
+
+      const yMin = Math.min(0, I0, Ifinal) - 0.8;
+      const yMax = Math.max(1, I0, Ifinal) + 0.8;
+
+      const toX = t => padL + (t / tMax) * plotW;
+      const toY = y => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // Cuadrícula y ejes
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let k = 0; k <= 5; k++) {
+        const gx = padL + (k / 5) * plotW;
+        ctx.beginPath(); ctx.moveTo(gx, padT); ctx.lineTo(gx, padT + plotH); ctx.stroke();
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px sans-serif';
+        ctx.fillText(((k / 5) * tMax).toFixed(1) + 's', gx - 10, H - 12);
+      }
+
+      // Línea cero
+      const yZero = toY(0);
+      ctx.strokeStyle = '#94a3b8';
+      ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(W - padR, yZero); ctx.stroke();
+
+      // Asíntota régimen permanente
+      const yInf = toY(Ifinal);
+      ctx.setLineDash([5, 5]);
+      ctx.strokeStyle = '#f4a261';
+      ctx.lineWidth = 1.5;
+      ctx.beginPath(); ctx.moveTo(padL, yInf); ctx.lineTo(W - padR, yInf); ctx.stroke();
+      ctx.setLineDash([]);
+      ctx.fillStyle = '#b45309';
+      ctx.fillText(`i(∞)=${Ifinal.toFixed(2)}A`, W - 85, yInf - 6);
+
+      // Curva i(t)
+      ctx.strokeStyle = '#1d5d9b';
+      ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px++) {
+        const t = (px / plotW) * tMax;
+        const it = Ifinal + (I0 - Ifinal) * Math.exp(-alpha * t);
+        const py = toY(it);
+        if (px === 0) ctx.moveTo(padL + px, py);
+        else ctx.lineTo(padL + px, py);
+      }
+      ctx.stroke();
+
+      // Punto inicial
+      ctx.fillStyle = '#0f2c59';
+      ctx.beginPath();
+      ctx.arc(toX(0), toY(I0), 4, 0, Math.PI * 2);
+      ctx.fill();
+      ctx.fillText(`i(0)=${I0.toFixed(1)}A`, padL + 8, toY(I0) - 8);
+    }
+
+    function updateRLC() {
+      const R = parseFloat(document.getElementById('rlcR').value);
+      const L = parseFloat(document.getElementById('rlcL').value);
+      const C = parseFloat(document.getElementById('rlcC').value);
+
+      document.getElementById('rlcRVal').textContent = `${R.toFixed(1)} Ω`;
+      document.getElementById('rlcLVal').textContent = `${L.toFixed(1)} H`;
+      document.getElementById('rlcCVal').textContent = `${C.toFixed(2)} F`;
+
+      const alpha = R / (2 * L);
+      const wn = 1 / Math.sqrt(L * C);
+      const zeta = alpha / wn;
+      const disc = alpha * alpha - wn * wn;
+
+      let regimeHTML = '';
+      let polesText = '';
+      let poles = [];
+
+      if (Math.abs(zeta - 1) < 0.015) {
+        regimeHTML = `<span class="badge-regime regime-crit">Críticamente Amortiguado (ζ ≈ 1)</span>`;
+        polesText = `s₁ = s₂ = −${alpha.toFixed(2)} (polo real doble)`;
+        poles = [{ re: -alpha, im: 0 }];
+      } else if (zeta < 1) {
+        const wd = Math.sqrt(wn * wn - alpha * alpha);
+        regimeHTML = `<span class="badge-regime regime-sub">Subamortiguado (0 &lt; ζ &lt; 1)</span>`;
+        polesText = `s₁,₂ = −${alpha.toFixed(2)} ± j${wd.toFixed(2)} (polos complejos conjugados)`;
+        poles = [{ re: -alpha, im: wd }, { re: -alpha, im: -wd }];
+      } else {
+        const sq = Math.sqrt(disc);
+        const s1 = -alpha + sq;
+        const s2 = -alpha - sq;
+        regimeHTML = `<span class="badge-regime regime-sobre">Sobreamortiguado (ζ &gt; 1)</span>`;
+        polesText = `s₁ = ${s1.toFixed(2)}, &nbsp; s₂ = ${s2.toFixed(2)} (polos reales distintos)`;
+        poles = [{ re: s1, im: 0 }, { re: s2, im: 0 }];
+      }
+
+      document.getElementById('rlcAnalysis').innerHTML = `
+        ${regimeHTML}
+        <ul class="step-list">
+          <li><strong>Denominador:</strong> s² + ${(2*alpha).toFixed(2)}s + ${(wn*wn).toFixed(2)} = 0</li>
+          <li><strong>Frecuencia natural (ω<sub>n</sub>):</strong> ${wn.toFixed(2)} rad/s</li>
+          <li><strong>Factor de amortiguamiento (ζ):</strong> ${zeta.toFixed(3)}</li>
+          <li><strong>Raíces (Polos):</strong> ${polesText}</li>
+        </ul>
+      `;
+
+      // Gráfico de respuesta al escalón
+      const sCanvas = document.getElementById('stepCanvas');
+      const sCtx = sCanvas.getContext('2d');
+      const W = sCanvas.width, H = sCanvas.height;
+      sCtx.clearRect(0, 0, W, H);
+
+      const padL = 42, padR = 16, padT = 16, padB = 26;
+      const pW = W - padL - padR, pH = H - padT - padB;
+      const tMax = Math.max(8 / wn, 4);
+      const yMax = 2.0;
+
+      const toX = t => padL + (t / tMax) * pW;
+      const toY = y => padT + pH - (y / yMax) * pH;
+
+      // Referencia 1.0
+      sCtx.setLineDash([4, 4]);
+      sCtx.strokeStyle = '#f4a261';
+      sCtx.beginPath(); sCtx.moveTo(padL, toY(1)); sCtx.lineTo(W - padR, toY(1)); sCtx.stroke();
+      sCtx.setLineDash([]);
+      sCtx.fillStyle = '#b45309';
+      sCtx.font = '11px sans-serif';
+      sCtx.fillText('1.0', 14, toY(1) + 4);
+
+      // Eje base
+      sCtx.strokeStyle = '#94a3b8';
+      sCtx.beginPath(); sCtx.moveTo(padL, toY(0)); sCtx.lineTo(W - padR, toY(0)); sCtx.stroke();
+
+      sCtx.strokeStyle = '#1d5d9b';
+      sCtx.lineWidth = 2.4;
+      sCtx.beginPath();
+      for (let px = 0; px <= pW; px++) {
+        const t = (px / pW) * tMax;
+        let y = 0;
+        if (Math.abs(zeta - 1) < 0.015) {
+          y = 1 - (1 + wn * t) * Math.exp(-wn * t);
+        } else if (zeta < 1) {
+          const wd = wn * Math.sqrt(1 - zeta * zeta);
+          y = 1 - Math.exp(-alpha * t) * (Math.cos(wd * t) + (alpha / wd) * Math.sin(wd * t));
+        } else {
+          const sq = Math.sqrt(disc);
+          const s1 = -alpha + sq;
+          const s2 = -alpha - sq;
+          y = 1 + (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s1 - s2);
+        }
+        const py = toY(y);
+        if (px === 0) sCtx.moveTo(padL + px, py);
+        else sCtx.lineTo(padL + px, py);
+      }
+      sCtx.stroke();
+
+      // Gráfico de Polos en Plano s
+      const pCanvas = document.getElementById('poleCanvas');
+      const pCtx = pCanvas.getContext('2d');
+      const PW = pCanvas.width, PH = pCanvas.height;
+      pCtx.clearRect(0, 0, PW, PH);
+
+      const originX = PW * 0.78;
+      const originY = PH * 0.5;
+      const scale = 18;
+
+      pCtx.strokeStyle = '#94a3b8';
+      pCtx.lineWidth = 1.2;
+      // Eje real σ
+      pCtx.beginPath(); pCtx.moveTo(15, originY); pCtx.lineTo(PW - 15, originY); pCtx.stroke();
+      // Eje imaginario jω
+      pCtx.beginPath(); pCtx.moveTo(originX, 12); pCtx.lineTo(originX, PH - 12); pCtx.stroke();
+
+      pCtx.fillStyle = '#64748b';
+      pCtx.font = '11px sans-serif';
+      pCtx.fillText('σ (Real)', 20, originY - 6);
+      pCtx.fillText('jω (Imag)', originX + 6, 22);
+
+      poles.forEach(p => {
+        const px = Math.max(20, originX + p.re * scale);
+        const py = Math.min(PH - 16, Math.max(16, originY - p.im * scale));
+        pCtx.strokeStyle = '#b91c1c';
+        pCtx.lineWidth = 2.4;
+        const r = 6;
+        pCtx.beginPath();
+        pCtx.moveTo(px - r, py - r); pCtx.lineTo(px + r, py + r);
+        pCtx.moveTo(px - r, py + r); pCtx.lineTo(px + r, py - r);
+        pCtx.stroke();
+      });
+    }
+
+    function checkQuiz(btn, isCorrect, msg) {
+      const box = btn.closest('.quiz-item');
+      const fb = box.querySelector('.quiz-feedback');
+      fb.textContent = msg;
+      fb.style.color = isCorrect ? 'var(--success)' : 'var(--danger)';
+    }
+
+    updateTheorem();
+    updateRL();
+    updateRLC();
+  </script>
+</body>
+</html>
