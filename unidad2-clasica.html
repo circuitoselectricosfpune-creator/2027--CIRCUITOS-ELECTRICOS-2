@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad II — Solución Clásica de Circuitos | Circuitos Eléctricos II (FPUNE)</title>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #f4a261;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    header a {
+      color: #fde68a;
+      text-decoration: none;
+      font-size: 0.9rem;
+      display: inline-block;
+      margin-bottom: 0.5rem;
+    }
+
+    header h1 { font-size: 1.9rem; }
+    header p { opacity: 0.9; font-size: 0.95rem; margin-top: 0.3rem; }
+
+    .container {
+      max-width: 1000px;
+      margin: 2rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+    }
+
+    .card h2 {
+      color: var(--primary);
+      font-size: 1.15rem;
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    label {
+      display: block;
+      font-size: 0.88rem;
+      color: var(--muted);
+      margin-top: 0.7rem;
+      font-weight: 600;
+    }
+
+    select, input {
+      width: 100%;
+      padding: 0.55rem 0.7rem;
+      margin-top: 0.25rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.95rem;
+      color: var(--text);
+      background: #fff;
+    }
+
+    .result-box {
+      margin-top: 1.1rem;
+      padding: 1rem;
+      border-radius: 8px;
+      background: #eff6ff;
+      border: 1px solid #bfdbfe;
+    }
+
+    .result-box .formula {
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 0.98rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin-top: 0.3rem;
+    }
+
+    .summary-list {
+      list-style: none;
+      margin-top: 0.5rem;
+    }
+
+    .summary-list li {
+      padding: 0.55rem 0;
+      border-bottom: 1px solid var(--border);
+      font-size: 0.92rem;
+    }
+
+    .summary-list li:last-child { border-bottom: none; }
+  </style>
+</head>
+<body>
+  <header>
+    <a href="index.html">← Volver al inicio del curso</a>
+    <h1>Unidad II: Solución Clásica de Circuitos</h1>
+    <p>Circuitos Eléctricos II · FPUNE · Ing. Alejandro Benítez</p>
+  </header>
+
+  <main class="container">
+    <div class="grid">
+      <section class="card">
+        <h2>Simulador de Respuesta de 1.er Orden</h2>
+
+        <label for="circuitType">Tipo de circuito y régimen</label>
+        <select id="circuitType" onchange="updateLabelsAndCalc()">
+          <option value="rc_charge">RC serie — Carga (v_C(t))</option>
+          <option value="rc_discharge">RC serie — Descarga libre (v_C(t))</option>
+          <option value="rl_energize">RL serie — Conexión a fuente (i_L(t))</option>
+          <option value="rl_decay">RL serie — Decaimiento libre (i_L(t))</option>
+        </select>
+
+        <label id="rLabel" for="rVal">Resistencia R (Ω)</label>
+        <input id="rVal" type="number" step="any" min="0.0001" value="1000" oninput="calculate()" />
+
+        <label id="xcLabel" for="xcVal">Capacitancia C (μF)</label>
+        <input id="xcVal" type="number" step="any" min="0.0001" value="10" oninput="calculate()" />
+
+        <label id="y0Label" for="y0Val">Condición inicial y(0⁺)</label>
+        <input id="y0Val" type="number" step="any" value="0" oninput="calculate()" />
+
+        <label id="yInfLabel" for="yInfVal">Valor final / estado estable y(∞)</label>
+        <input id="yInfVal" type="number" step="any" value="12" oninput="calculate()" />
+
+        <div class="result-box" id="output"></div>
+      </section>
+
+      <section class="card">
+        <h2>Fórmula General y Conceptos Clave</h2>
+        <ul class="summary-list">
+          <li><strong>Ecuación general:</strong> y(t) = y(∞) + [y(0⁺) − y(∞)] · e^(−t/τ) para t ≥ 0.</li>
+          <li><strong>Constante de tiempo (τ):</strong> En circuitos RC es τ = R·C; en circuitos RL es τ = L/R. Indica el tiempo para llegar al ~63,2% del cambio total en respuesta escalón.</li>
+          <li><strong>Continuidad en el conmutador:</strong> Sin fuentes impulsivas, v_C(0⁻) = v_C(0⁺) y i_L(0⁻) = i_L(0⁺).</li>
+          <li><strong>Estado estable (t → ∞) en CC:</strong> Un capacitor ideal se comporta como circuito abierto y un inductor ideal como cortocircuito.</li>
+        </ul>
+      </section>
+    </div>
+  </main>
+
+  <script>
+    function fmt(n, decimals = 4) {
+      if (!Number.isFinite(n)) return "0";
+      const rounded = Number(n.toFixed(decimals));
+      return Object.is(rounded, -0) ? "0" : rounded.toString();
+    }
+
+    function updateLabelsAndCalc() {
+      const mode = document.getElementById("circuitType").value;
+      const xcLabel = document.getElementById("xcLabel");
+      const y0Label = document.getElementById("y0Label");
+      const yInfLabel = document.getElementById("yInfLabel");
+      const y0Input = document.getElementById("y0Val");
+      const yInfInput = document.getElementById("yInfVal");
+
+      if (mode === "rc_charge") {
+        xcLabel.textContent = "Capacitancia C (μF)";
+        y0Label.textContent = "Tensión inicial v_C(0⁺) (V)";
+        yInfLabel.textContent = "Tensión final v_C(∞) (V)";
+        if (parseFloat(yInfInput.value) === 0) yInfInput.value = "12";
+      } else if (mode === "rc_discharge") {
+        xcLabel.textContent = "Capacitancia C (μF)";
+        y0Label.textContent = "Tensión inicial v_C(0⁺) (V)";
+        yInfLabel.textContent = "Tensión final v_C(∞) (V)";
+        if (parseFloat(y0Input.value) === 0) y0Input.value = "12";
+        yInfInput.value = "0";
+      } else if (mode === "rl_energize") {
+        xcLabel.textContent = "Inductancia L (mH)";
+        y0Label.textContent = "Corriente inicial i_L(0⁺) (A)";
+        yInfLabel.textContent = "Corriente final i_L(∞) (A)";
+        if (parseFloat(yInfInput.value) === 0) yInfInput.value = "0.012";
+      } else if (mode === "rl_decay") {
+        xcLabel.textContent = "Inductancia L (mH)";
+        y0Label.textContent = "Corriente inicial i_L(0⁺) (A)";
+        yInfLabel.textContent = "Corriente final i_L(∞) (A)";
+        if (parseFloat(y0Input.value) === 0) y0Input.value = "0.012";
+        yInfInput.value = "0";
+      }
+      calculate();
+    }
+
+    function calculate() {
+      const mode = document.getElementById("circuitType").value;
+      const R = parseFloat(document.getElementById("rVal").value) || 0;
+      const rawXL = parseFloat(document.getElementById("xcVal").value) || 0;
+      const y0 = parseFloat(document.getElementById("y0Val").value) || 0;
+      const yInf = parseFloat(document.getElementById("yInfVal").value) || 0;
+      const out = document.getElementById("output");
+
+      if (R <= 0 || rawXL <= 0) {
+        out.innerHTML = "<div>Ingresa valores positivos mayores que cero para R y C/L.</div>";
+        return;
+      }
+
+      let tau = 0;
+      let unit = "V";
+      let sym = "v_C(t)";
+
+      if (mode === "rc_charge" || mode === "rc_discharge") {
+        const C = rawXL * 1e-6;
+        tau = R * C;
+        unit = "V";
+        sym = "v_C(t)";
+      } else {
+        const L = rawXL * 1e-3;
+        tau = L / R;
+        unit = "A";
+        sym = "i_L(t)";
+      }
+
+      const diff = y0 - yInf;
+      const tauMs = tau * 1000;
+      const settling5TauMs = 5 * tauMs;
+
+      out.innerHTML = `
+        <div><strong>Constante de tiempo τ:</strong> ${fmt(tau, 6)} s (${fmt(tauMs, 3)} ms)</div>
+        <div><strong>Tiempo de establecimiento (~5τ):</strong> ${fmt(5 * tau, 6)} s (${fmt(settling5TauMs, 3)} ms)</div>
+        <div class="formula">${sym} = ${fmt(yInf)} + (${fmt(diff)})·e^(−t / ${fmt(tau, 6)}) [${unit}]</div>
+      `;
+    }
+
+    updateLabelsAndCalc();
+  </script>
+</body>
+</html>
