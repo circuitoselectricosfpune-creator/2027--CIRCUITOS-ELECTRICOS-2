@@ -17,7 +17,11 @@
       --success: #15803d;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
@@ -70,7 +74,7 @@
       border-radius: 10px;
       border: 1px solid var(--border);
       margin-bottom: 2rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
     }
 
     .info-item strong {
@@ -104,7 +108,7 @@
       flex-direction: column;
       justify-content: space-between;
       transition: transform 0.2s, box-shadow 0.2s;
-      box-shadow: 0 2px 5px rgba(0,0,0,0.03);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
     }
 
     .card:hover {
@@ -122,8 +126,15 @@
       width: fit-content;
     }
 
-    .badge-active { background: #dcfce7; color: var(--success); }
-    .badge-soon { background: #f1f5f9; color: var(--muted); }
+    .badge-active {
+      background: #dcfce7;
+      color: var(--success);
+    }
+
+    .badge-soon {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
 
     .card h3 {
       color: var(--primary);
@@ -153,7 +164,9 @@
       color: white;
     }
 
-    .btn-primary:hover { background: var(--primary); }
+    .btn-primary:hover {
+      background: var(--primary);
+    }
 
     .btn-disabled {
       background: #e2e8f0;
@@ -179,9 +192,12 @@
       justify-content: space-between;
       align-items: center;
       font-size: 0.95rem;
+      gap: 1rem;
     }
 
-    .lab-list li:last-child { border-bottom: none; }
+    .lab-list li:last-child {
+      border-bottom: none;
+    }
 
     footer {
       text-align: center;
@@ -203,7 +219,7 @@
     <section class="info-bar">
       <div class="info-item"><strong>Plan Curricular</strong>Plan de Estudio 2017 (V2 - 2022)</div>
       <div class="info-item"><strong>Carga Horaria</strong>75 Horas (60h Teoría / 15h Lab)</div>
-      <div class="info-item"><strong>Ubicación</strong>5° Semestre · Prerrequisito: 8226</div>
+      <div class="info-item"><strong>Ubicación</strong>3° a 5° Semestre · Prerrequisito: 8226</div>
       <div class="info-item"><strong>Modalidad</strong>Material Interactivo de Cátedra</div>
     </section>
 
@@ -214,60 +230,59 @@
         <div>
           <span class="badge badge-active">Disponible</span>
           <h3>Unidad I: Funciones Singulares</h3>
-          <p>Escalón unitario u(t), rampa r(t), impulso δ(t), variación de amplitud, desplazamiento temporal y representación de señales por tramos.</p>
+          <p>Escalón unitario, rampa unitaria e impulso unitario (variación de amplitud y desplazamiento temporal), propiedad de muestreo del impulso y representación de funciones como suma de funciones singulares.</p>
         </div>
         <a href="unidad1-singulares.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
       </article>
 
       <!-- Unidad II -->
-      <a href="unidad2-laplace.html">Unidad 2: Transformada de Laplace</a>
       <article class="card">
         <div>
           <span class="badge badge-soon">Próximamente</span>
           <h3>Unidad II: Solución Clásica de Circuitos</h3>
-          <p>Respuesta libre y forzada en circuitos RL y RC, constante de tiempo (τ), condiciones iniciales/finales y conservación del momento eléctrico.</p>
+          <p>Respuesta libre y constante de tiempo en circuitos RL y RC, respuesta a funciones singulares, equivalentes de Thévenin/Norton para elementos almacenadores, condiciones iniciales/finales (CC), ecuaciones diferenciales, conservación del momento eléctrico y simulación por computadora.</p>
         </div>
-        <a href="unidad2-clasica.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        <a href="#" class="btn btn-disabled" aria-disabled="true">En preparación</a>
       </article>
 
       <!-- Unidad III -->
       <article class="card">
         <div>
           <span class="badge badge-soon">Próximamente</span>
-          <h3>Unidad III: Solución por Laplace</h3>
-          <p>Transformada de Laplace aplicada a redes, circuitos transformados, funciones de transferencia y análisis de sistemas de 2° orden.</p>
+          <h3>Unidad III: Solución de Circuitos por Laplace</h3>
+          <p>Transformada de Laplace y sus teoremas, solución de ecuaciones diferenciales, análisis de circuitos en el dominio de Laplace, funciones de transferencia y significado de la ecuación de 2° grado en el denominador.</p>
         </div>
-        <a href="#" class="btn btn-disabled">En preparación</a>
+        <a href="#" class="btn btn-disabled" aria-disabled="true">En preparación</a>
       </article>
 
       <!-- Unidad IV -->
       <article class="card">
         <div>
           <span class="badge badge-soon">Próximamente</span>
-          <h3>Unidad IV: Respuesta en Frecuencia</h3>
-          <p>Polos y ceros, ganancia en decibelios (dB) y trazado asintótico/exacto de Diagramas de Bode de módulo y fase.</p>
+          <h3>Unidad IV: Respuestas en Frecuencia</h3>
+          <p>Funciones de transferencia (F.T.), polos y ceros, gráficos de módulo y fase, y diagramas de Bode (decibeles, diagramas logarítmicos de módulo y fase, diagramas completos y análisis del comportamiento de circuitos).</p>
         </div>
-        <a href="#" class="btn btn-disabled">En preparación</a>
+        <a href="#" class="btn btn-disabled" aria-disabled="true">En preparación</a>
       </article>
 
       <!-- Unidad V -->
       <article class="card">
         <div>
           <span class="badge badge-soon">Próximamente</span>
-          <h3>Unidad V: Serie de Fourier</h3>
-          <p>Desarrollo trigonométrico y exponencial de ondas periódicas, simetrías, espectro discreto, valor eficaz (RMS) y respuesta de circuitos.</p>
+          <h3>Unidad V: Aplicación de la Serie de Fourier a Circuitos Eléctricos</h3>
+          <p>Serie de Fourier de funciones periódicas, valor eficaz, espectro de frecuencias, influencia de armónicas de alta orden, simplificación para ondas simétricas, respuesta de circuitos a entradas periódicas, serie compleja (exponencial) y forma numérica.</p>
         </div>
-        <a href="#" class="btn btn-disabled">En preparación</a>
+        <a href="#" class="btn btn-disabled" aria-disabled="true">En preparación</a>
       </article>
 
       <!-- Unidad VI -->
       <article class="card">
         <div>
           <span class="badge badge-soon">Próximamente</span>
-          <h3>Unidad VI: Cuadripolos (Red de 2 Puertos)</h3>
-          <p>Cálculo e interpretación de parámetros de impedancia (Z), admitancia (Y), híbridos (h) y modelado de circuitos equivalentes.</p>
+          <h3>Unidad VI: Cuadripolos. Red de dos Puertos</h3>
+          <p>Red de dos puertos, parámetros de admitancia (Y), impedancia (Z) e híbridos (h), y modelado de circuitos equivalentes con los diferentes parámetros.</p>
         </div>
-        <a href="#" class="btn btn-disabled">En preparación</a>
+        <a href="#" class="btn btn-disabled" aria-disabled="true">En preparación</a>
       </article>
     </section>
 
