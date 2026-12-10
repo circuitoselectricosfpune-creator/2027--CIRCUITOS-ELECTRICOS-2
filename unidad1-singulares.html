@@ -1,0 +1,573 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad I: Funciones Singulares - Circuitos Eléctricos II</title>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #e76f51;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #cbd5e1;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.5;
+    }
+
+    nav {
+      background: var(--primary);
+      color: white;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    nav a {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1180px;
+      margin: 1.5rem auto;
+      padding: 0 1rem;
+    }
+
+    .title-box {
+      margin-bottom: 1.2rem;
+    }
+
+    .title-box h1 {
+      color: var(--primary);
+      font-size: 1.65rem;
+    }
+
+    .title-box p {
+      color: var(--muted);
+      font-size: 0.95rem;
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 380px 1fr;
+      gap: 1.25rem;
+    }
+
+    @media (max-width: 900px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin-bottom: 0.8rem;
+      border-bottom: 1px solid #e2e8f0;
+      padding-bottom: 0.4rem;
+    }
+
+    .presets {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.45rem;
+      margin-bottom: 1rem;
+    }
+
+    .btn-preset {
+      background: #e0f2fe;
+      color: #0369a1;
+      border: 1px solid #bae6fd;
+      padding: 0.35rem 0.65rem;
+      border-radius: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-preset:hover { background: #bae6fd; }
+
+    .add-form {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+      background: #f8fafc;
+      padding: 0.8rem;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      margin-bottom: 1rem;
+    }
+
+    .add-form .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.2rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.45rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+    }
+
+    .btn-add {
+      background: var(--secondary);
+      color: white;
+      border: none;
+      padding: 0.6rem;
+      border-radius: 6px;
+      font-weight: 600;
+      cursor: pointer;
+      width: 100%;
+    }
+
+    .btn-add:hover { background: var(--primary); }
+
+    .term-list {
+      max-height: 290px;
+      overflow-y: auto;
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
+    .term-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background: #f1f5f9;
+      padding: 0.5rem 0.75rem;
+      border-radius: 6px;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-size: 1.05rem;
+    }
+
+    .term-controls {
+      display: flex;
+      gap: 0.35rem;
+      align-items: center;
+    }
+
+    .btn-del {
+      background: #fee2e2;
+      color: #b91c1c;
+      border: none;
+      border-radius: 4px;
+      padding: 0.2rem 0.5rem;
+      cursor: pointer;
+      font-weight: bold;
+    }
+
+    .equation-box {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-family: 'Cambria Math', 'Courier New', monospace;
+      font-size: 1.15rem;
+      margin-bottom: 1rem;
+      overflow-x: auto;
+    }
+
+    canvas {
+      width: 100%;
+      height: 410px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      gap: 1.2rem;
+      font-size: 0.85rem;
+      margin-top: 0.6rem;
+      color: var(--muted);
+      flex-wrap: wrap;
+    }
+
+    .dot {
+      display: inline-block;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      margin-right: 5px;
+      vertical-align: middle;
+    }
+
+    .quiz-section {
+      margin-top: 1.5rem;
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+    }
+
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 0.6rem;
+      margin-top: 0.8rem;
+    }
+
+    .quiz-btn {
+      padding: 0.6rem;
+      border: 1px solid var(--border);
+      background: #f8fafc;
+      border-radius: 6px;
+      cursor: pointer;
+      font-family: 'Cambria Math', serif;
+      font-size: 1rem;
+    }
+
+    .quiz-btn:hover { background: #e2e8f0; }
+    .feedback { margin-top: 0.7rem; font-weight: 600; font-size: 0.92rem; }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span><strong>FPUNE · Circuitos Eléctricos II (8316)</strong> — Unidad I</span>
+    <a href="index.html">← Volver al Menú Principal</a>
+  </nav>
+
+  <div class="container">
+    <div class="title-box">
+      <h1>Simulador de Funciones Singulares: u(t), r(t) y δ(t)</h1>
+      <p>Construye señales combinando amplitud (A) y desplazamiento temporal (t₀) para visualizar la forma de onda resultante f(t).</p>
+    </div>
+
+    <div class="layout">
+      <!-- Panel de Control -->
+      <aside class="panel">
+        <h2>1. Ejemplos Rápidos</h2>
+        <div class="presets">
+          <button class="btn-preset" onclick="loadPreset('pulso')">Pulso Rectangular</button>
+          <button class="btn-preset" onclick="loadPreset('triangulo')">Pulso Triangular</button>
+          <button class="btn-preset" onclick="loadPreset('trapecio')">Señal Trapezoidal</button>
+          <button class="btn-preset" onclick="loadPreset('impulsos')">Escalón + Impulso</button>
+          <button class="btn-preset" onclick="clearTerms()">Limpiar todo</button>
+        </div>
+
+        <h2>2. Agregar Término Singular</h2>
+        <div class="add-form">
+          <div class="full">
+            <label for="funcType">Tipo de Función</label>
+            <select id="funcType">
+              <option value="u">Escalón unitario: A · u(t - t₀)</option>
+              <option value="r">Rampa unitaria: A · r(t - t₀)</option>
+              <option value="d">Impulso unitario: A · δ(t - t₀)</option>
+            </select>
+          </div>
+          <div>
+            <label for="ampInput">Amplitud / Pendiente (A)</label>
+            <input type="number" id="ampInput" value="5" step="0.5" />
+          </div>
+          <div>
+            <label for="shiftInput">Desplazamiento t₀ (s)</label>
+            <input type="number" id="shiftInput" value="1" step="0.5" />
+          </div>
+          <div class="full">
+            <button class="btn-add" onclick="addTerm()">+ Agregar a f(t)</button>
+          </div>
+        </div>
+
+        <h2>3. Términos Activos</h2>
+        <div id="termList" class="term-list"></div>
+      </aside>
+
+      <!-- Panel Gráfico -->
+      <section class="panel">
+        <h2>Expresión Analítica Resultante</h2>
+        <div id="equationDisplay" class="equation-box">f(t) = 0</div>
+
+        <canvas id="signalCanvas" width="760" height="410"></canvas>
+
+        <div class="legend">
+          <span><i class="dot" style="background:#1d5d9b;"></i>Señal continua / por tramos f(t)</span>
+          <span><i class="dot" style="background:#dc2626;"></i>Impulso de Dirac δ(t - t₀) (flecha indica peso/área)</span>
+          <span><i class="dot" style="background:#94a3b8;"></i>Componentes individuales punteadas</span>
+        </div>
+      </section>
+    </div>
+
+    <!-- Mini práctica de verificación -->
+    <section class="quiz-section">
+      <h2>Verificación Rápida (Concepto de Desplazamiento y Suma)</h2>
+      <p id="quizQuestion">¿Qué expresión representa un pulso rectangular de amplitud <strong>10 V</strong> que comienza en <strong>t = 2 s</strong> y termina en <strong>t = 5 s</strong>?</p>
+      <div class="quiz-options">
+        <button class="quiz-btn" onclick="checkQuiz(false)">f(t) = 10u(t + 2) - 10u(t + 5)</button>
+        <button class="quiz-btn" onclick="checkQuiz(true)">f(t) = 10u(t - 2) - 10u(t - 5)</button>
+        <button class="quiz-btn" onclick="checkQuiz(false)">f(t) = 10r(t - 2) - 10r(t - 5)</button>
+        <button class="quiz-btn" onclick="checkQuiz(false)">f(t) = 10u(t - 2) + 10u(t - 5)</button>
+      </div>
+      <div id="quizFeedback" class="feedback"></div>
+    </section>
+  </div>
+
+  <script>
+    let terms = [];
+
+    function addTerm(type = null, amp = null, t0 = null) {
+      const fType = type || document.getElementById('funcType').value;
+      const fAmp = amp !== null ? amp : parseFloat(document.getElementById('ampInput').value);
+      const fT0 = t0 !== null ? t0 : parseFloat(document.getElementById('shiftInput').value);
+
+      if (isNaN(fAmp) || isNaN(fT0) || fAmp === 0) return;
+
+      terms.push({ id: Date.now() + Math.random(), type: fType, amp: fAmp, t0: fT0 });
+      updateAll();
+    }
+
+    function removeTerm(id) {
+      terms = terms.filter(t => t.id !== id);
+      updateAll();
+    }
+
+    function clearTerms() {
+      terms = [];
+      updateAll();
+    }
+
+    function loadPreset(name) {
+      terms = [];
+      if (name === 'pulso') {
+        addTerm('u', 6, 1);
+        addTerm('u', -6, 4);
+      } else if (name === 'triangulo') {
+        addTerm('r', 3, 1);
+        addTerm('r', -6, 3);
+        addTerm('r', 3, 5);
+      } else if (name === 'trapecio') {
+        addTerm('r', 4, 0);
+        addTerm('r', -4, 2);
+        addTerm('r', -4, 5);
+        addTerm('r', 4, 7);
+      } else if (name === 'impulsos') {
+        addTerm('u', 4, 1);
+        addTerm('d', 6, 3);
+        addTerm('u', -4, 5);
+      }
+    }
+
+    function formatTermText(t, includeSign = false) {
+      const sign = t.amp >= 0 ? (includeSign ? ' + ' : '') : (includeSign ? ' - ' : '-');
+      const absAmp = Math.abs(t.amp);
+      const ampStr = absAmp === 1 ? '' : absAmp;
+      let shiftStr = 't';
+      if (t.t0 > 0) shiftStr = `t - ${t.t0}`;
+      else if (t.t0 < 0) shiftStr = `t + ${Math.abs(t.t0)}`;
+
+      const symbol = t.type === 'd' ? 'δ' : t.type;
+      return `${sign}${ampStr}${symbol}(${shiftStr})`;
+    }
+
+    function updateAll() {
+      // Actualizar lista
+      const listEl = document.getElementById('termList');
+      listEl.innerHTML = '';
+      terms.forEach(t => {
+        const div = document.createElement('div');
+        div.className = 'term-item';
+        div.innerHTML = `
+          <span>${formatTermText(t, false)}</span>
+          <div class="term-controls">
+            <button class="btn-del" onclick="removeTerm(${t.id})" title="Eliminar">✕</button>
+          </div>
+        `;
+        listEl.appendChild(div);
+      });
+
+      // Actualizar ecuación
+      const eqEl = document.getElementById('equationDisplay');
+      if (terms.length === 0) {
+        eqEl.textContent = 'f(t) = 0';
+      } else {
+        eqEl.textContent = 'f(t) = ' + terms.map((t, idx) => formatTermText(t, idx > 0)).join('');
+      }
+
+      drawSignal();
+    }
+
+    function evalContinuousTerm(term, t) {
+      if (term.type === 'u') return t >= term.t0 ? term.amp : 0;
+      if (term.type === 'r') return t >= term.t0 ? term.amp * (t - term.t0) : 0;
+      return 0; // Impulsos se dibujan como flechas
+    }
+
+    function drawSignal() {
+      const canvas = document.getElementById('signalCanvas');
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width;
+      const H = canvas.height;
+
+      ctx.clearRect(0, 0, W, H);
+
+      const tMin = -2;
+      const tMax = 10;
+      const yMin = -10;
+      const yMax = 12;
+
+      const padL = 48, padR = 20, padT = 20, padB = 35;
+      const plotW = W - padL - padR;
+      const plotH = H - padT - padB;
+
+      const toX = t => padL + ((t - tMin) / (tMax - tMin)) * plotW;
+      const toY = y => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
+
+      // Cuadrícula
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      ctx.font = '12px Segoe UI, sans-serif';
+      ctx.fillStyle = '#64748b';
+
+      for (let t = tMin; t <= tMax; t++) {
+        const x = toX(t);
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+        ctx.fillText(t + 's', x - 8, padT + plotH + 18);
+      }
+
+      for (let y = yMin; y <= yMax; y += 2) {
+        const py = toY(y);
+        ctx.beginPath();
+        ctx.moveTo(padL, py);
+        ctx.lineTo(padL + plotW, py);
+        ctx.stroke();
+        ctx.fillText(y, 14, py + 4);
+      }
+
+      // Ejes principales
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 1.8;
+      // Eje t (y=0)
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0));
+      ctx.lineTo(padL + plotW, toY(0));
+      ctx.stroke();
+      // Eje y (t=0)
+      ctx.beginPath();
+      ctx.moveTo(toX(0), padT);
+      ctx.lineTo(toX(0), padT + plotH);
+      ctx.stroke();
+
+      // Componentes individuales punteadas
+      ctx.save();
+      ctx.setLineDash([4, 4]);
+      ctx.lineWidth = 1.2;
+      ctx.strokeStyle = '#94a3b8';
+      terms.forEach(term => {
+        if (term.type === 'd') return;
+        ctx.beginPath();
+        const steps = 600;
+        for (let i = 0; i <= steps; i++) {
+          const t = tMin + (i / steps) * (tMax - tMin);
+          const y = evalContinuousTerm(term, t);
+          const px = toX(t);
+          const py = toY(Math.max(yMin, Math.min(yMax, y)));
+          if (i === 0) ctx.moveTo(px, py);
+          else ctx.lineTo(px, py);
+        }
+        ctx.stroke();
+      });
+      ctx.restore();
+
+      // Señal suma resultante
+      ctx.strokeStyle = '#1d5d9b';
+      ctx.lineWidth = 3;
+      ctx.beginPath();
+      const steps = 1200;
+      for (let i = 0; i <= steps; i++) {
+        const t = tMin + (i / steps) * (tMax - tMin);
+        let ySum = 0;
+        terms.forEach(term => { ySum += evalContinuousTerm(term, t); });
+        const px = toX(t);
+        const py = toY(Math.max(yMin, Math.min(yMax, ySum)));
+        if (i === 0) ctx.moveTo(px, py);
+        else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      // Dibujar impulsos δ(t - t0)
+      terms.filter(t => t.type === 'd').forEach(imp => {
+        if (imp.t0 < tMin || imp.t0 > tMax) return;
+        let baseSum = 0;
+        terms.forEach(other => {
+          if (other.type !== 'd') baseSum += evalContinuousTerm(other, imp.t0);
+        });
+        const x = toX(imp.t0);
+        const yStart = toY(baseSum);
+        const yEnd = toY(Math.max(yMin, Math.min(yMax, baseSum + imp.amp)));
+
+        ctx.strokeStyle = '#dc2626';
+        ctx.fillStyle = '#dc2626';
+        ctx.lineWidth = 3;
+
+        ctx.beginPath();
+        ctx.moveTo(x, yStart);
+        ctx.lineTo(x, yEnd);
+        ctx.stroke();
+
+        // Punta de flecha
+        const dir = imp.amp >= 0 ? -1 : 1;
+        ctx.beginPath();
+        ctx.moveTo(x, yEnd);
+        ctx.lineTo(x - 6, yEnd - dir * 10);
+        ctx.lineTo(x + 6, yEnd - dir * 10);
+        ctx.closePath();
+        ctx.fill();
+
+        ctx.font = 'bold 12px Segoe UI, sans-serif';
+        ctx.fillText(`(${imp.amp})`, x + 8, yEnd + (dir === -1 ? 4 : -4));
+      });
+    }
+
+    function checkQuiz(isCorrect) {
+      const fb = document.getElementById('quizFeedback');
+      if (isCorrect) {
+        fb.style.color = '#15803d';
+        fb.textContent = '¡Correcto! Un escalón positivo de +10 en t = 2s activa el pulso, y otro negativo de -10 en t = 5s lo cancela a cero.';
+      } else {
+        fb.style.color = '#b91c1c';
+        fb.textContent = 'Revisa el signo del desplazamiento: un retardo de t₀ segundos se escribe u(t - t₀), y para apagar el pulso en t = 5s se resta otro escalón.';
+      }
+    }
+
+    // Cargar ejemplo inicial al abrir
+    loadPreset('trapecio');
+  </script>
+</body>
+</html>
