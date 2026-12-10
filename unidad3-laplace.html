@@ -38,7 +38,6 @@
       padding: 2rem 1.5rem;
       text-align: center;
       border-bottom: 4px solid var(--accent);
-      position: relative;
     }
 
     .back-link {
@@ -143,12 +142,6 @@
       padding-bottom: 0.4rem;
     }
 
-    .card h3 {
-      color: var(--secondary);
-      font-size: 1.08rem;
-      margin: 1rem 0 0.4rem;
-    }
-
     .subtitle-code {
       display: inline-block;
       background: #e0f2fe;
@@ -198,6 +191,13 @@
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
       gap: 1.25rem;
+      align-items: start;
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
     }
 
     .control-group {
@@ -220,6 +220,7 @@
       border-radius: 6px;
       border: 1px solid var(--border);
       font-size: 0.95rem;
+      background: #ffffff;
     }
 
     .canvas-wrap {
@@ -291,15 +292,26 @@
       background: white;
       cursor: pointer;
       font-size: 0.92rem;
-      transition: background 0.15s;
+      transition: background 0.15s, border-color 0.15s;
     }
 
     .quiz-btn:hover {
       background: #f1f5f9;
     }
 
+    .quiz-btn.selected-correct {
+      border-color: var(--success);
+      background: #dcfce7;
+      font-weight: 600;
+    }
+
+    .quiz-btn.selected-wrong {
+      border-color: var(--danger);
+      background: #fee2e2;
+    }
+
     .quiz-feedback {
-      margin-top: 0.5rem;
+      margin-top: 0.55rem;
       font-size: 0.9rem;
       font-weight: 600;
     }
@@ -322,7 +334,6 @@
   </header>
 
   <main class="container">
-    <!-- Navegación por secciones del programa -->
     <nav class="tabs" role="tablist">
       <button class="tab-btn active" onclick="openTab('tab1', this)">3.1 – 3.4 Fundamentos y Teoremas</button>
       <button class="tab-btn" onclick="openTab('tab2', this)">3.5 – 3.6 Circuitos en el Dominio s</button>
@@ -334,7 +345,7 @@
     <section id="tab1" class="tab-panel active">
       <div class="card">
         <span class="subtitle-code">Contenidos 3.1 y 3.2</span>
-        <h2>3.1 Introducción e Interpretación de la Transformada de Laplace</h2>
+        <h2>3.1 – 3.2 Introducción e Interpretación de la Transformada de Laplace</h2>
         <p>La <strong>Transformada de Laplace unilateral</strong> convierte ecuaciones diferenciales e integro-diferenciales en el dominio del tiempo (<i>t</i>) en ecuaciones algebraicas en el dominio de la frecuencia compleja <i>s = σ + jω</i>, incorporando automáticamente las condiciones iniciales en <i>t = 0⁻</i>.</p>
         <div class="formula-box">
           F(s) = ℒ{f(t)} = ∫<sub>0⁻</sub><sup>∞</sup> f(t) · e<sup>−st</sup> dt &nbsp;&nbsp;|&nbsp;&nbsp; s = σ + jω &nbsp;[rad/s]
@@ -461,7 +472,7 @@
               <input type="range" id="rlR" min="1" max="20" step="1" value="4" oninput="updateRL()" />
             </div>
             <div class="control-group">
-              <label>Inductancia L: <span id="rlLVal">2 H</span></label>
+              <label>Inductancia L: <span id="rlLVal">2.0 H</span></label>
               <input type="range" id="rlL" min="0.5" max="10" step="0.5" value="2" oninput="updateRL()" />
             </div>
             <div class="control-group">
@@ -493,7 +504,7 @@
         <div class="grid-2" style="margin-top: 1rem;">
           <div>
             <div class="control-group">
-              <label>Resistencia R: <span id="rlcRVal">4 Ω</span></label>
+              <label>Resistencia R: <span id="rlcRVal">4.0 Ω</span></label>
               <input type="range" id="rlcR" min="0.5" max="25" step="0.5" value="4" oninput="updateRLC()" />
             </div>
             <div class="control-group">
@@ -508,10 +519,10 @@
             <div class="result-box" id="rlcAnalysis"></div>
           </div>
 
-          <div class="grid-2" style="grid-template-columns: 1fr;">
+          <div class="stack-col">
             <div class="canvas-wrap">
               <canvas id="stepCanvas" width="500" height="220"></canvas>
-              <small style="color: var(--muted);">Respuesta al escalón unitario v<sub>C</sub>(t)</small>
+              <small style="color: var(--muted);">Respuesta al escalón unitario v<sub>C</sub>(t) [V]</small>
             </div>
             <div class="canvas-wrap">
               <canvas id="poleCanvas" width="500" height="220"></canvas>
@@ -566,6 +577,26 @@
   </footer>
 
   <script>
+    function setupHiDPICanvas(canvas) {
+      if (!canvas.dataset.logicalWidth) {
+        canvas.dataset.logicalWidth = canvas.width;
+        canvas.dataset.logicalHeight = canvas.height;
+      }
+      const logicalW = parseFloat(canvas.dataset.logicalWidth);
+      const logicalH = parseFloat(canvas.dataset.logicalHeight);
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = Math.round(logicalW * dpr);
+      canvas.height = Math.round(logicalH * dpr);
+      canvas.style.width = '100%';
+      canvas.style.maxWidth = logicalW + 'px';
+      canvas.style.aspectRatio = `${logicalW} / ${logicalH}`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W: logicalW, H: logicalH };
+    }
+
     function openTab(tabId, btn) {
       document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
       document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
@@ -578,7 +609,7 @@
     const theorems = {
       derivada: {
         title: 'Derivación en el Tiempo',
-        formula: 'ℒ{ df(t)/dt } = s·F(s) − f(0⁻) &nbsp;&nbsp;|&nbsp;&nbsp; ℒ{ d²f(t)/dt² } = s²·F(s) − s·f(0⁻) − f'(0⁻)',
+        formula: 'ℒ{ df(t)/dt } = s·F(s) − f(0⁻) &nbsp;&nbsp;|&nbsp;&nbsp; ℒ{ d²f(t)/dt² } = s²·F(s) − s·f(0⁻) − f\'(0⁻)',
         desc: 'Permite transformar ecuaciones diferenciales lineales de coeficientes constantes en polinomios en <i>s</i>, incorporando directamente las condiciones iniciales antes de la conmutación (t = 0⁻).'
       },
       integral: {
@@ -646,11 +677,10 @@
       `;
 
       const canvas = document.getElementById('rlCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width, H = canvas.height;
+      const { ctx, W, H } = setupHiDPICanvas(canvas);
       ctx.clearRect(0, 0, W, H);
 
-      const padL = 48, padR = 20, padT = 20, padB = 34;
+      const padL = 50, padR = 20, padT = 22, padB = 36;
       const plotW = W - padL - padR;
       const plotH = H - padT - padB;
       const tMax = Math.max(5 * tau, 2.5);
@@ -661,7 +691,6 @@
       const toX = t => padL + (t / tMax) * plotW;
       const toY = y => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
 
-      // Cuadrícula y ejes
       ctx.strokeStyle = '#e2e8f0';
       ctx.lineWidth = 1;
       for (let k = 0; k <= 5; k++) {
@@ -672,12 +701,14 @@
         ctx.fillText(((k / 5) * tMax).toFixed(1) + 's', gx - 10, H - 12);
       }
 
-      // Línea cero
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('i(t) [A]', 8, padT + 6);
+
       const yZero = toY(0);
       ctx.strokeStyle = '#94a3b8';
       ctx.beginPath(); ctx.moveTo(padL, yZero); ctx.lineTo(W - padR, yZero); ctx.stroke();
 
-      // Asíntota régimen permanente
       const yInf = toY(Ifinal);
       ctx.setLineDash([5, 5]);
       ctx.strokeStyle = '#f4a261';
@@ -685,9 +716,8 @@
       ctx.beginPath(); ctx.moveTo(padL, yInf); ctx.lineTo(W - padR, yInf); ctx.stroke();
       ctx.setLineDash([]);
       ctx.fillStyle = '#b45309';
-      ctx.fillText(`i(∞)=${Ifinal.toFixed(2)}A`, W - 85, yInf - 6);
+      ctx.fillText(`i(∞)=${Ifinal.toFixed(2)}A`, W - 92, yInf - 6);
 
-      // Curva i(t)
       ctx.strokeStyle = '#1d5d9b';
       ctx.lineWidth = 2.6;
       ctx.beginPath();
@@ -700,7 +730,6 @@
       }
       ctx.stroke();
 
-      // Punto inicial
       ctx.fillStyle = '#0f2c59';
       ctx.beginPath();
       ctx.arc(toX(0), toY(I0), 4, 0, Math.PI * 2);
@@ -747,20 +776,18 @@
       document.getElementById('rlcAnalysis').innerHTML = `
         ${regimeHTML}
         <ul class="step-list">
-          <li><strong>Denominador:</strong> s² + ${(2*alpha).toFixed(2)}s + ${(wn*wn).toFixed(2)} = 0</li>
+          <li><strong>Denominador:</strong> s² + ${(2 * alpha).toFixed(2)}s + ${(wn * wn).toFixed(2)} = 0</li>
           <li><strong>Frecuencia natural (ω<sub>n</sub>):</strong> ${wn.toFixed(2)} rad/s</li>
           <li><strong>Factor de amortiguamiento (ζ):</strong> ${zeta.toFixed(3)}</li>
           <li><strong>Raíces (Polos):</strong> ${polesText}</li>
         </ul>
       `;
 
-      // Gráfico de respuesta al escalón
       const sCanvas = document.getElementById('stepCanvas');
-      const sCtx = sCanvas.getContext('2d');
-      const W = sCanvas.width, H = sCanvas.height;
+      const { ctx: sCtx, W, H } = setupHiDPICanvas(sCanvas);
       sCtx.clearRect(0, 0, W, H);
 
-      const padL = 42, padR = 16, padT = 16, padB = 26;
+      const padL = 44, padR = 16, padT = 16, padB = 28;
       const pW = W - padL - padR, pH = H - padT - padB;
       const tMax = Math.max(8 / wn, 4);
       const yMax = 2.0;
@@ -768,7 +795,6 @@
       const toX = t => padL + (t / tMax) * pW;
       const toY = y => padT + pH - (y / yMax) * pH;
 
-      // Referencia 1.0
       sCtx.setLineDash([4, 4]);
       sCtx.strokeStyle = '#f4a261';
       sCtx.beginPath(); sCtx.moveTo(padL, toY(1)); sCtx.lineTo(W - padR, toY(1)); sCtx.stroke();
@@ -776,8 +802,9 @@
       sCtx.fillStyle = '#b45309';
       sCtx.font = '11px sans-serif';
       sCtx.fillText('1.0', 14, toY(1) + 4);
+      sCtx.fillStyle = '#64748b';
+      sCtx.fillText(tMax.toFixed(1) + 's', W - 38, H - 8);
 
-      // Eje base
       sCtx.strokeStyle = '#94a3b8';
       sCtx.beginPath(); sCtx.moveTo(padL, toY(0)); sCtx.lineTo(W - padR, toY(0)); sCtx.stroke();
 
@@ -804,10 +831,8 @@
       }
       sCtx.stroke();
 
-      // Gráfico de Polos en Plano s
       const pCanvas = document.getElementById('poleCanvas');
-      const pCtx = pCanvas.getContext('2d');
-      const PW = pCanvas.width, PH = pCanvas.height;
+      const { ctx: pCtx, W: PW, H: PH } = setupHiDPICanvas(pCanvas);
       pCtx.clearRect(0, 0, PW, PH);
 
       const originX = PW * 0.78;
@@ -816,9 +841,7 @@
 
       pCtx.strokeStyle = '#94a3b8';
       pCtx.lineWidth = 1.2;
-      // Eje real σ
       pCtx.beginPath(); pCtx.moveTo(15, originY); pCtx.lineTo(PW - 15, originY); pCtx.stroke();
-      // Eje imaginario jω
       pCtx.beginPath(); pCtx.moveTo(originX, 12); pCtx.lineTo(originX, PH - 12); pCtx.stroke();
 
       pCtx.fillStyle = '#64748b';
@@ -841,6 +864,10 @@
 
     function checkQuiz(btn, isCorrect, msg) {
       const box = btn.closest('.quiz-item');
+      box.querySelectorAll('.quiz-btn').forEach(b => {
+        b.classList.remove('selected-correct', 'selected-wrong');
+      });
+      btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
       const fb = box.querySelector('.quiz-feedback');
       fb.textContent = msg;
       fb.style.color = isCorrect ? 'var(--success)' : 'var(--danger)';
