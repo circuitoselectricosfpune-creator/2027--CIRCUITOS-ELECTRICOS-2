@@ -1,573 +1,145 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-  <meta charset="UTF-8" />
-  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Unidad I: Funciones Singulares - Circuitos Eléctricos II</title>
-  <style>
-    :root {
-      --primary: #0f2c59;
-      --secondary: #1d5d9b;
-      --accent: #e76f51;
-      --bg: #f4f6f9;
-      --card: #ffffff;
-      --text: #1e293b;
-      --muted: #64748b;
-      --border: #cbd5e1;
-    }
-
-    * { box-sizing: border-box; margin: 0; padding: 0; }
-
-    body {
-      font-family: 'Segoe UI', system-ui, sans-serif;
-      background: var(--bg);
-      color: var(--text);
-      line-height: 1.5;
-    }
-
-    nav {
-      background: var(--primary);
-      color: white;
-      padding: 0.9rem 1.5rem;
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      flex-wrap: wrap;
-      gap: 0.5rem;
-    }
-
-    nav a {
-      color: #fde68a;
-      text-decoration: none;
-      font-weight: 600;
-      font-size: 0.9rem;
-    }
-
-    nav a:hover { text-decoration: underline; }
-
-    .container {
-      max-width: 1180px;
-      margin: 1.5rem auto;
-      padding: 0 1rem;
-    }
-
-    .title-box {
-      margin-bottom: 1.2rem;
-    }
-
-    .title-box h1 {
-      color: var(--primary);
-      font-size: 1.65rem;
-    }
-
-    .title-box p {
-      color: var(--muted);
-      font-size: 0.95rem;
-    }
-
-    .layout {
-      display: grid;
-      grid-template-columns: 380px 1fr;
-      gap: 1.25rem;
-    }
-
-    @media (max-width: 900px) {
-      .layout { grid-template-columns: 1fr; }
-    }
-
-    .panel {
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.2rem;
-      box-shadow: 0 2px 6px rgba(0,0,0,0.04);
-    }
-
-    .panel h2 {
-      font-size: 1.1rem;
-      color: var(--primary);
-      margin-bottom: 0.8rem;
-      border-bottom: 1px solid #e2e8f0;
-      padding-bottom: 0.4rem;
-    }
-
-    .presets {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 0.45rem;
-      margin-bottom: 1rem;
-    }
-
-    .btn-preset {
-      background: #e0f2fe;
-      color: #0369a1;
-      border: 1px solid #bae6fd;
-      padding: 0.35rem 0.65rem;
-      border-radius: 6px;
-      font-size: 0.8rem;
-      font-weight: 600;
-      cursor: pointer;
-    }
-
-    .btn-preset:hover { background: #bae6fd; }
-
-    .add-form {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 0.6rem;
-      background: #f8fafc;
-      padding: 0.8rem;
-      border-radius: 8px;
-      border: 1px solid #e2e8f0;
-      margin-bottom: 1rem;
-    }
-
-    .add-form .full { grid-column: 1 / -1; }
-
-    label {
-      display: block;
-      font-size: 0.78rem;
-      font-weight: 600;
-      color: var(--muted);
-      margin-bottom: 0.2rem;
-    }
-
-    select, input[type="number"] {
-      width: 100%;
-      padding: 0.45rem;
-      border: 1px solid var(--border);
-      border-radius: 6px;
-      font-size: 0.9rem;
-    }
-
-    .btn-add {
-      background: var(--secondary);
-      color: white;
-      border: none;
-      padding: 0.6rem;
-      border-radius: 6px;
-      font-weight: 600;
-      cursor: pointer;
-      width: 100%;
-    }
-
-    .btn-add:hover { background: var(--primary); }
-
-    .term-list {
-      max-height: 290px;
-      overflow-y: auto;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-
-    .term-item {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      background: #f1f5f9;
-      padding: 0.5rem 0.75rem;
-      border-radius: 6px;
-      font-family: 'Cambria Math', 'Times New Roman', serif;
-      font-size: 1.05rem;
-    }
-
-    .term-controls {
-      display: flex;
-      gap: 0.35rem;
-      align-items: center;
-    }
-
-    .btn-del {
-      background: #fee2e2;
-      color: #b91c1c;
-      border: none;
-      border-radius: 4px;
-      padding: 0.2rem 0.5rem;
-      cursor: pointer;
-      font-weight: bold;
-    }
-
-    .equation-box {
-      background: #0f172a;
-      color: #38bdf8;
-      padding: 0.85rem 1rem;
-      border-radius: 8px;
-      font-family: 'Cambria Math', 'Courier New', monospace;
-      font-size: 1.15rem;
-      margin-bottom: 1rem;
-      overflow-x: auto;
-    }
-
-    canvas {
-      width: 100%;
-      height: 410px;
-      background: #ffffff;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      display: block;
-    }
-
-    .legend {
-      display: flex;
-      gap: 1.2rem;
-      font-size: 0.85rem;
-      margin-top: 0.6rem;
-      color: var(--muted);
-      flex-wrap: wrap;
-    }
-
-    .dot {
-      display: inline-block;
-      width: 12px;
-      height: 12px;
-      border-radius: 50%;
-      margin-right: 5px;
-      vertical-align: middle;
-    }
-
-    .quiz-section {
-      margin-top: 1.5rem;
-      background: var(--card);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 1.2rem;
-    }
-
-    .quiz-options {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 0.6rem;
-      margin-top: 0.8rem;
-    }
-
-    .quiz-btn {
-      padding: 0.6rem;
-      border: 1px solid var(--border);
-      background: #f8fafc;
-      border-radius: 6px;
-      cursor: pointer;
-      font-family: 'Cambria Math', serif;
-      font-size: 1rem;
-    }
-
-    .quiz-btn:hover { background: #e2e8f0; }
-    .feedback { margin-top: 0.7rem; font-weight: 600; font-size: 0.92rem; }
-  </style>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Unidad I – Funciones Singulares</title>
+<style>
+:root{--navy:#14285a;--bg:#eef6fd;--line:#c5d9ec;--red:#d62839;--green:#1f9d55;--org:#f28c28}
+*{box-sizing:border-box}
+body{margin:0;font-family:"Segoe UI",Roboto,Helvetica,Arial,sans-serif;color:var(--navy);background:var(--bg);line-height:1.45}
+header{padding:14px 18px 6px}
+h1{margin:0;font-size:1.35rem}
+header p{margin:2px 0 0;font-size:.9rem;opacity:.8}
+nav{display:flex;flex-wrap:wrap;gap:6px;padding:8px 18px}
+nav button{border:1.5px solid var(--navy);background:#fff;color:var(--navy);padding:6px 10px;border-radius:6px;font-size:.85rem;cursor:pointer}
+nav button.on{background:var(--navy);color:#fff}
+main{padding:6px 18px 20px}
+h2{font-size:1.1rem;margin:6px 0}
+#th{font-size:.92rem;background:#fff;border-left:4px solid var(--navy);padding:8px 12px;margin:0 0 12px;border-radius:0 6px 6px 0}
+.row{display:grid;grid-template-columns:290px 1fr;gap:16px}
+@media(max-width:760px){.row{grid-template-columns:1fr}}
+#ctl{background:#fff;border:1.5px solid var(--line);border-radius:8px;padding:10px 12px;align-self:start}
+#ctl h4{margin:10px 0 2px;font-size:.88rem;color:var(--green)}
+#ctl h4:first-child{margin-top:0}
+#ctl label{display:block;font-size:.84rem;margin:6px 0}
+#ctl input[type=range]{width:100%}
+#ctl select{width:100%;padding:4px;margin-top:3px}
+.pre{display:flex;flex-wrap:wrap;gap:6px;margin-top:10px}
+.pre button{background:var(--org);border:0;color:#fff;padding:6px 10px;border-radius:6px;cursor:pointer;font-size:.82rem}
+canvas{width:100%;height:340px;background:#fff;border:1.5px solid var(--line);border-radius:8px;display:block}
+#inf{margin-top:10px;background:#fff;border:1.5px solid var(--navy);border-radius:8px;padding:10px 12px;font-size:.92rem}
+#inf .eq{font-family:Cambria,"Times New Roman",serif;font-size:1.1rem;margin-bottom:4px}
+</style>
 </head>
 <body>
+<header>
+<h1>Unidad I – Funciones Singulares</h1>
+<p>Moví los controles y observá cómo cambia la señal. Análisis de Redes y Sistemas.</p>
+</header>
+<nav id="nav"></nav>
+<main>
+<h2 id="ttl"></h2>
+<div id="th"></div>
+<div class="row">
+<div id="ctl"></div>
+<div><canvas id="cv"></canvas><div id="inf"></div></div>
+</div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const n=x=>(+x).toFixed(2).replace(/\.?0+$/,'').replace('-','−')||'0';
+const sh=a=>a==0?'t':a>0?'t − '+n(a):'t + '+n(-a);
+const term=(K,s,first)=>K==0?'':(K<0?(first?'−':' − '):(first?'':' + '))+(Math.abs(K)==1?'':n(Math.abs(K))+'·')+s;
+const u=t=>t<0?0:1, r=t=>t<0?0:t;
 
-  <nav>
-    <span><strong>FPUNE · Circuitos Eléctricos II (8316)</strong> — Unidad I</span>
-    <a href="index.html">← Volver al Menú Principal</a>
-  </nav>
+function mk(cv,R){
+  const d=window.devicePixelRatio||1,w=cv.clientWidth,h=cv.clientHeight;
+  cv.width=w*d;cv.height=h*d;const c=cv.getContext('2d');c.scale(d,d);
+  const m=34,X=t=>m+(t-R[0])/(R[1]-R[0])*(w-2*m),Y=v=>h-m-(v-R[2])/(R[3]-R[2])*(h-2*m);
+  c.font='11px sans-serif';c.fillStyle='#14285a';c.lineWidth=1;
+  const ys=(R[3]-R[2])>9?2:1;
+  for(let x=Math.ceil(R[0]);x<=R[1];x++){c.strokeStyle='#dbe8f4';c.beginPath();c.moveTo(X(x),Y(R[2]));c.lineTo(X(x),Y(R[3]));c.stroke();c.textAlign='center';if(x)c.fillText(x,X(x),Y(0)+14>h-4?h-4:Y(0)+14)}
+  for(let y=Math.ceil(R[2]/ys)*ys;y<=R[3];y+=ys){c.strokeStyle='#dbe8f4';c.beginPath();c.moveTo(X(R[0]),Y(y));c.lineTo(X(R[1]),Y(y));c.stroke();c.textAlign='right';if(y)c.fillText(y,X(0)-4,Y(y)+4)}
+  c.strokeStyle='#14285a';c.lineWidth=1.6;
+  c.beginPath();c.moveTo(X(R[0]),Y(0));c.lineTo(X(R[1]),Y(0));c.moveTo(X(0),Y(R[2]));c.lineTo(X(0),Y(R[3]));c.stroke();
+  c.textAlign='left';c.fillText('t',X(R[1])-10,Y(0)-6);c.fillText('f(t)',X(0)+6,Y(R[3])+10);
+  return{c,X,Y,R,w,h,m,
+    fn(f,col,lw,dash){c.save();c.beginPath();c.rect(m,m/2,w-2*m,h-1.5*m);c.clip();c.beginPath();c.strokeStyle=col;c.lineWidth=lw||3;c.setLineDash(dash||[]);
+      for(let i=0;i<=1500;i++){const t=R[0]+(R[1]-R[0])*i/1500,y=f(t);i?c.lineTo(X(t),Y(y)):c.moveTo(X(t),Y(y))}c.stroke();c.restore()},
+    arrow(t,len,col,lab){if(!len)return;const s=len>0?1:-1,x=X(t),y0=Y(0),y1=Y(len);c.strokeStyle=col;c.fillStyle=col;c.lineWidth=4;c.beginPath();c.moveTo(x,y0);c.lineTo(x,y1+s*8);c.stroke();
+      c.beginPath();c.moveTo(x,y1);c.lineTo(x-8,y1+s*14);c.lineTo(x+8,y1+s*14);c.fill();c.font='bold 13px sans-serif';c.textAlign='left';c.fillText(lab,x+12,y1+(len>0?12:-4))},
+    pt(t,y,col){c.fillStyle=col;c.beginPath();c.arc(X(t),Y(y),6,0,7);c.fill()}};
+}
 
-  <div class="container">
-    <div class="title-box">
-      <h1>Simulador de Funciones Singulares: u(t), r(t) y δ(t)</h1>
-      <p>Construye señales combinando amplitud (A) y desplazamiento temporal (t₀) para visualizar la forma de onda resultante f(t).</p>
-    </div>
+const FS=[['2 + 2·sen(t)',t=>2+2*Math.sin(t)],['0,3·t² − 1',t=>.3*t*t-1],['3·e^(−|t|/2)',t=>3*Math.exp(-Math.abs(t)/2)]];
+const stepKeys=[['A',3,1],['B',-3,3],['C',-3,4.5],['D',3,6.5]];
 
-    <div class="layout">
-      <!-- Panel de Control -->
-      <aside class="panel">
-        <h2>1. Ejemplos Rápidos</h2>
-        <div class="presets">
-          <button class="btn-preset" onclick="loadPreset('pulso')">Pulso Rectangular</button>
-          <button class="btn-preset" onclick="loadPreset('triangulo')">Pulso Triangular</button>
-          <button class="btn-preset" onclick="loadPreset('trapecio')">Señal Trapezoidal</button>
-          <button class="btn-preset" onclick="loadPreset('impulsos')">Escalón + Impulso</button>
-          <button class="btn-preset" onclick="clearTerms()">Limpiar todo</button>
-        </div>
+const S=[
+{t:'1.1 Introducción',r:[-3,5,-1,11],
+ th:'Las funciones continuas (senos, cosenos, exponenciales) no pueden modelar un salto instantáneo, como cerrar un interruptor en <b>t = t₀</b>. Las <b>funciones singulares</b> (escalón, rampa, impulso) describen encendidos, apagados y eventos infinitesimales. Reducí el tiempo de transición τ y observá cómo la señal real tiende al escalón ideal.',
+ c:[['V','Voltaje de la fuente V₀ (V)',1,10,1,5],['t0','Instante de cierre t₀ (s)',-2,2,.1,0],['tau','Tiempo de transición τ (s)',0,2,.05,.8]],
+ f:(p,g)=>{g.fn(t=>p.V*u(t-p.t0),'#d62839',2,[7,5]);g.fn(t=>p.tau>0?p.V*Math.min(1,Math.max(0,(t-p.t0)/p.tau)):p.V*u(t-p.t0),'#14285a',3)},
+ i:p=>`<div class="eq">v(t) ≈ ${n(p.V)}·u(${sh(p.t0)})</div>Línea punteada roja: escalón ideal. Línea azul: interruptor real con transición de ${n(p.tau)} s. ${p.tau<.15?'<b>Con τ → 0 el modelo ideal es exacto.</b>':'Con τ grande, la señal es continua y ya no es un salto.'}`},
 
-        <h2>2. Agregar Término Singular</h2>
-        <div class="add-form">
-          <div class="full">
-            <label for="funcType">Tipo de Función</label>
-            <select id="funcType">
-              <option value="u">Escalón unitario: A · u(t - t₀)</option>
-              <option value="r">Rampa unitaria: A · r(t - t₀)</option>
-              <option value="d">Impulso unitario: A · δ(t - t₀)</option>
-            </select>
-          </div>
-          <div>
-            <label for="ampInput">Amplitud / Pendiente (A)</label>
-            <input type="number" id="ampInput" value="5" step="0.5" />
-          </div>
-          <div>
-            <label for="shiftInput">Desplazamiento t₀ (s)</label>
-            <input type="number" id="shiftInput" value="1" step="0.5" />
-          </div>
-          <div class="full">
-            <button class="btn-add" onclick="addTerm()">+ Agregar a f(t)</button>
-          </div>
-        </div>
+{t:'1.2 Función escalón unitario u(t)',r:[-5,5,-6,6],
+ th:'<b>u(t) = 0 para t &lt; 0 y 1 para t &gt; 0</b>. Modela una fuente de tensión continua conectada de golpe. La señal general es <b>K·u(t − a)</b>: K fija la altura del salto y a el instante en que ocurre.',
+ c:['1.2.1 Variación de amplitud',['K','Amplitud K',-5,5,.5,2],'1.2.2 Desplazamiento temporal',['a','Desplazamiento a (s)',-3,3,.5,1]],
+ f:(p,g)=>{g.fn(u,'#9fb3c8',2,[6,5]);g.fn(t=>p.K*u(t-p.a),'#d62839',4)},
+ i:p=>`<div class="eq">f(t) = ${term(p.K,'u('+sh(p.a)+')',1)||'0'}</div>Salto de ${n(p.K)} en t = ${n(p.a)} s. ${p.a>0?'a &gt; 0: el escalón se <b>retrasa</b>.':p.a<0?'a &lt; 0: el escalón se <b>adelanta</b>.':'Sin desplazamiento.'} Gris: u(t) original.`},
 
-        <h2>3. Términos Activos</h2>
-        <div id="termList" class="term-list"></div>
-      </aside>
+{t:'1.3 Función rampa unitaria r(t)',r:[-5,5,-6,6],
+ th:'<b>r(t) = 0 para t &lt; 0 y t para t ≥ 0</b>, pendiente 1. Es la integral del escalón: r(t) = ∫u(t)dt. La señal general es <b>K·r(t − a)</b>: K define la pendiente y a retrasa el punto de quiebre sin cambiar la pendiente.',
+ c:['1.3.1 Variación de amplitud (pendiente)',['K','Pendiente K',-3,3,.25,1.5],'1.3.2 Desplazamiento temporal',['a','Desplazamiento a (s)',-3,3,.5,1]],
+ f:(p,g)=>{g.fn(r,'#9fb3c8',2,[6,5]);g.fn(t=>p.K*r(t-p.a),'#1f9d55',4)},
+ i:p=>`<div class="eq">f(t) = ${term(p.K,'r('+sh(p.a)+')',1)||'0'}</div>Pendiente ${n(p.K)}; el quiebre ocurre en t = ${n(p.a)} s. Un segundo después del quiebre, f = ${n(p.K)}. Gris: r(t) original.`},
 
-      <!-- Panel Gráfico -->
-      <section class="panel">
-        <h2>Expresión Analítica Resultante</h2>
-        <div id="equationDisplay" class="equation-box">f(t) = 0</div>
+{t:'1.4 Función impulso unitario δ(t)',r:[-4,6,-4,4],
+ th:'<b>δ(t) = 0 para t ≠ 0 y ∫δ(t)dt = 1</b>. Es el límite de un pulso de ancho Δ y altura 1/Δ (área 1) cuando Δ → 0. En K·δ(t − t₀), K no cambia la altura (infinita): fija la <b>intensidad</b> (el área).',
+ c:['1.4.1 Variación de amplitud (intensidad)',['K','Intensidad K (área)',-3,3,.5,2],'1.4.2 Desplazamiento temporal',['t0','Instante t₀ (s)',-3,5,.5,1],'Aproximación por pulso',['D','Ancho Δ (s)',.05,2,.05,1]],
+ f:(p,g)=>{g.fn(t=>t>=p.t0&&t<p.t0+p.D?p.K/p.D:0,'#f6c28b',3);g.arrow(p.t0,p.K>0?3.2:-3.2,'#f28c28',p.K?'('+n(p.K)+')':'')},
+ i:p=>`<div class="eq">f(t) = ${term(p.K,'δ('+sh(p.t0)+')',1)||'0'}</div>Pulso aproximante: altura K/Δ = ${n(p.K/p.D)}, ancho Δ = ${n(p.D)}, área = ${n(p.K)}. Reducí Δ: la altura crece (sale del gráfico) pero el área se mantiene = K.`},
 
-        <canvas id="signalCanvas" width="760" height="410"></canvas>
+{t:'1.5 Propiedad de muestreo del impulso',r:[-4,4,-2,6],
+ th:'<b>∫ f(t)·δ(t − t₀) dt = f(t₀)</b>. El impulso actúa como un colador: anula f(t) en todo punto excepto t₀ y extrae su valor exacto. Acá se aproxima δ con un pulso de ancho Δ y área 1; verificá que el resultado se acerca a f(t₀) al reducir Δ.',
+ c:[['i','Función f(t)','sel',FS.map(x=>x[0]),0],['t0','Instante de muestreo t₀ (s)',-3,3,.1,1],['D','Ancho Δ del pulso (s)',.02,2,.02,.6]],
+ f:(p,g)=>{const f=FS[p.i][1],c=g.c;c.fillStyle='rgba(242,140,40,.25)';c.fillRect(g.X(p.t0-p.D/2),g.m/2,g.X(p.t0+p.D/2)-g.X(p.t0-p.D/2)||2,g.h-1.5*g.m);
+   g.fn(f,'#555',3);c.strokeStyle='#14285a';c.setLineDash([6,5]);c.beginPath();c.moveTo(g.X(g.R[0]),g.Y(f(p.t0)));c.lineTo(g.X(p.t0),g.Y(f(p.t0)));c.stroke();c.setLineDash([]);
+   g.arrow(p.t0,f(p.t0),'#f28c28','δ(t − t₀)');g.pt(p.t0,f(p.t0),'#d62839')},
+ i:p=>{const f=FS[p.i][1];let s=0;for(let k=0;k<400;k++){const t=p.t0-p.D/2+p.D*(k+.5)/400;s+=f(t)/p.D*(p.D/400)}
+   return`<div class="eq">∫ f(t)·δ(t − ${n(p.t0)}) dt = f(${n(p.t0)}) = ${n(f(p.t0))}</div>Integral con pulso de ancho ${n(p.D)}: <b>${n(s)}</b> &nbsp;|&nbsp; error: ${n(Math.abs(s-f(p.t0)))}`}},
 
-        <div class="legend">
-          <span><i class="dot" style="background:#1d5d9b;"></i>Señal continua / por tramos f(t)</span>
-          <span><i class="dot" style="background:#dc2626;"></i>Impulso de Dirac δ(t - t₀) (flecha indica peso/área)</span>
-          <span><i class="dot" style="background:#94a3b8;"></i>Componentes individuales punteadas</span>
-        </div>
-      </section>
-    </div>
+{t:'1.6 Señales como suma de funciones singulares',r:[-1,10,-8,8],
+ th:'Cualquier señal compuesta se arma sumando funciones singulares escaladas y desplazadas. Un pulso es <b>v(t) = V₀[u(t) − u(t − T)]</b>: el segundo escalón "apaga" al primero. Ajustá cuatro escalones (A–D) y una rampa, o cargá un ejemplo. Las líneas punteadas son los bloques; la línea gruesa es la suma.',
+ c:[...stepKeys.flatMap(([k])=>['Escalón '+k,['V'+k,'Amplitud V',-5,5,.5,({A:3,B:-3})[k]||0],['t'+k,'Instante (s)',0,9,.5,k=='A'?1:k=='B'?3:k=='C'?4.5:6.5]]),'Rampa',['m','Pendiente m',-2,2,.1,0],['tm','Instante (s)',0,9,.5,7]],
+ pre:[['Pulso',{VA:3,tA:1,VB:-3,tB:3,VC:0,VD:0,m:0}],['Tren complejo',{VA:3,tA:1,VB:-3,tB:3,VC:-3,tC:4.5,VD:3,tD:6.5,m:.8,tm:7}],['Escalera',{VA:1,tA:1,VB:1,tB:3,VC:1,tC:5,VD:1,tD:7,m:0}],['Limpiar',{VA:0,VB:0,VC:0,VD:0,m:0}]],
+ f:(p,g)=>{const L=stepKeys.map(([k])=>[p['V'+k],p['t'+k]]).filter(a=>a[0]);
+   L.forEach(([V,a])=>g.fn(t=>V*u(t-a),'rgba(214,40,57,.45)',2,[6,5]));if(p.m)g.fn(t=>p.m*r(t-p.tm),'rgba(31,157,85,.55)',2,[6,5]);
+   g.fn(t=>L.reduce((s,[V,a])=>s+V*u(t-a),0)+p.m*r(t-p.tm),'#14285a',4)},
+ i:p=>{let e='',first=1;stepKeys.forEach(([k])=>{const s=term(p['V'+k],'u('+sh(p['t'+k])+')',first);if(s){e+=s;first=0}});e+=term(p.m,'r('+sh(p.tm)+')',first);
+   return`<div class="eq">v(t) = ${e||'0'}</div>Cada término es un bloque de construcción: escalones (rojo) y rampa (verde) desplazados y escalados.`}}
+];
 
-    <!-- Mini práctica de verificación -->
-    <section class="quiz-section">
-      <h2>Verificación Rápida (Concepto de Desplazamiento y Suma)</h2>
-      <p id="quizQuestion">¿Qué expresión representa un pulso rectangular de amplitud <strong>10 V</strong> que comienza en <strong>t = 2 s</strong> y termina en <strong>t = 5 s</strong>?</p>
-      <div class="quiz-options">
-        <button class="quiz-btn" onclick="checkQuiz(false)">f(t) = 10u(t + 2) - 10u(t + 5)</button>
-        <button class="quiz-btn" onclick="checkQuiz(true)">f(t) = 10u(t - 2) - 10u(t - 5)</button>
-        <button class="quiz-btn" onclick="checkQuiz(false)">f(t) = 10r(t - 2) - 10r(t - 5)</button>
-        <button class="quiz-btn" onclick="checkQuiz(false)">f(t) = 10u(t - 2) + 10u(t - 5)</button>
-      </div>
-      <div id="quizFeedback" class="feedback"></div>
-    </section>
-  </div>
-
-  <script>
-    let terms = [];
-
-    function addTerm(type = null, amp = null, t0 = null) {
-      const fType = type || document.getElementById('funcType').value;
-      const fAmp = amp !== null ? amp : parseFloat(document.getElementById('ampInput').value);
-      const fT0 = t0 !== null ? t0 : parseFloat(document.getElementById('shiftInput').value);
-
-      if (isNaN(fAmp) || isNaN(fT0) || fAmp === 0) return;
-
-      terms.push({ id: Date.now() + Math.random(), type: fType, amp: fAmp, t0: fT0 });
-      updateAll();
-    }
-
-    function removeTerm(id) {
-      terms = terms.filter(t => t.id !== id);
-      updateAll();
-    }
-
-    function clearTerms() {
-      terms = [];
-      updateAll();
-    }
-
-    function loadPreset(name) {
-      terms = [];
-      if (name === 'pulso') {
-        addTerm('u', 6, 1);
-        addTerm('u', -6, 4);
-      } else if (name === 'triangulo') {
-        addTerm('r', 3, 1);
-        addTerm('r', -6, 3);
-        addTerm('r', 3, 5);
-      } else if (name === 'trapecio') {
-        addTerm('r', 4, 0);
-        addTerm('r', -4, 2);
-        addTerm('r', -4, 5);
-        addTerm('r', 4, 7);
-      } else if (name === 'impulsos') {
-        addTerm('u', 4, 1);
-        addTerm('d', 6, 3);
-        addTerm('u', -4, 5);
-      }
-    }
-
-    function formatTermText(t, includeSign = false) {
-      const sign = t.amp >= 0 ? (includeSign ? ' + ' : '') : (includeSign ? ' - ' : '-');
-      const absAmp = Math.abs(t.amp);
-      const ampStr = absAmp === 1 ? '' : absAmp;
-      let shiftStr = 't';
-      if (t.t0 > 0) shiftStr = `t - ${t.t0}`;
-      else if (t.t0 < 0) shiftStr = `t + ${Math.abs(t.t0)}`;
-
-      const symbol = t.type === 'd' ? 'δ' : t.type;
-      return `${sign}${ampStr}${symbol}(${shiftStr})`;
-    }
-
-    function updateAll() {
-      // Actualizar lista
-      const listEl = document.getElementById('termList');
-      listEl.innerHTML = '';
-      terms.forEach(t => {
-        const div = document.createElement('div');
-        div.className = 'term-item';
-        div.innerHTML = `
-          <span>${formatTermText(t, false)}</span>
-          <div class="term-controls">
-            <button class="btn-del" onclick="removeTerm(${t.id})" title="Eliminar">✕</button>
-          </div>
-        `;
-        listEl.appendChild(div);
-      });
-
-      // Actualizar ecuación
-      const eqEl = document.getElementById('equationDisplay');
-      if (terms.length === 0) {
-        eqEl.textContent = 'f(t) = 0';
-      } else {
-        eqEl.textContent = 'f(t) = ' + terms.map((t, idx) => formatTermText(t, idx > 0)).join('');
-      }
-
-      drawSignal();
-    }
-
-    function evalContinuousTerm(term, t) {
-      if (term.type === 'u') return t >= term.t0 ? term.amp : 0;
-      if (term.type === 'r') return t >= term.t0 ? term.amp * (t - term.t0) : 0;
-      return 0; // Impulsos se dibujan como flechas
-    }
-
-    function drawSignal() {
-      const canvas = document.getElementById('signalCanvas');
-      const ctx = canvas.getContext('2d');
-      const W = canvas.width;
-      const H = canvas.height;
-
-      ctx.clearRect(0, 0, W, H);
-
-      const tMin = -2;
-      const tMax = 10;
-      const yMin = -10;
-      const yMax = 12;
-
-      const padL = 48, padR = 20, padT = 20, padB = 35;
-      const plotW = W - padL - padR;
-      const plotH = H - padT - padB;
-
-      const toX = t => padL + ((t - tMin) / (tMax - tMin)) * plotW;
-      const toY = y => padT + plotH - ((y - yMin) / (yMax - yMin)) * plotH;
-
-      // Cuadrícula
-      ctx.strokeStyle = '#e2e8f0';
-      ctx.lineWidth = 1;
-      ctx.font = '12px Segoe UI, sans-serif';
-      ctx.fillStyle = '#64748b';
-
-      for (let t = tMin; t <= tMax; t++) {
-        const x = toX(t);
-        ctx.beginPath();
-        ctx.moveTo(x, padT);
-        ctx.lineTo(x, padT + plotH);
-        ctx.stroke();
-        ctx.fillText(t + 's', x - 8, padT + plotH + 18);
-      }
-
-      for (let y = yMin; y <= yMax; y += 2) {
-        const py = toY(y);
-        ctx.beginPath();
-        ctx.moveTo(padL, py);
-        ctx.lineTo(padL + plotW, py);
-        ctx.stroke();
-        ctx.fillText(y, 14, py + 4);
-      }
-
-      // Ejes principales
-      ctx.strokeStyle = '#334155';
-      ctx.lineWidth = 1.8;
-      // Eje t (y=0)
-      ctx.beginPath();
-      ctx.moveTo(padL, toY(0));
-      ctx.lineTo(padL + plotW, toY(0));
-      ctx.stroke();
-      // Eje y (t=0)
-      ctx.beginPath();
-      ctx.moveTo(toX(0), padT);
-      ctx.lineTo(toX(0), padT + plotH);
-      ctx.stroke();
-
-      // Componentes individuales punteadas
-      ctx.save();
-      ctx.setLineDash([4, 4]);
-      ctx.lineWidth = 1.2;
-      ctx.strokeStyle = '#94a3b8';
-      terms.forEach(term => {
-        if (term.type === 'd') return;
-        ctx.beginPath();
-        const steps = 600;
-        for (let i = 0; i <= steps; i++) {
-          const t = tMin + (i / steps) * (tMax - tMin);
-          const y = evalContinuousTerm(term, t);
-          const px = toX(t);
-          const py = toY(Math.max(yMin, Math.min(yMax, y)));
-          if (i === 0) ctx.moveTo(px, py);
-          else ctx.lineTo(px, py);
-        }
-        ctx.stroke();
-      });
-      ctx.restore();
-
-      // Señal suma resultante
-      ctx.strokeStyle = '#1d5d9b';
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      const steps = 1200;
-      for (let i = 0; i <= steps; i++) {
-        const t = tMin + (i / steps) * (tMax - tMin);
-        let ySum = 0;
-        terms.forEach(term => { ySum += evalContinuousTerm(term, t); });
-        const px = toX(t);
-        const py = toY(Math.max(yMin, Math.min(yMax, ySum)));
-        if (i === 0) ctx.moveTo(px, py);
-        else ctx.lineTo(px, py);
-      }
-      ctx.stroke();
-
-      // Dibujar impulsos δ(t - t0)
-      terms.filter(t => t.type === 'd').forEach(imp => {
-        if (imp.t0 < tMin || imp.t0 > tMax) return;
-        let baseSum = 0;
-        terms.forEach(other => {
-          if (other.type !== 'd') baseSum += evalContinuousTerm(other, imp.t0);
-        });
-        const x = toX(imp.t0);
-        const yStart = toY(baseSum);
-        const yEnd = toY(Math.max(yMin, Math.min(yMax, baseSum + imp.amp)));
-
-        ctx.strokeStyle = '#dc2626';
-        ctx.fillStyle = '#dc2626';
-        ctx.lineWidth = 3;
-
-        ctx.beginPath();
-        ctx.moveTo(x, yStart);
-        ctx.lineTo(x, yEnd);
-        ctx.stroke();
-
-        // Punta de flecha
-        const dir = imp.amp >= 0 ? -1 : 1;
-        ctx.beginPath();
-        ctx.moveTo(x, yEnd);
-        ctx.lineTo(x - 6, yEnd - dir * 10);
-        ctx.lineTo(x + 6, yEnd - dir * 10);
-        ctx.closePath();
-        ctx.fill();
-
-        ctx.font = 'bold 12px Segoe UI, sans-serif';
-        ctx.fillText(`(${imp.amp})`, x + 8, yEnd + (dir === -1 ? 4 : -4));
-      });
-    }
-
-    function checkQuiz(isCorrect) {
-      const fb = document.getElementById('quizFeedback');
-      if (isCorrect) {
-        fb.style.color = '#15803d';
-        fb.textContent = '¡Correcto! Un escalón positivo de +10 en t = 2s activa el pulso, y otro negativo de -10 en t = 5s lo cancela a cero.';
-      } else {
-        fb.style.color = '#b91c1c';
-        fb.textContent = 'Revisa el signo del desplazamiento: un retardo de t₀ segundos se escribe u(t - t₀), y para apagar el pulso en t = 5s se resta otro escalón.';
-      }
-    }
-
-    // Cargar ejemplo inicial al abrir
-    loadPreset('trapecio');
-  </script>
+let cur,p;
+const nav=$('nav');
+S.forEach((s,i)=>{const b=document.createElement('button');b.textContent=s.t.split(' ')[0]+' '+(['Intro','Escalón','Rampa','Impulso','Muestreo','Síntesis'][i]);b.onclick=()=>show(i);nav.appendChild(b)});
+function show(i){
+  cur=S[i];p={};[...nav.children].forEach((b,j)=>b.classList.toggle('on',i==j));
+  $('ttl').textContent=cur.t;$('th').innerHTML=cur.th;
+  let h='';cur.c.forEach(e=>{
+    if(typeof e=='string'){h+=`<h4>${e}</h4>`;return}
+    const[k,l,a,b,s,v]=e;
+    if(a=='sel'){p[k]=v;h+=`<label>${l}<select id="s_${k}">${b.map((o,j)=>`<option value="${j}">${o}</option>`).join('')}</select></label>`}
+    else{p[k]=v;h+=`<label>${l}: <b id="v_${k}">${n(v)}</b><input type="range" id="s_${k}" min="${a}" max="${b}" step="${s}" value="${v}"></label>`}});
+  if(cur.pre)h+='<div class="pre">'+cur.pre.map((q,j)=>`<button data-p="${j}">${q[0]}</button>`).join('')+'</div>';
+  $('ctl').innerHTML=h;draw();
+}
+$('ctl').addEventListener('input',e=>{const k=e.target.id.slice(2);p[k]=+e.target.value;const l=$('v_'+k);if(l)l.textContent=n(p[k]);draw()});
+$('ctl').addEventListener('click',e=>{const j=e.target.dataset.p;if(j==null)return;
+  Object.entries(cur.pre[j][1]).forEach(([k,v])=>{p[k]=v;$('s_'+k).value=v;$('v_'+k).textContent=n(v)});draw()});
+function draw(){const g=mk($('cv'),cur.r);cur.f(p,g);$('inf').innerHTML=cur.i(p)}
+window.addEventListener('resize',()=>draw());
+show(0);
+</script>
 </body>
 </html>
