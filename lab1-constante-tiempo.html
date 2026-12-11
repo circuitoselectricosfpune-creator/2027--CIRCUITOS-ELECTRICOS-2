@@ -1,0 +1,923 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiencia N° 1 (04.CRT.01) - Constante de Tiempo de un Capacitor</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #f4a261;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .inst {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin: 0.25rem 0;
+    }
+
+    .sub-meta {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 1.8rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1.4rem;
+      margin-bottom: 1.8rem;
+    }
+
+    @media (max-width: 880px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .circuit-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 0.9rem;
+      margin-bottom: 1rem;
+    }
+
+    .control-group {
+      background: #f8fafc;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: white;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      padding: 0.55rem 0.95rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-outline {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.8rem;
+    }
+
+    .meter {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+
+    .meter span {
+      display: block;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      font-family: 'Segoe UI', sans-serif;
+      margin-bottom: 0.2rem;
+    }
+
+    .meter strong {
+      font-size: 1.25rem;
+    }
+
+    .meter.vc strong {
+      color: #4ade80;
+    }
+
+    .meter.time strong {
+      color: #fbbf24;
+    }
+
+    .slider-wrap {
+      margin: 0.9rem 0;
+    }
+
+    .slider-wrap input[type="range"] {
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: 290px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      margin-top: 0.6rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.8rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.45rem;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    td input {
+      width: 68px;
+      padding: 0.28rem;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.86rem;
+    }
+
+    .calc-cell {
+      font-weight: 600;
+      color: var(--secondary);
+      background: #f8fafc;
+    }
+
+    .theo-cell {
+      font-weight: 700;
+      color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .questions {
+      margin-top: 1.5rem;
+      display: grid;
+      gap: 0.8rem;
+    }
+
+    details {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem 1rem;
+    }
+
+    summary {
+      font-weight: 600;
+      color: var(--primary);
+      cursor: pointer;
+    }
+
+    details p {
+      margin-top: 0.55rem;
+      font-size: 0.92rem;
+      color: var(--text);
+    }
+
+    .note-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="inst">Universidad Nacional del Este · Facultad Politécnica · Código 8316</div>
+        <h1>Experiencia N° 1 (04.CRT.01): Constante de Tiempo de un Capacitor</h1>
+        <div class="sub-meta">Docente: Ing. Alejandro Benítez · Simulador Interactivo de Laboratorio</div>
+      </div>
+      <a href="index.html" class="back-btn">← Volver al Inicio</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="note-box">
+      <strong>Principio de la práctica:</strong> El voltímetro electrónico ($V_E$) tiene una resistencia interna conocida $R_E$ en serie con el capacitor $C$. Al cerrar $S_1$ y $S_2$, se ajusta $V = 30\,\text{V}$ y $C$ queda descargado. Al abrir $S_2$, el capacitor se carga a través de $R_E$ cumpliendo $V_C(t) = V - V_R(t) = 30\left(1 - e^{-t/\tau}\right)$, donde $\tau = R_E \cdot C$.
+    </div>
+
+    <div class="grid-2">
+      <!-- Panel de Circuito y Control -->
+      <section class="card">
+        <h2>1. Banco de Ensayo Virtual</h2>
+
+        <div class="circuit-box">
+          <svg width="100%" height="185" viewBox="0 0 440 185" aria-label="Circuito de carga de capacitor">
+            <!-- Cables principales -->
+            <line x1="60" y1="35" x2="155" y2="35" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="215" y1="35" x2="365" y2="35" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="60" y1="150" x2="145" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="195" y1="150" x2="365" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+
+            <!-- Fuente V -->
+            <line x1="60" y1="35" x2="60" y2="75" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="42" y1="75" x2="78" y2="75" stroke="#0f2c59" stroke-width="3"/>
+            <line x1="50" y1="87" x2="70" y2="87" stroke="#0f2c59" stroke-width="3"/>
+            <line x1="42" y1="99" x2="78" y2="99" stroke="#0f2c59" stroke-width="3"/>
+            <line x1="50" y1="111" x2="70" y2="111" stroke="#0f2c59" stroke-width="3"/>
+            <line x1="60" y1="111" x2="60" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="14" y="97" font-size="13" font-weight="bold" fill="#0f2c59">V = <tspan id="svg-v">30</tspan>V</text>
+
+            <!-- Voltímetro Electrónico VE -->
+            <circle cx="185" cy="35" r="24" fill="#ffffff" stroke="#1d5d9b" stroke-width="2.5"/>
+            <text x="185" y="40" text-anchor="middle" font-size="14" font-weight="bold" fill="#1d5d9b">VE</text>
+            <text x="185" y="73" text-anchor="middle" font-size="11" fill="#64748b">(R_E interna)</text>
+
+            <!-- Interruptor S1 -->
+            <circle cx="145" cy="150" r="3.5" fill="#1e293b"/>
+            <circle cx="195" cy="150" r="3.5" fill="#1e293b"/>
+            <line id="s1-arm" x1="145" y1="150" x2="195" y2="150" stroke="#15803d" stroke-width="3"/>
+            <text x="170" y="172" text-anchor="middle" font-size="13" font-weight="bold" fill="#1e293b">S₁</text>
+
+            <!-- Rama S2 -->
+            <line x1="275" y1="35" x2="275" y2="72" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="275" cy="72" r="3.5" fill="#1e293b"/>
+            <circle cx="275" cy="115" r="3.5" fill="#1e293b"/>
+            <line id="s2-arm" x1="275" y1="72" x2="254" y2="110" stroke="#b91c1c" stroke-width="3"/>
+            <line x1="275" y1="115" x2="275" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="242" y="96" font-size="13" font-weight="bold" fill="#1e293b">S₂</text>
+
+            <!-- Rama Capacitor C -->
+            <line x1="365" y1="35" x2="365" y2="84" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="343" y1="84" x2="387" y2="84" stroke="#0f2c59" stroke-width="3.5"/>
+            <line x1="343" y1="101" x2="387" y2="101" stroke="#0f2c59" stroke-width="3.5"/>
+            <line x1="365" y1="101" x2="365" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="395" y="97" font-size="13" font-weight="bold" fill="#0f2c59">C</text>
+          </svg>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="cap-select">Capacitor ($C$)</label>
+            <select id="cap-select">
+              <option value="1e-6" selected>1 µF (1000 nF)</option>
+              <option value="100e-9">100 nF (0.1 µF)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="re-select">Resistencia Interna $V_E$ ($R_E$)</label>
+            <select id="re-select">
+              <option value="10e6" selected>10 MΩ (Estándar VE)</option>
+              <option value="11e6">11 MΩ</option>
+              <option value="1e6">1 MΩ</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="v-input">Fuente CC ($V$ [V])</label>
+            <input type="number" id="v-input" value="30" min="5" max="50" step="1" />
+          </div>
+        </div>
+
+        <div class="note-box" style="margin-bottom:0.8rem; background:#f0f9ff; border-color:#1d5d9b;">
+          Constante de tiempo teórica: <strong>$	au = R_E \cdot C =$ <span id="tau-display">10.00 s</span></strong>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-s1" class="btn-success">S₁: Cerrado</button>
+          <button id="btn-s2" class="btn-outline">S₂: Abierto (Cargando)</button>
+          <button id="btn-play" class="btn-primary">▶ Iniciar Cronómetro</button>
+          <button id="btn-reset" class="btn-danger">↺ Descargar y Reiniciar</button>
+        </div>
+
+        <div class="slider-wrap">
+          <label for="tau-slider" style="font-size:0.85rem; font-weight:600; color:var(--primary);">
+            Desplazar tiempo manualmente: <span id="slider-tau-label">0.00 τ</span> (<span id="slider-sec-label">0.00 s</span>)
+          </label>
+          <input type="range" id="tau-slider" min="0" max="10" step="0.05" value="0" />
+        </div>
+
+        <div class="meters">
+          <div class="meter time">
+            <span>Cronómetro ($t$)</span>
+            <strong id="meter-t">0.00 s</strong>
+          </div>
+          <div class="meter">
+            <span>Lectura $V_E$ ($V_R$)</span>
+            <strong id="meter-vr">30.00 V</strong>
+          </div>
+          <div class="meter vc">
+            <span>Tensión $V_C = V - V_R$</span>
+            <strong id="meter-vc">0.00 V</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Curvas -->
+      <section class="card">
+        <h2>2. Curvas de Carga y Descarga en el Voltímetro</h2>
+        <canvas id="chart" width="520" height="290"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#15803d;"></i>$V_C(t) = V(1 - e^{-t/	au})$ (Capacitor)</span>
+          <span><i class="dot" style="background:#1d5d9b;"></i>$V_R(t) = V \cdot e^{-t/	au}$ (Lectura en $V_E$)</span>
+          <span><i class="dot" style="background:#f4a261;"></i>Puntos de tabla ($1	au, 2	au, 3	au, 4	au, 5	au, 10	au$)</span>
+        </div>
+
+        <div style="margin-top:1rem; font-size:0.88rem; color:var(--muted);">
+          <strong>Atajos rápidos a múltiplos de $	au$ (simula lectura con error humano de cronómetro opcional):</strong>
+          <div class="btn-row" style="margin-top:0.5rem;">
+            <button class="btn-outline jump-tau" data-k="1">1 τ</button>
+            <button class="btn-outline jump-tau" data-k="2">2 τ</button>
+            <button class="btn-outline jump-tau" data-k="3">3 τ</button>
+            <button class="btn-outline jump-tau" data-k="4">4 τ</button>
+            <button class="btn-outline jump-tau" data-k="5">5 τ</button>
+            <button class="btn-outline jump-tau" data-k="10">10 τ</button>
+            <button id="btn-fill-sim" class="btn-primary">Capturar 3 Ensayos Simulados</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tabla de Registro de Datos de la Guía 04.CRT.01 -->
+    <section class="card">
+      <h2>3. Tabla de Registro y Procesamiento (Guía 04.CRT.01)</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Ingresá las lecturas $V_R$ medidas en el voltímetro electrónico para cada ensayo (o usá el botón <em>"Capturar 3 Ensayos Simulados"</em> para practicar). El sistema calcula automáticamente $V_C = 30 - V_R$, el promedio de los tres ensayos y el valor teórico esperado.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table id="lab-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Constante de tiempo<br>$n \cdot (R_E 	imes C)$</th>
+              <th rowspan="2">Tiempo<br>$t$ [s]</th>
+              <th colspan="3">$V_R$ medida en $V_E$ [V]</th>
+              <th colspan="5">$V_C = V - V_R$ [V]</th>
+            </tr>
+            <tr>
+              <th>1er. Ensayo</th>
+              <th>2do. Ensayo</th>
+              <th>3er. Ensayo</th>
+              <th>1er. Ensayo</th>
+              <th>2do. Ensayo</th>
+              <th>3er. Ensayo</th>
+              <th>Promedio</th>
+              <th>Calculada</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row" style="margin-top:1rem;">
+        <button id="btn-clear-table" class="btn-outline">Limpiar Tabla</button>
+      </div>
+    </section>
+
+    <!-- Preguntas de la Guía -->
+    <section class="card" style="margin-top:1.5rem;">
+      <h2>4. Guía de Análisis y Preguntas del Informe</h2>
+      <div class="questions">
+        <details>
+          <summary>1. ¿Qué significa el término constante de tiempo ($	au = R_E \cdot C$)?</summary>
+          <p>Es el tiempo necesario para que la tensión en el capacitor alcance aproximadamente el $63,2\%$ ($1 - e^{-1}$) de su valor final durante la carga, o disminuya al $36,8\%$ ($e^{-1}$) durante la descarga. Indica la rapidez con la que el circuito responde ante un cambio brusco de tensión.</p>
+        </details>
+        <details>
+          <summary>2. ¿Qué factores limitan la precisión de las medidas realizadas en esta experiencia?</summary>
+          <p>El tiempo de reacción humano al observar el voltímetro y accionar el cronómetro simultáneamente, la tolerancia real del capacitor (especialmente en electrolíticos), el valor exacto de la resistencia interna $R_E$ del voltímetro electrónico en esa escala y la corriente de fuga del dieléctrico del capacitor.</p>
+        </details>
+        <details>
+          <summary>3. ¿Cuál es el objeto del cálculo del promedio de $V_C$ en los tres ensayos?</summary>
+          <p>Reducir el impacto de los errores aleatorios de lectura y sincronización entre el cronómetro y el voltímetro en cada repetición, obteniendo una curva experimental más representativa del comportamiento real del circuito.</p>
+        </details>
+        <details>
+          <summary>4. ¿Cómo concuerdan los valores promedios de $V_C$ con los valores calculados?</summary>
+          <p>En general siguen de cerca la curva exponencial teórica $V_C(t) = V(1 - e^{-t/	au})$. Las pequeñas diferencias se deben principalmente al retardo visual al leer una aguja o dígito en movimiento durante los primeros múltiplos ($1	au$ y $2	au$), donde la pendiente $dV_C/dt$ es máxima, y a la tolerancia nominal de $C$ y $R_E$.</p>
+        </details>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Plataforma Educativa - Facultad Politécnica (FPUNE) · Ciudad del Este, Paraguay
+  </footer>
+
+  <script>
+    const multiples = [1, 2, 3, 4, 5, 10];
+    let s1Closed = true;
+    let s2Closed = false;
+    let t = 0;
+    let running = false;
+    let lastTimestamp = null;
+
+    const capSelect = document.getElementById('cap-select');
+    const reSelect = document.getElementById('re-select');
+    const vInput = document.getElementById('v-input');
+    const tauDisplay = document.getElementById('tau-display');
+    const btnS1 = document.getElementById('btn-s1');
+    const btnS2 = document.getElementById('btn-s2');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const tauSlider = document.getElementById('tau-slider');
+    const sliderTauLabel = document.getElementById('slider-tau-label');
+    const sliderSecLabel = document.getElementById('slider-sec-label');
+    const meterT = document.getElementById('meter-t');
+    const meterVr = document.getElementById('meter-vr');
+    const meterVc = document.getElementById('meter-vc');
+    const s1Arm = document.getElementById('s1-arm');
+    const s2Arm = document.getElementById('s2-arm');
+    const svgV = document.getElementById('svg-v');
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+    const tableBody = document.getElementById('table-body');
+
+    function getParams() {
+      const C = parseFloat(capSelect.value);
+      const Re = parseFloat(reSelect.value);
+      const V = parseFloat(vInput.value) || 30;
+      const tau = Re * C;
+      return { C, Re, V, tau };
+    }
+
+    function buildTable() {
+      tableBody.innerHTML = '';
+      multiples.forEach((k, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${k} RC</strong></td>
+          <td id="t-cell-${idx}">0.00</td>
+          <td><input type="number" step="0.01" data-row="${idx}" data-trial="0" class="vr-input" placeholder="0.00"></td>
+          <td><input type="number" step="0.01" data-row="${idx}" data-trial="1" class="vr-input" placeholder="0.00"></td>
+          <td><input type="number" step="0.01" data-row="${idx}" data-trial="2" class="vr-input" placeholder="0.00"></td>
+          <td class="calc-cell" id="vc-${idx}-0">-</td>
+          <td class="calc-cell" id="vc-${idx}-1">-</td>
+          <td class="calc-cell" id="vc-${idx}-2">-</td>
+          <td class="calc-cell" id="vc-avg-${idx}">-</td>
+          <td class="theo-cell" id="vc-theo-${idx}">0.00</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.vr-input').forEach(inp => {
+        inp.addEventListener('input', recalculateTable);
+      });
+    }
+
+    function recalculateTable() {
+      const { V, tau } = getParams();
+      multiples.forEach((k, idx) => {
+        document.getElementById(`t-cell-${idx}`).textContent = (k * tau).toFixed(2);
+        const theoVc = V * (1 - Math.exp(-k));
+        document.getElementById(`vc-theo-${idx}`).textContent = theoVc.toFixed(2);
+
+        let sum = 0;
+        let count = 0;
+        for (let trial = 0; trial < 3; trial++) {
+          const inp = document.querySelector(`.vr-input[data-row="${idx}"][data-trial="${trial}"]`);
+          const vcCell = document.getElementById(`vc-${idx}-${trial}`);
+          if (inp.value !== '') {
+            const vr = parseFloat(inp.value);
+            const vc = V - vr;
+            vcCell.textContent = vc.toFixed(2);
+            sum += vc;
+            count++;
+          } else {
+            vcCell.textContent = '-';
+          }
+        }
+        const avgCell = document.getElementById(`vc-avg-${idx}`);
+        avgCell.textContent = count > 0 ? (sum / count).toFixed(2) : '-';
+      });
+    }
+
+    function updateSwitchesUI() {
+      if (s1Closed) {
+        btnS1.textContent = 'S₁: Cerrado';
+        btnS1.className = 'btn-success';
+        s1Arm.setAttribute('x2', '195');
+        s1Arm.setAttribute('y2', '150');
+        s1Arm.setAttribute('stroke', '#15803d');
+      } else {
+        btnS1.textContent = 'S₁: Abierto';
+        btnS1.className = 'btn-outline';
+        s1Arm.setAttribute('x2', '190');
+        s1Arm.setAttribute('y2', '130');
+        s1Arm.setAttribute('stroke', '#b91c1c');
+      }
+
+      if (s2Closed) {
+        btnS2.textContent = 'S₂: Cerrado (C en corto)';
+        btnS2.className = 'btn-danger';
+        s2Arm.setAttribute('x2', '275');
+        s2Arm.setAttribute('y2', '115');
+        s2Arm.setAttribute('stroke', '#15803d');
+      } else {
+        btnS2.textContent = 'S₂: Abierto (Cargando)';
+        btnS2.className = 'btn-outline';
+        s2Arm.setAttribute('x2', '254');
+        s2Arm.setAttribute('y2', '110');
+        s2Arm.setAttribute('stroke', '#b91c1c');
+      }
+    }
+
+    function getVoltagesAt(timeSec) {
+      const { V, tau } = getParams();
+      if (!s1Closed) {
+        return { vr: 0, vc: 0 };
+      }
+      if (s2Closed) {
+        return { vr: V, vc: 0 };
+      }
+      const vc = V * (1 - Math.exp(-timeSec / tau));
+      const vr = V - vc;
+      return { vr, vc };
+    }
+
+    function drawChart() {
+      const { V, tau } = getParams();
+      const w = canvas.width;
+      const h = canvas.height;
+      const padL = 48, padR = 20, padT = 20, padB = 36;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = padT + (plotH * i) / 5;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        const valV = (V * (5 - i)) / 5;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'right';
+        ctx.fillText(valV.toFixed(0) + 'V', padL - 6, y + 4);
+      }
+
+      for (let k = 0; k <= 10; k++) {
+        const x = padL + (plotW * k) / 10;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(k + 'τ', x, padT + plotH + 18);
+      }
+
+      // Curva Vc(t)
+      ctx.strokeStyle = '#15803d';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px++) {
+        const k = (px / plotW) * 10;
+        const vc = V * (1 - Math.exp(-k));
+        const y = padT + plotH - (vc / V) * plotH;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Curva Vr(t)
+      ctx.strokeStyle = '#1d5d9b';
+      ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      for (let px = 0; px <= plotW; px++) {
+        const k = (px / plotW) * 10;
+        const vr = V * Math.exp(-k);
+        const y = padT + plotH - (vr / V) * plotH;
+        if (px === 0) ctx.moveTo(padL + px, y);
+        else ctx.lineTo(padL + px, y);
+      }
+      ctx.stroke();
+
+      // Puntos notables de tabla
+      multiples.forEach(k => {
+        const x = padL + (k / 10) * plotW;
+        const vc = V * (1 - Math.exp(-k));
+        const y = padT + plotH - (vc / V) * plotH;
+        ctx.fillStyle = '#f4a261';
+        ctx.beginPath();
+        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      // Marcador de tiempo actual
+      const kCurr = Math.min(t / tau, 10);
+      const xCurr = padL + (kCurr / 10) * plotW;
+      ctx.strokeStyle = '#b91c1c';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xCurr, padT);
+      ctx.lineTo(xCurr, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function updateUI() {
+      const { V, tau } = getParams();
+      svgV.textContent = V;
+      tauDisplay.textContent = tau.toFixed(2) + ' s';
+
+      const { vr, vc } = getVoltagesAt(t);
+      meterT.textContent = t.toFixed(2) + ' s';
+      meterVr.textContent = vr.toFixed(2) + ' V';
+      meterVc.textContent = vc.toFixed(2) + ' V';
+
+      const k = t / tau;
+      tauSlider.value = Math.min(k, 10);
+      sliderTauLabel.textContent = k.toFixed(2) + ' τ';
+      sliderSecLabel.textContent = t.toFixed(2) + ' s';
+
+      recalculateTable();
+      drawChart();
+    }
+
+    function step(timestamp) {
+      if (!running) return;
+      if (lastTimestamp !== null) {
+        const dt = (timestamp - lastTimestamp) / 1000;
+        if (s1Closed && !s2Closed) {
+          t += dt;
+        }
+        const { tau } = getParams();
+        if (t >= 10 * tau) {
+          t = 10 * tau;
+          running = false;
+          btnPlay.textContent = '▶ Iniciar Cronómetro';
+        }
+        updateUI();
+      }
+      lastTimestamp = timestamp;
+      if (running) requestAnimationFrame(step);
+    }
+
+    btnS1.addEventListener('click', () => {
+      s1Closed = !s1Closed;
+      updateSwitchesUI();
+      updateUI();
+    });
+
+    btnS2.addEventListener('click', () => {
+      s2Closed = !s2Closed;
+      if (s2Closed) {
+        t = 0;
+      }
+      updateSwitchesUI();
+      updateUI();
+    });
+
+    btnPlay.addEventListener('click', () => {
+      if (s2Closed) {
+        s2Closed = false;
+        updateSwitchesUI();
+      }
+      running = !running;
+      lastTimestamp = null;
+      btnPlay.textContent = running ? '⏸ Pausar' : '▶ Iniciar Cronómetro';
+      if (running) requestAnimationFrame(step);
+    });
+
+    btnReset.addEventListener('click', () => {
+      running = false;
+      btnPlay.textContent = '▶ Iniciar Cronómetro';
+      s1Closed = true;
+      s2Closed = false;
+      t = 0;
+      updateSwitchesUI();
+      updateUI();
+    });
+
+    tauSlider.addEventListener('input', () => {
+      running = false;
+      btnPlay.textContent = '▶ Iniciar Cronómetro';
+      const { tau } = getParams();
+      t = parseFloat(tauSlider.value) * tau;
+      updateUI();
+    });
+
+    document.querySelectorAll('.jump-tau').forEach(btn => {
+      btn.addEventListener('click', () => {
+        running = false;
+        btnPlay.textContent = '▶ Iniciar Cronómetro';
+        s1Closed = true;
+        s2Closed = false;
+        updateSwitchesUI();
+        const { tau } = getParams();
+        t = parseFloat(btn.dataset.k) * tau;
+        updateUI();
+      });
+    });
+
+    document.getElementById('btn-fill-sim').addEventListener('click', () => {
+      const { V } = getParams();
+      multiples.forEach((k, idx) => {
+        const vrExact = V * Math.exp(-k);
+        for (let trial = 0; trial < 3; trial++) {
+          const jitter = (Math.random() - 0.5) * 0.35;
+          const vrSample = Math.max(0, Math.min(V, vrExact + jitter));
+          const inp = document.querySelector(`.vr-input[data-row="${idx}"][data-trial="${trial}"]`);
+          inp.value = vrSample.toFixed(2);
+        }
+      });
+      recalculateTable();
+    });
+
+    document.getElementById('btn-clear-table').addEventListener('click', () => {
+      document.querySelectorAll('.vr-input').forEach(inp => inp.value = '');
+      recalculateTable();
+    });
+
+    [capSelect, reSelect, vInput].forEach(el => {
+      el.addEventListener('change', () => {
+        t = 0;
+        updateUI();
+      });
+    });
+
+    buildTable();
+    updateSwitchesUI();
+    updateUI();
+  </script>
+</body>
+</html>
