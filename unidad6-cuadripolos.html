@@ -1,0 +1,1020 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad VI: Cuadripolos (6.1 - 6.2.4) - Circuitos Eléctricos II (FPUNE)</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #0284c7;
+      --amber: #d97706;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #526071;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --success: #15803d;
+      --soft-blue: #f0f9ff;
+      --soft-amber: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    nav {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 3px solid #f4a261;
+    }
+
+    nav a {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1260px;
+      margin: 1.4rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-card .sub {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .header-card h1 {
+      font-size: 1.6rem;
+      color: var(--primary);
+      margin: 0.2rem 0 0.35rem;
+    }
+
+    .header-card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.65rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { background: #e2e8f0; }
+
+    .tab-btn.active {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: var(--secondary);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 340px 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .panel h3 {
+      font-size: 0.98rem;
+      color: var(--secondary);
+      margin: 0.95rem 0 0.45rem;
+    }
+
+    .form-group { margin-bottom: 0.75rem; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.22rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.42rem 0.52rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.88rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.55rem;
+    }
+
+    .theory-box {
+      background: var(--soft-blue);
+      border-left: 4px solid var(--secondary);
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .theory-box ul, .theory-box ol {
+      margin-left: 1.2rem;
+      margin-top: 0.35rem;
+    }
+
+    .formula-box {
+      background: var(--code-bg);
+      color: #e0f2fe;
+      padding: 0.85rem 1rem;
+      border-radius: 8px;
+      font-size: 0.96rem;
+      margin-bottom: 0.95rem;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .metric-box strong {
+      font-size: 1rem;
+      color: var(--primary);
+    }
+
+    canvas {
+      width: 100%;
+      height: 250px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 0.85rem;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .step-card {
+      background: var(--soft-amber);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.92rem;
+    }
+
+    .step-card strong.step-title {
+      color: #92400e;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .btn-action {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 0.45rem 0.75rem;
+      border-radius: 6px;
+      font-size: 0.82rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-action:hover { background: var(--primary); }
+    .btn-action.secondary { background: #475569; }
+
+    .badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      margin-right: 0.35rem;
+      margin-bottom: 0.45rem;
+    }
+
+    .badge.off {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.85rem;
+      margin-top: 0.4rem;
+      margin-bottom: 0.9rem;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 0.42rem 0.55rem;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span><strong>FPUNE · Circuitos Eléctricos II (8316)</strong> — Unidad VI</span>
+    <a href="index.html">← Volver al Menú Principal</a>
+  </nav>
+
+  <main class="container">
+    <section class="header-card">
+      <div class="sub">Programa de Estudio · Plan 2017 · Unidad VI (6.1 – 6.2.4)</div>
+      <h1>Cuadripolos. Red de Dos Puertos</h1>
+      <p>Análisis de redes lineales de dos puertos mediante parámetros de admitancia ($Y$), impedancia ($Z$), híbridos ($h$), esquemas de red y ejercicio resuelto interactivo.</p>
+    </section>
+
+    <div class="tabs-bar" role="tablist">
+      <button class="tab-btn active" onclick="openTab('6-1', this)">6.1 Introducción</button>
+      <button class="tab-btn" onclick="openTab('6-2', this)">6.2 Red de Dos Puertos</button>
+      <button class="tab-btn" onclick="openTab('6-2-1', this)">6.2.1 Parámetros Y</button>
+      <button class="tab-btn" onclick="openTab('6-2-2', this)">6.2.2 Parámetros Z</button>
+      <button class="tab-btn" onclick="openTab('6-2-3', this)">6.2.3 Parámetros h</button>
+      <button class="tab-btn" onclick="openTab('6-2-4', this)">6.2.4 Equivalentes y Ej.</button>
+    </div>
+
+    <div class="layout">
+      <aside class="panel">
+        <h2>Red de Dos Puertos (Modelo T)</h2>
+        <p style="font-size:0.82rem; color:var(--muted); margin-bottom:0.75rem;">
+          Configura las ramas de la red en $T$ ($Z_a$, $Z_b$ y $Z_c$) para ver los gráficos y calcular $Z$, $Y$ y $h$:
+        </p>
+
+        <div class="form-group">
+          <label for="presetNet">Ejemplo Rápido</label>
+          <select id="presetNet" onchange="applyPreset()">
+            <option value="custom">Personalizado</option>
+            <option value="symT" selected>Red T Simétrica ($10\,\Omega$, $10\,\Omega$, $20\,\Omega$)</option>
+            <option value="asymT">Red T Asimétrica ($4\,\Omega$, $8\,\Omega$, $12\,\Omega$)</option>
+            <option value="lSection">Sección L ($15\,\Omega$, $0\,\Omega$, $30\,\Omega$)</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="za">Rama $Z_a$ ($\Omega$)</label>
+            <input type="number" id="za" value="10" step="1" min="0" onchange="updateAll()" />
+          </div>
+          <div class="form-group">
+            <label for="zb">Rama $Z_b$ ($\Omega$)</label>
+            <input type="number" id="zb" value="10" step="1" min="0" onchange="updateAll()" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="zc">Rama Derivación $Z_c$ ($\Omega$)</label>
+          <input type="number" id="zc" value="20" step="1" min="0.5" onchange="updateAll()" />
+        </div>
+
+        <div id="exInputs" style="display:none; margin-top:0.85rem; padding-top:0.8rem; border-top:1px solid #e2e8f0;">
+          <h2>Excitación y Carga (6.2.4)</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="vsMag">Fuente $V_s$ (V)</label>
+              <input type="number" id="vsMag" value="24" step="1" onchange="updateAll()" />
+            </div>
+            <div class="form-group">
+              <label for="rsSrc">Res. Fuente $R_s$ ($\Omega$)</label>
+              <input type="number" id="rsSrc" value="5" step="1" min="0" onchange="updateAll()" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="rlLoad">Resistencia de Carga $R_L$ ($\Omega$)</label>
+            <input type="number" id="rlLoad" value="15" step="1" min="0.5" onchange="updateAll()" />
+          </div>
+        </div>
+      </aside>
+
+      <div class="panel">
+
+        <!-- 6.1 INTRODUCCIÓN -->
+        <section id="pane-6-1" class="tab-pane active">
+          <h2>6.1. Introducción a los Cuadripolos y Redes de Dos Puertos</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> Una <strong>red de dos puertos</strong> (o cuadripolo) es un circuito lineal con dos pares de terminales accesibles llamados <strong>puertos</strong>: entrada ($1\text{-}1'$) y salida ($2\text{-}2'$).
+            <ul>
+              <li>Por convención estándar, las corrientes $I_1$ e $I_2$ ingresan por los terminales superiores de cada puerto, y las tensiones $V_1$ y $V_2$ se toman positivas en dichos terminales respecto a los inferiores.</li>
+              <li>Permite representar un bloque complejo (filtro, etapa de acoplamiento o línea) por su comportamiento externo en los puertos.</li>
+            </ul>
+          </div>
+          <canvas id="c61" width="820" height="250"></canvas>
+        </section>
+
+        <!-- 6.2 COMPRENDE RED DE DOS PUERTOS -->
+        <section id="pane-6-2" class="tab-pane">
+          <h2>6.2. Comprensión de la Red de Dos Puertos y Topología en $T$</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> De las cuatro variables de puerto ($V_1, I_1, V_2, I_2$), dos actúan como excitación independiente y dos como respuesta.
+            <ul>
+              <li><strong>Reciprocidad:</strong> Una red lineal pasiva sin fuentes dependientes cumple $z_{12} = z_{21}$, $y_{12} = y_{21}$ y $h_{12} = -h_{21}$.</li>
+              <li><strong>Simetría:</strong> Si es idéntica vista desde ambos puertos, cumple $z_{11} = z_{22}$ e $y_{11} = y_{22}$.</li>
+            </ul>
+          </div>
+          <div id="propBadges"></div>
+          <canvas id="c62" width="820" height="250"></canvas>
+          <div class="metrics">
+            <div class="metric-box"><span>$z_{11}$</span><strong id="pZ11">0.00 Ω</strong></div>
+            <div class="metric-box"><span>$z_{12} = z_{21}$</span><strong id="pZ12">0.00 Ω</strong></div>
+            <div class="metric-box"><span>$z_{22}$</span><strong id="pZ22">0.00 Ω</strong></div>
+            <div class="metric-box"><span>Determinante $\Delta_Z$</span><strong id="pDetZ">0.00 Ω²</strong></div>
+          </div>
+        </section>
+
+        <!-- 6.2.1 PARÁMETROS DE ADMITANCIA (Y) -->
+        <section id="pane-6-2-1" class="tab-pane">
+          <h2>6.2.1. Parámetros de Admitancia ($Y$) en Cortocircuito</h2>
+          <div class="theory-box">
+            <strong>Definición:</strong> Relacionan las corrientes de puerto con las tensiones de puerto:
+            $$\begin{bmatrix} I_1 \\ I_2 \end{bmatrix} = \begin{bmatrix} y_{11} & y_{12} \\ y_{21} & y_{22} \end{bmatrix} \begin{bmatrix} V_1 \\ V_2 \end{bmatrix}$$
+            Se hallan cortocircuitando alternadamente un puerto ($V_2 = 0$ o $V_1 = 0$):
+            $$y_{11} = \left.\frac{I_1}{V_1}\right|_{V_2=0}, \qquad y_{12} = \left.\frac{I_1}{V_2}\right|_{V_1=0}, \qquad y_{21} = \left.\frac{I_2}{V_1}\right|_{V_2=0}, \qquad y_{22} = \left.\frac{I_2}{V_2}\right|_{V_1=0}$$
+          </div>
+          <div id="fYMatrix" class="formula-box"></div>
+          <canvas id="c621" width="820" height="250"></canvas>
+          <div class="metrics">
+            <div class="metric-box"><span>$y_{11}$</span><strong id="mY11">0.0000 S</strong></div>
+            <div class="metric-box"><span>$y_{12}$</span><strong id="mY12">0.0000 S</strong></div>
+            <div class="metric-box"><span>$y_{21}$</span><strong id="mY21">0.0000 S</strong></div>
+            <div class="metric-box"><span>$y_{22}$</span><strong id="mY22">0.0000 S</strong></div>
+          </div>
+        </section>
+
+        <!-- 6.2.2 PARÁMETROS DE IMPEDANCIA (Z) -->
+        <section id="pane-6-2-2" class="tab-pane">
+          <h2>6.2.2. Parámetros de Impedancia ($Z$) en Circuito Abierto</h2>
+          <div class="theory-box">
+            <strong>Definición:</strong> Relacionan las tensiones de puerto con las corrientes de puerto:
+            $$\begin{bmatrix} V_1 \\ V_2 \end{bmatrix} = \begin{bmatrix} z_{11} & z_{12} \\ z_{21} & z_{22} \end{bmatrix} \begin{bmatrix} I_1 \\ I_2 \end{bmatrix}$$
+            Se determinan dejando un puerto en circuito abierto ($I_2 = 0$ o $I_1 = 0$):
+            $$z_{11} = \left.\frac{V_1}{I_1}\right|_{I_2=0}, \qquad z_{12} = \left.\frac{V_1}{I_2}\right|_{I_1=0}, \qquad z_{21} = \left.\frac{V_2}{I_1}\right|_{I_2=0}, \qquad z_{22} = \left.\frac{V_2}{I_2}\right|_{I_1=0}$$
+          </div>
+          <div id="fZMatrix" class="formula-box"></div>
+          <canvas id="c622" width="820" height="250"></canvas>
+          <div class="metrics">
+            <div class="metric-box"><span>$z_{11}$</span><strong id="mZ11">0.00 Ω</strong></div>
+            <div class="metric-box"><span>$z_{12}$</span><strong id="mZ12">0.00 Ω</strong></div>
+            <div class="metric-box"><span>$z_{21}$</span><strong id="mZ21">0.00 Ω</strong></div>
+            <div class="metric-box"><span>$z_{22}$</span><strong id="mZ22">0.00 Ω</strong></div>
+          </div>
+        </section>
+
+        <!-- 6.2.3 PARÁMETROS HÍBRIDOS (h) -->
+        <section id="pane-6-2-3" class="tab-pane">
+          <h2>6.2.3. Parámetros Híbridos ($h$)</h2>
+          <div class="theory-box">
+            <strong>Definición:</strong> Expresan $V_1$ e $I_2$ en función de $I_1$ y $V_2$:
+            $$\begin{bmatrix} V_1 \\ I_2 \end{bmatrix} = \begin{bmatrix} h_{11} & h_{12} \\ h_{21} & h_{22} \end{bmatrix} \begin{bmatrix} I_1 \\ V_2 \end{bmatrix}$$
+            donde:
+            $$h_{11} = \left.\frac{V_1}{I_1}\right|_{V_2=0}\;[\Omega], \qquad h_{12} = \left.\frac{V_1}{V_2}\right|_{I_1=0}, \qquad h_{21} = \left.\frac{I_2}{I_1}\right|_{V_2=0}, \qquad h_{22} = \left.\frac{I_2}{V_2}\right|_{I_1=0}\;[\text{S}]$$
+          </div>
+          <div id="fHMatrix" class="formula-box"></div>
+          <canvas id="c623" width="820" height="250"></canvas>
+          <div class="metrics">
+            <div class="metric-box"><span>$h_{11}$</span><strong id="mH11">0.00 Ω</strong></div>
+            <div class="metric-box"><span>$h_{12}$</span><strong id="mH12">0.0000</strong></div>
+            <div class="metric-box"><span>$h_{21}$</span><strong id="mH21">0.0000</strong></div>
+            <div class="metric-box"><span>$h_{22}$</span><strong id="mH22">0.0000 S</strong></div>
+          </div>
+        </section>
+
+        <!-- 6.2.4 CIRCUITOS EQUIVALENTES Y EJERCICIO RESUELTO INTERACTIVO -->
+        <section id="pane-6-2-4" class="tab-pane">
+          <h2>6.2.4. Circuitos Equivalentes y Ejercicio Resuelto Interactivo</h2>
+          <div class="theory-box">
+            <strong>Modelado y resolución con fuente y carga:</strong> Una vez obtenida la matriz del cuadripolo, se puede sustituir por su circuito equivalente y calcular tensiones y corrientes cuando se conecta una fuente ($V_s, R_s$) a la entrada y una carga ($R_L$) a la salida.
+          </div>
+
+          <div class="form-group" style="max-width:360px;">
+            <label for="eqModel">Gráfico de Modelo Equivalente</label>
+            <select id="eqModel" onchange="updateAll()">
+              <option value="Z">Equivalente en Parámetros Z</option>
+              <option value="Y">Equivalente en Parámetros Y</option>
+              <option value="H">Equivalente en Parámetros h</option>
+            </select>
+          </div>
+
+          <canvas id="c624Eq" width="820" height="250"></canvas>
+
+          <h3>Tabla Resumen de Matrices ($Z$, $Y$, $h$)</h3>
+          <table>
+            <thead>
+              <tr>
+                <th>Matriz</th>
+                <th>Elemento (1,1)</th>
+                <th>Elemento (1,2)</th>
+                <th>Elemento (2,1)</th>
+                <th>Elemento (2,2)</th>
+              </tr>
+            </thead>
+            <tbody id="tSummaryBody"></tbody>
+          </table>
+
+          <h3>Ejercicio Resuelto Interactivo: Sistema Completo con Fuente y Carga</h3>
+          <canvas id="c624Sys" width="820" height="240"></canvas>
+
+          <div class="btn-row">
+            <button class="btn-action" onclick="setExStep(1)">Paso 1: Parámetros Z</button>
+            <button class="btn-action" onclick="setExStep(2)">Paso 2: Impedancia $Z_{\text{in}}$</button>
+            <button class="btn-action" onclick="setExStep(3)">Paso 3: Corrientes $I_1$ e $I_2$</button>
+            <button class="btn-action" onclick="setExStep(4)">Paso 4: Tensión $V_2$</button>
+            <button class="btn-action secondary" onclick="setExStep(0)">Ver Todos los Pasos</button>
+          </div>
+
+          <div id="ex6Step1" class="step-card"></div>
+          <div id="ex6Step2" class="step-card"></div>
+          <div id="ex6Step3" class="step-card"></div>
+          <div id="ex6Step4" class="step-card"></div>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    let exStep = 0;
+
+    function typesetMath() {
+      if (window.MathJax && typeof window.MathJax.typesetPromise === 'function') {
+        window.MathJax.typesetPromise().catch(() => {});
+      }
+    }
+
+    function openTab(id, btn) {
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('pane-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('exInputs').style.display = id === '6-2-4' ? 'block' : 'none';
+      updateAll();
+    }
+
+    function setExStep(step) {
+      exStep = step;
+      renderExercise();
+      typesetMath();
+    }
+
+    function applyPreset() {
+      const p = document.getElementById('presetNet').value;
+      const za = document.getElementById('za');
+      const zb = document.getElementById('zb');
+      const zc = document.getElementById('zc');
+
+      if (p === 'symT') { za.value = 10; zb.value = 10; zc.value = 20; }
+      else if (p === 'asymT') { za.value = 4; zb.value = 8; zc.value = 12; }
+      else if (p === 'lSection') { za.value = 15; zb.value = 0; zc.value = 30; }
+      updateAll();
+    }
+
+    function computeParams(Za, Zb, Zc) {
+      const z11 = Za + Zc;
+      const z12 = Zc;
+      const z21 = Zc;
+      const z22 = Zb + Zc;
+      const detZ = z11 * z22 - z12 * z21;
+      const safeDet = Math.abs(detZ) < 1e-9 ? 1e-9 : detZ;
+      const safeZ22 = Math.abs(z22) < 1e-9 ? 1e-9 : z22;
+
+      const y11 = z22 / safeDet;
+      const y12 = -z12 / safeDet;
+      const y21 = -z21 / safeDet;
+      const y22 = z11 / safeDet;
+
+      const h11 = detZ / safeZ22;
+      const h12 = z12 / safeZ22;
+      const h21 = -z21 / safeZ22;
+      const h22 = 1 / safeZ22;
+
+      return { z11, z12, z21, z22, detZ, y11, y12, y21, y22, h11, h12, h21, h22 };
+    }
+
+    // Dibujo auxiliar de un bloque de impedancia/resistencia rectangular
+    function drawZBlock(ctx, x, y, w, h, label, color = '#0f2c59') {
+      ctx.save();
+      ctx.fillStyle = '#ffffff';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.fillRect(x, y, w, h);
+      ctx.strokeRect(x, y, w, h);
+      ctx.fillStyle = color;
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, x + w / 2, y + h / 2);
+      ctx.restore();
+    }
+
+    // Dibujo auxiliar de fuente dependiente en rombo
+    function drawDepSource(ctx, cx, cy, label, color = '#d97706') {
+      ctx.save();
+      const r = 18;
+      ctx.fillStyle = '#fffbeb';
+      ctx.strokeStyle = color;
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(cx, cy - r);
+      ctx.lineTo(cx + r, cy);
+      ctx.lineTo(cx, cy + r);
+      ctx.lineTo(cx - r, cy);
+      ctx.closePath();
+      ctx.fill();
+      ctx.stroke();
+
+      ctx.fillStyle = '#92400e';
+      ctx.font = 'bold 11px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      ctx.fillText(label, cx, cy);
+      ctx.restore();
+    }
+
+    // 6.1 Esquema general de red de dos puertos
+    function drawPortGeneral() {
+      const canvas = document.getElementById('c61');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const bx = 270, by = 45, bw = 280, bh = 160;
+      ctx.fillStyle = '#f8fafc';
+      ctx.strokeStyle = '#0f2c59';
+      ctx.lineWidth = 2.2;
+      ctx.fillRect(bx, by, bw, bh);
+      ctx.strokeRect(bx, by, bw, bh);
+
+      ctx.fillStyle = '#0f2c59';
+      ctx.font = 'bold 15px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('RED DE DOS PUERTOS', bx + bw / 2, by + 72);
+      ctx.font = '12px Segoe UI, sans-serif';
+      ctx.fillStyle = '#475569';
+      ctx.fillText('(Cuadripolo Lineal)', bx + bw / 2, by + 95);
+
+      ctx.strokeStyle = '#1d5d9b';
+      ctx.beginPath();
+      ctx.moveTo(90, by + 35); ctx.lineTo(bx, by + 35);
+      ctx.moveTo(90, by + 125); ctx.lineTo(bx, by + 125);
+      ctx.stroke();
+
+      ctx.fillStyle = '#1d5d9b';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.fillText('I₁ →', 130, by + 24);
+      ctx.fillText('+ V₁ −', 105, by + 84);
+      ctx.fillText("1", bx - 14, by + 26);
+      ctx.fillText("1'", bx - 16, by + 142);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(bx + bw, by + 35); ctx.lineTo(730, by + 35);
+      ctx.moveTo(bx + bw, by + 125); ctx.lineTo(730, by + 125);
+      ctx.stroke();
+
+      ctx.fillStyle = '#d97706';
+      ctx.fillText('← I₂', 690, by + 24);
+      ctx.fillText('+ V₂ −', 715, by + 84);
+      ctx.fillText("2", bx + bw + 14, by + 26);
+      ctx.fillText("2'", bx + bw + 16, by + 142);
+    }
+
+    // 6.2 Esquema de Red en T
+    function drawTNetwork(Za, Zb, Zc) {
+      const canvas = document.getElementById('c62');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const topY = 75, botY = 200, midX = 410;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+
+      // Riel superior
+      ctx.beginPath();
+      ctx.moveTo(90, topY); ctx.lineTo(220, topY);
+      ctx.moveTo(310, topY); ctx.lineTo(510, topY);
+      ctx.moveTo(600, topY); ctx.lineTo(730, topY);
+      // Rama central Zc
+      ctx.moveTo(midX, topY); ctx.lineTo(midX, 115);
+      ctx.moveTo(midX, 165); ctx.lineTo(midX, botY);
+      // Riel inferior
+      ctx.moveTo(90, botY); ctx.lineTo(730, botY);
+      ctx.stroke();
+
+      drawZBlock(ctx, 220, topY - 18, 90, 36, `Za = ${Za} Ω`, '#1d5d9b');
+      drawZBlock(ctx, 510, topY - 18, 90, 36, `Zb = ${Zb} Ω`, '#d97706');
+      drawZBlock(ctx, midX - 45, 115, 90, 50, `Zc = ${Zc} Ω`, '#0f766e');
+
+      ctx.fillStyle = '#0f2c59';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Puerto 1-1\'', 110, 48);
+      ctx.fillText('Puerto 2-2\'', 710, 48);
+    }
+
+    // 6.2.1 Esquema equivalente en Pi (Y)
+    function drawPiNetwork(p) {
+      const canvas = document.getElementById('c621');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const topY = 85, botY = 205;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+
+      ctx.beginPath();
+      ctx.moveTo(90, topY); ctx.lineTo(730, topY);
+      ctx.moveTo(90, botY); ctx.lineTo(730, botY);
+      // Derivación izquierda
+      ctx.moveTo(210, topY); ctx.lineTo(210, 125);
+      ctx.moveTo(210, 175); ctx.lineTo(210, botY);
+      // Derivación derecha
+      ctx.moveTo(610, topY); ctx.lineTo(610, 125);
+      ctx.moveTo(610, 175); ctx.lineTo(610, botY);
+      ctx.stroke();
+
+      drawZBlock(ctx, 155, 125, 110, 50, `Y₁+Y₃ = ${(p.y11 + p.y12).toFixed(3)}S`, '#0284c7');
+      drawZBlock(ctx, 355, topY - 22, 110, 44, `−Y₃ = ${(-p.y12).toFixed(3)}S`, '#0f766e');
+      drawZBlock(ctx, 555, 125, 110, 50, `Y₂+Y₃ = ${(p.y22 + p.y12).toFixed(3)}S`, '#0284c7');
+
+      ctx.fillStyle = '#0f2c59';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Modelo Equivalente en Π (Parámetros de Admitancia Y)', W / 2, 30);
+    }
+
+    // 6.2.2 Esquema equivalente en Z
+    function drawZNetwork(p) {
+      const canvas = document.getElementById('c622');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = '#1d5d9b';
+      ctx.lineWidth = 2;
+      ctx.strokeRect(110, 65, 240, 145);
+
+      ctx.strokeStyle = '#d97706';
+      ctx.strokeRect(470, 65, 240, 145);
+
+      drawZBlock(ctx, 175, 47, 110, 36, `z₁₁ = ${p.z11.toFixed(1)} Ω`, '#1d5d9b');
+      drawDepSource(ctx, 230, 210, `z₁₂I₂`, '#1d5d9b');
+
+      drawZBlock(ctx, 535, 47, 110, 36, `z₂₂ = ${p.z22.toFixed(1)} Ω`, '#d97706');
+      drawDepSource(ctx, 590, 210, `z₂₁I₁`, '#d97706');
+
+      ctx.fillStyle = '#0f2c59';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Modelo Equivalente en Parámetros de Impedancia (Z)', W / 2, 24);
+    }
+
+    // 6.2.3 Esquema equivalente híbrido h
+    function drawHNetwork(p) {
+      const canvas = document.getElementById('c623');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      // Lado de entrada (V1 = h11*I1 + h12*V2)
+      ctx.strokeStyle = '#1d5d9b';
+      ctx.lineWidth = 2;
+      ctx.beginPath();
+      ctx.moveTo(90, 80); ctx.lineTo(170, 80);
+      ctx.moveTo(260, 80); ctx.lineTo(310, 80);
+      ctx.moveTo(310, 80); ctx.lineTo(310, 122);
+      ctx.moveTo(310, 158); ctx.lineTo(310, 200);
+      ctx.moveTo(90, 200); ctx.lineTo(310, 200);
+      ctx.stroke();
+
+      drawZBlock(ctx, 170, 62, 90, 36, `h₁₁=${p.h11.toFixed(1)}Ω`, '#1d5d9b');
+      drawDepSource(ctx, 310, 140, `h₁₂V₂`, '#1d5d9b');
+
+      // Lado de salida (I2 = h21*I1 + h22*V2)
+      ctx.strokeStyle = '#d97706';
+      ctx.beginPath();
+      ctx.moveTo(510, 80); ctx.lineTo(730, 80);
+      ctx.moveTo(510, 200); ctx.lineTo(730, 200);
+      ctx.moveTo(560, 80); ctx.lineTo(560, 122);
+      ctx.moveTo(560, 158); ctx.lineTo(560, 200);
+      ctx.moveTo(655, 80); ctx.lineTo(655, 115);
+      ctx.moveTo(655, 165); ctx.lineTo(655, 200);
+      ctx.stroke();
+
+      drawDepSource(ctx, 560, 140, `h₂₁I₁`, '#d97706');
+      drawZBlock(ctx, 610, 115, 90, 50, `1/h₂₂`, '#0f766e');
+
+      ctx.fillStyle = '#0f2c59';
+      ctx.font = 'bold 12px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('Modelo Equivalente Híbrido (Parámetros h)', W / 2, 26);
+    }
+
+    // 6.2.4 Gráfico del modelo equivalente seleccionado
+    function drawEqSelector(p) {
+      const m = document.getElementById('eqModel').value;
+      const canvas = document.getElementById('c624Eq');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+
+      // Reutiliza lógica en c624Eq
+      const tempId = 'c624Eq';
+      const origFn = m === 'Z' ? drawZNetwork : (m === 'Y' ? drawPiNetwork : drawHNetwork);
+      const targetCanvas = document.getElementById(tempId);
+      const savedGet = document.getElementById.bind(document);
+
+      // Dibujo directo sobre targetCanvas
+      const W = targetCanvas.width, H = targetCanvas.height;
+      const c = targetCanvas.getContext('2d');
+      c.clearRect(0, 0, W, H);
+      c.fillStyle = '#0f2c59';
+      c.font = 'bold 13px Segoe UI, sans-serif';
+      c.textAlign = 'center';
+
+      if (m === 'Z') {
+        c.fillText(`Equivalente Z: z₁₁=${p.z11.toFixed(1)}Ω, z₁₂=${p.z12.toFixed(1)}Ω, z₂₂=${p.z22.toFixed(1)}Ω`, W / 2, 28);
+        c.strokeStyle = '#1d5d9b'; c.lineWidth = 2; c.strokeRect(110, 60, 230, 145);
+        c.strokeStyle = '#d97706'; c.strokeRect(480, 60, 230, 145);
+        drawZBlock(c, 175, 42, 100, 36, `z₁₁=${p.z11.toFixed(1)}Ω`, '#1d5d9b');
+        drawDepSource(c, 225, 205, `z₁₂I₂`, '#1d5d9b');
+        drawZBlock(c, 545, 42, 100, 36, `z₂₂=${p.z22.toFixed(1)}Ω`, '#d97706');
+        drawDepSource(c, 595, 205, `z₂₁I₁`, '#d97706');
+      } else if (m === 'Y') {
+        c.fillText(`Equivalente Y: y₁₁=${p.y11.toFixed(3)}S, y₁₂=${p.y12.toFixed(3)}S, y₂₂=${p.y22.toFixed(3)}S`, W / 2, 28);
+        c.strokeStyle = '#0284c7'; c.lineWidth = 2;
+        c.beginPath(); c.moveTo(100, 80); c.lineTo(720, 80); c.moveTo(100, 205); c.lineTo(720, 205); c.stroke();
+        drawZBlock(c, 165, 118, 100, 48, `Y₁+Y₃`, '#0284c7');
+        drawZBlock(c, 360, 58, 100, 44, `−Y₃`, '#0f766e');
+        drawZBlock(c, 555, 118, 100, 48, `Y₂+Y₃`, '#0284c7');
+      } else {
+        c.fillText(`Equivalente h: h₁₁=${p.h11.toFixed(2)}Ω, h₁₂=${p.h12.toFixed(3)}, h₂₁=${p.h21.toFixed(3)}, h₂₂=${p.h22.toFixed(3)}S`, W / 2, 28);
+        drawZBlock(c, 160, 62, 110, 36, `h₁₁=${p.h11.toFixed(1)}Ω`, '#1d5d9b');
+        drawDepSource(c, 310, 135, `h₁₂V₂`, '#1d5d9b');
+        drawDepSource(c, 530, 135, `h₂₁I₁`, '#d97706');
+        drawZBlock(c, 600, 110, 100, 50, `1/h₂₂`, '#0f766e');
+      }
+      void savedGet; void origFn;
+    }
+
+    // 6.2.4 Esquema del sistema completo Fuente -> Cuadripolo -> Carga
+    function drawFullSystem(Vs, Rs, RL) {
+      const canvas = document.getElementById('c624Sys');
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const topY = 65, botY = 185;
+      ctx.strokeStyle = '#334155';
+      ctx.lineWidth = 2;
+
+      // Fuente Vs a la izquierda
+      ctx.beginPath();
+      ctx.arc(85, 125, 22, 0, Math.PI * 2);
+      ctx.moveTo(85, topY); ctx.lineTo(85, 103);
+      ctx.moveTo(85, 147); ctx.lineTo(85, botY);
+      ctx.moveTo(85, topY); ctx.lineTo(145, topY);
+      ctx.moveTo(225, topY); ctx.lineTo(285, topY);
+      ctx.moveTo(85, botY); ctx.lineTo(285, botY);
+      ctx.stroke();
+
+      drawZBlock(ctx, 145, topY - 16, 80, 32, `Rs = ${Rs} Ω`, '#475569');
+
+      // Cuadripolo central
+      ctx.fillStyle = '#f0f9ff';
+      ctx.strokeStyle = '#0f2c59';
+      ctx.fillRect(285, 42, 240, 165);
+      ctx.strokeRect(285, 42, 240, 165);
+      ctx.fillStyle = '#0f2c59';
+      ctx.font = 'bold 13px Segoe UI, sans-serif';
+      ctx.textAlign = 'center';
+      ctx.fillText('CUADRIPOLO', 405, 120);
+      ctx.font = '11px Segoe UI, sans-serif';
+      ctx.fillText(`Vs = ${Vs} V`, 85, 129);
+
+      // Carga RL a la derecha
+      ctx.strokeStyle = '#334155';
+      ctx.beginPath();
+      ctx.moveTo(525, topY); ctx.lineTo(685, topY);
+      ctx.moveTo(525, botY); ctx.lineTo(685, botY);
+      ctx.moveTo(685, topY); ctx.lineTo(685, 100);
+      ctx.moveTo(685, 150); ctx.lineTo(685, botY);
+      ctx.stroke();
+
+      drawZBlock(ctx, 645, 100, 80, 50, `RL = ${RL} Ω`, '#d97706');
+    }
+
+    function renderExercise() {
+      const Za = Math.max(0, parseFloat(document.getElementById('za').value) || 0);
+      const Zb = Math.max(0, parseFloat(document.getElementById('zb').value) || 0);
+      const Zc = Math.max(0.5, parseFloat(document.getElementById('zc').value) || 20);
+      const Vs = parseFloat(document.getElementById('vsMag').value) || 24;
+      const Rs = Math.max(0, parseFloat(document.getElementById('rsSrc').value) || 0);
+      const RL = Math.max(0.5, parseFloat(document.getElementById('rlLoad').value) || 15);
+
+      const p = computeParams(Za, Zb, Zc);
+      const denomLoad = Math.abs(p.z22 + RL) < 1e-9 ? 1e-9 : (p.z22 + RL);
+      const Zin = p.z11 - (p.z12 * p.z21) / denomLoad;
+      const denomSrc = Math.abs(Rs + Zin) < 1e-9 ? 1e-9 : (Rs + Zin);
+      const I1 = Vs / denomSrc;
+      const I2 = -(p.z21 / denomLoad) * I1;
+      const V2 = -I2 * RL;
+
+      document.getElementById('ex6Step1').innerHTML = `<strong class="step-title">Paso 1 — Parámetros $Z$ del cuadripolo</strong>
+        Para $Z_a = ${Za}\\,\\Omega$, $Z_b = ${Zb}\\,\\Omega$ y $Z_c = ${Zc}\\,\\Omega$:
+        $$z_{11} = ${p.z11.toFixed(2)}\\,\\Omega, \\quad z_{12} = z_{21} = ${p.z12.toFixed(2)}\\,\\Omega, \\quad z_{22} = ${p.z22.toFixed(2)}\\,\\Omega$$`;
+
+      document.getElementById('ex6Step2').innerHTML = `<strong class="step-title">Paso 2 — Impedancia de entrada con carga $R_L = ${RL}\\,\\Omega$</strong>
+        $$Z_{\\text{in}} = z_{11} - \\frac{z_{12} z_{21}}{z_{22} + R_L} = ${p.z11.toFixed(2)} - \\frac{(${p.z12.toFixed(2)})(${p.z21.toFixed(2)})}{${p.z22.toFixed(2)} + ${RL.toFixed(2)}} = ${Zin.toFixed(3)}\\,\\Omega$$`;
+
+      document.getElementById('ex6Step3').innerHTML = `<strong class="step-title">Paso 3 — Corrientes de entrada $I_1$ y salida $I_2$</strong>
+        Con $V_s = ${Vs.toFixed(1)}\\text{ V}$ y $R_s = ${Rs.toFixed(1)}\\,\\Omega$:
+        $$I_1 = \\frac{V_s}{R_s + Z_{\\text{in}}} = ${I1.toFixed(4)}\\text{ A}, \\qquad I_2 = -\\frac{z_{21}}{z_{22} + R_L} I_1 = ${I2.toFixed(4)}\\text{ A}$$`;
+
+      document.getElementById('ex6Step4').innerHTML = `<strong class="step-title">Paso 4 — Tensión en la carga $V_2$</strong>
+        $$V_2 = -I_2 R_L = ${V2.toFixed(4)}\\text{ V}$$`;
+
+      ['ex6Step1', 'ex6Step2', 'ex6Step3', 'ex6Step4'].forEach((id, idx) => {
+        document.getElementById(id).style.display = (exStep === 0 || exStep === idx + 1) ? 'block' : 'none';
+      });
+    }
+
+    function updateAll() {
+      const Za = Math.max(0, parseFloat(document.getElementById('za').value) || 0);
+      const Zb = Math.max(0, parseFloat(document.getElementById('zb').value) || 0);
+      const Zc = Math.max(0.5, parseFloat(document.getElementById('zc').value) || 20);
+      const Vs = parseFloat(document.getElementById('vsMag').value) || 24;
+      const Rs = Math.max(0, parseFloat(document.getElementById('rsSrc').value) || 0);
+      const RL = Math.max(0.5, parseFloat(document.getElementById('rlLoad').value) || 15);
+
+      const p = computeParams(Za, Zb, Zc);
+
+      const isSym = Math.abs(p.z11 - p.z22) < 1e-6;
+      document.getElementById('propBadges').innerHTML =
+        `<span class="badge">Red Recíproca ($z_{12}=z_{21}$)</span>` +
+        (isSym ? `<span class="badge">Red Simétrica ($z_{11}=z_{22}$)</span>` : `<span class="badge off">Asimétrica ($z_{11}\\neq z_{22}$)</span>`);
+      document.getElementById('pZ11').textContent = p.z11.toFixed(2) + ' Ω';
+      document.getElementById('pZ12').textContent = p.z12.toFixed(2) + ' Ω';
+      document.getElementById('pZ22').textContent = p.z22.toFixed(2) + ' Ω';
+      document.getElementById('pDetZ').textContent = p.detZ.toFixed(2) + ' Ω²';
+
+      document.getElementById('fYMatrix').innerHTML =
+        `$$[Y] = \\begin{bmatrix} ${p.y11.toFixed(4)} & ${p.y12.toFixed(4)} \\\\ ${p.y21.toFixed(4)} & ${p.y22.toFixed(4)} \\end{bmatrix}\\text{ S}$$`;
+      document.getElementById('mY11').textContent = p.y11.toFixed(4) + ' S';
+      document.getElementById('mY12').textContent = p.y12.toFixed(4) + ' S';
+      document.getElementById('mY21').textContent = p.y21.toFixed(4) + ' S';
+      document.getElementById('mY22').textContent = p.y22.toFixed(4) + ' S';
+
+      document.getElementById('fZMatrix').innerHTML =
+        `$$[Z] = \\begin{bmatrix} ${p.z11.toFixed(2)} & ${p.z12.toFixed(2)} \\\\ ${p.z21.toFixed(2)} & ${p.z22.toFixed(2)} \\end{bmatrix}\\,\\Omega$$`;
+      document.getElementById('mZ11').textContent = p.z11.toFixed(2) + ' Ω';
+      document.getElementById('mZ12').textContent = p.z12.toFixed(2) + ' Ω';
+      document.getElementById('mZ21').textContent = p.z21.toFixed(2) + ' Ω';
+      document.getElementById('mZ22').textContent = p.z22.toFixed(2) + ' Ω';
+
+      document.getElementById('fHMatrix').innerHTML =
+        `$$[h] = \\begin{bmatrix} ${p.h11.toFixed(2)}\\,\\Omega & ${p.h12.toFixed(4)} \\\\ ${p.h21.toFixed(4)} & ${p.h22.toFixed(4)}\\text{ S} \\end{bmatrix}$$`;
+      document.getElementById('mH11').textContent = p.h11.toFixed(2) + ' Ω';
+      document.getElementById('mH12').textContent = p.h12.toFixed(4);
+      document.getElementById('mH21').textContent = p.h21.toFixed(4);
+      document.getElementById('mH22').textContent = p.h22.toFixed(4) + ' S';
+
+      document.getElementById('tSummaryBody').innerHTML = `
+        <tr><td><strong>Z</strong></td><td>${p.z11.toFixed(2)} Ω</td><td>${p.z12.toFixed(2)} Ω</td><td>${p.z21.toFixed(2)} Ω</td><td>${p.z22.toFixed(2)} Ω</td></tr>
+        <tr><td><strong>Y</strong></td><td>${p.y11.toFixed(4)} S</td><td>${p.y12.toFixed(4)} S</td><td>${p.y21.toFixed(4)} S</td><td>${p.y22.toFixed(4)} S</td></tr>
+        <tr><td><strong>h</strong></td><td>${p.h11.toFixed(2)} Ω</td><td>${p.h12.toFixed(4)}</td><td>${p.h21.toFixed(4)}</td><td>${p.h22.toFixed(4)} S</td></tr>
+      `;
+
+      drawPortGeneral();
+      drawTNetwork(Za, Zb, Zc);
+      drawPiNetwork(p);
+      drawZNetwork(p);
+      drawHNetwork(p);
+      drawEqSelector(p);
+      drawFullSystem(Vs, Rs, RL);
+      renderExercise();
+      typesetMath();
+    }
+
+    updateAll();
+  </script>
+</body>
+</html>
