@@ -319,31 +319,6 @@
       background: #f0fdf4;
     }
 
-    .questions {
-      margin-top: 1.5rem;
-      display: grid;
-      gap: 0.8rem;
-    }
-
-    details {
-      background: #f8fafc;
-      border: 1px solid var(--border);
-      border-radius: 8px;
-      padding: 0.8rem 1rem;
-    }
-
-    summary {
-      font-weight: 600;
-      color: var(--primary);
-      cursor: pointer;
-    }
-
-    details p {
-      margin-top: 0.55rem;
-      font-size: 0.92rem;
-      color: var(--text);
-    }
-
     .note-box {
       background: #fffbeb;
       border-left: 4px solid var(--accent);
@@ -452,7 +427,7 @@
         </div>
 
         <div class="note-box" style="margin-bottom:0.8rem; background:#f0f9ff; border-color:#1d5d9b;">
-          Constante de tiempo teórica: <strong>$	au = R_E \cdot C =$ <span id="tau-display">10.00 s</span></strong>
+          Constante de tiempo teórica: <strong>$\tau = R_E \cdot C =$ <span id="tau-display">10.00 s</span></strong>
         </div>
 
         <div class="btn-row">
@@ -490,13 +465,17 @@
         <h2>2. Curvas de Carga y Descarga en el Voltímetro</h2>
         <canvas id="chart" width="520" height="290"></canvas>
         <div class="legend">
-          <span><i class="dot" style="background:#15803d;"></i>$V_C(t) = V(1 - e^{-t/	au})$ (Capacitor)</span>
-          <span><i class="dot" style="background:#1d5d9b;"></i>$V_R(t) = V \cdot e^{-t/	au}$ (Lectura en $V_E$)</span>
-          <span><i class="dot" style="background:#f4a261;"></i>Puntos de tabla ($1	au, 2	au, 3	au, 4	au, 5	au, 10	au$)</span>
+          <span><i class="dot" style="background:#15803d;"></i>$V_C(t) = V(1 - e^{-t/\tau})$ (Capacitor)</span>
+          <span><i class="dot" style="background:#1d5d9b;"></i>$V_R(t) = V \cdot e^{-t/\tau}$ (Lectura en $V_E$)</span>
+          <span><i class="dot" style="background:#f4a261;"></i>Puntos de tabla ($1\tau, 2\tau, 3\tau, 4\tau, 5\tau, 10\tau$)</span>
         </div>
 
-        <div style="margin-top:1rem; font-size:0.88rem; color:var(--muted);">
-          <strong>Atajos rápidos a múltiplos de $	au$ (simula lectura con error humano de cronómetro opcional):</strong>
+        <div class="btn-row" style="margin-top:0.8rem;">
+          <button id="btn-curve-mode" class="btn-outline">Curva: Progresiva (Cronómetro)</button>
+        </div>
+
+        <div style="margin-top:0.6rem; font-size:0.88rem; color:var(--muted);">
+          <strong>Atajos rápidos a múltiplos de $\tau$ (simula lectura con error humano de cronómetro opcional):</strong>
           <div class="btn-row" style="margin-top:0.5rem;">
             <button class="btn-outline jump-tau" data-k="1">1 τ</button>
             <button class="btn-outline jump-tau" data-k="2">2 τ</button>
@@ -514,14 +493,14 @@
     <section class="card">
       <h2>3. Tabla de Registro y Procesamiento (Guía 04.CRT.01)</h2>
       <p style="font-size:0.9rem; color:var(--muted);">
-        Ingresá las lecturas $V_R$ medidas en el voltímetro electrónico para cada ensayo (o usá el botón <em>"Capturar 3 Ensayos Simulados"</em> para practicar). El sistema calcula automáticamente $V_C = 30 - V_R$, el promedio de los tres ensayos y el valor teórico esperado.
+        Ingresá las lecturas $V_R$ medidas en el voltímetro electrónico para cada ensayo (o usá el botón <em>"Capturar 3 Ensayos Simulados"</em> para practicar). El sistema calcula automáticamente $V_C = V - V_R$, el promedio de los tres ensayos y el valor teórico esperado.
       </p>
 
       <div style="overflow-x:auto;">
         <table id="lab-table">
           <thead>
             <tr>
-              <th rowspan="2">Constante de tiempo<br>$n \cdot (R_E 	imes C)$</th>
+              <th rowspan="2">Constante de tiempo<br>$n \cdot (R_E \times C)$</th>
               <th rowspan="2">Tiempo<br>$t$ [s]</th>
               <th colspan="3">$V_R$ medida en $V_E$ [V]</th>
               <th colspan="5">$V_C = V - V_R$ [V]</th>
@@ -545,29 +524,6 @@
         <button id="btn-clear-table" class="btn-outline">Limpiar Tabla</button>
       </div>
     </section>
-
-    <!-- Preguntas de la Guía -->
-    <section class="card" style="margin-top:1.5rem;">
-      <h2>4. Guía de Análisis y Preguntas del Informe</h2>
-      <div class="questions">
-        <details>
-          <summary>1. ¿Qué significa el término constante de tiempo ($	au = R_E \cdot C$)?</summary>
-          <p>Es el tiempo necesario para que la tensión en el capacitor alcance aproximadamente el $63,2\%$ ($1 - e^{-1}$) de su valor final durante la carga, o disminuya al $36,8\%$ ($e^{-1}$) durante la descarga. Indica la rapidez con la que el circuito responde ante un cambio brusco de tensión.</p>
-        </details>
-        <details>
-          <summary>2. ¿Qué factores limitan la precisión de las medidas realizadas en esta experiencia?</summary>
-          <p>El tiempo de reacción humano al observar el voltímetro y accionar el cronómetro simultáneamente, la tolerancia real del capacitor (especialmente en electrolíticos), el valor exacto de la resistencia interna $R_E$ del voltímetro electrónico en esa escala y la corriente de fuga del dieléctrico del capacitor.</p>
-        </details>
-        <details>
-          <summary>3. ¿Cuál es el objeto del cálculo del promedio de $V_C$ en los tres ensayos?</summary>
-          <p>Reducir el impacto de los errores aleatorios de lectura y sincronización entre el cronómetro y el voltímetro en cada repetición, obteniendo una curva experimental más representativa del comportamiento real del circuito.</p>
-        </details>
-        <details>
-          <summary>4. ¿Cómo concuerdan los valores promedios de $V_C$ con los valores calculados?</summary>
-          <p>En general siguen de cerca la curva exponencial teórica $V_C(t) = V(1 - e^{-t/	au})$. Las pequeñas diferencias se deben principalmente al retardo visual al leer una aguja o dígito en movimiento durante los primeros múltiplos ($1	au$ y $2	au$), donde la pendiente $dV_C/dt$ es máxima, y a la tolerancia nominal de $C$ y $R_E$.</p>
-        </details>
-      </div>
-    </section>
   </main>
 
   <footer>
@@ -581,6 +537,7 @@
     let t = 0;
     let running = false;
     let lastTimestamp = null;
+    let showFullCurve = false;
 
     const capSelect = document.getElementById('cap-select');
     const reSelect = document.getElementById('re-select');
@@ -590,6 +547,7 @@
     const btnS2 = document.getElementById('btn-s2');
     const btnPlay = document.getElementById('btn-play');
     const btnReset = document.getElementById('btn-reset');
+    const btnCurveMode = document.getElementById('btn-curve-mode');
     const tauSlider = document.getElementById('tau-slider');
     const sliderTauLabel = document.getElementById('slider-tau-label');
     const sliderSecLabel = document.getElementById('slider-sec-label');
@@ -745,45 +703,50 @@
         ctx.fillText(k + 'τ', x, padT + plotH + 18);
       }
 
-      // Curva Vc(t)
-      ctx.strokeStyle = '#15803d';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let px = 0; px <= plotW; px++) {
-        const k = (px / plotW) * 10;
-        const vc = V * (1 - Math.exp(-k));
-        const y = padT + plotH - (vc / V) * plotH;
-        if (px === 0) ctx.moveTo(padL + px, y);
-        else ctx.lineTo(padL + px, y);
-      }
-      ctx.stroke();
-
-      // Curva Vr(t)
-      ctx.strokeStyle = '#1d5d9b';
-      ctx.lineWidth = 2.5;
-      ctx.beginPath();
-      for (let px = 0; px <= plotW; px++) {
-        const k = (px / plotW) * 10;
-        const vr = V * Math.exp(-k);
-        const y = padT + plotH - (vr / V) * plotH;
-        if (px === 0) ctx.moveTo(padL + px, y);
-        else ctx.lineTo(padL + px, y);
-      }
-      ctx.stroke();
+      const kCurr = Math.max(0, Math.min(t / tau, 10));
+      const endPx = showFullCurve ? plotW : Math.round((kCurr / 10) * plotW);
 
       // Puntos notables de tabla
       multiples.forEach(k => {
         const x = padL + (k / 10) * plotW;
         const vc = V * (1 - Math.exp(-k));
         const y = padT + plotH - (vc / V) * plotH;
-        ctx.fillStyle = '#f4a261';
+        const reached = showFullCurve || ((t / tau) >= k);
+        ctx.fillStyle = reached ? '#f4a261' : 'rgba(244, 162, 97, 0.28)';
         ctx.beginPath();
         ctx.arc(x, y, 4.2, 0, Math.PI * 2);
         ctx.fill();
       });
 
+      if (endPx > 0) {
+        // Curva Vc(t)
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= endPx; px++) {
+          const k = (px / plotW) * 10;
+          const vc = V * (1 - Math.exp(-k));
+          const y = padT + plotH - (vc / V) * plotH;
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+
+        // Curva Vr(t)
+        ctx.strokeStyle = '#1d5d9b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= endPx; px++) {
+          const k = (px / plotW) * 10;
+          const vr = V * Math.exp(-k);
+          const y = padT + plotH - (vr / V) * plotH;
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+      }
+
       // Marcador de tiempo actual
-      const kCurr = Math.min(t / tau, 10);
       const xCurr = padL + (kCurr / 10) * plotW;
       ctx.strokeStyle = '#b91c1c';
       ctx.setLineDash([4, 4]);
@@ -866,6 +829,15 @@
       t = 0;
       updateSwitchesUI();
       updateUI();
+    });
+
+    btnCurveMode.addEventListener('click', () => {
+      showFullCurve = !showFullCurve;
+      btnCurveMode.textContent = showFullCurve
+        ? 'Curva: Completa (0–10 τ)'
+        : 'Curva: Progresiva (Cronómetro)';
+      btnCurveMode.className = showFullCurve ? 'btn-primary' : 'btn-outline';
+      drawChart();
     });
 
     tauSlider.addEventListener('input', () => {
