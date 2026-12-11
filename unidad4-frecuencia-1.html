@@ -1,0 +1,930 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad IV: Respuestas en Frecuencia - FPUNE (8316)</title>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #f4a261;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --warning: #b45309;
+      --danger: #b91c1c;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem 1.5rem;
+      text-align: center;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .back-link {
+      display: inline-block;
+      color: #e2e8f0;
+      text-decoration: none;
+      font-size: 0.9rem;
+      margin-bottom: 0.6rem;
+      background: rgba(255, 255, 255, 0.12);
+      padding: 0.3rem 0.9rem;
+      border-radius: 999px;
+      transition: background 0.2s;
+    }
+
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+    }
+
+    header .inst {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    header h1 {
+      font-size: 1.95rem;
+      margin: 0.35rem 0;
+    }
+
+    header .meta {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 1.8rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .tabs {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+      margin-bottom: 1.5rem;
+      background: var(--card-bg);
+      padding: 0.6rem;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+    }
+
+    .tab-btn {
+      flex: 1 1 200px;
+      padding: 0.75rem 1rem;
+      border: none;
+      border-radius: 7px;
+      background: transparent;
+      color: var(--text);
+      font-weight: 600;
+      font-size: 0.92rem;
+      cursor: pointer;
+      transition: all 0.2s;
+      text-align: center;
+    }
+
+    .tab-btn:hover {
+      background: #eef2f6;
+      color: var(--primary);
+    }
+
+    .tab-btn.active {
+      background: var(--secondary);
+      color: white;
+      box-shadow: 0 2px 6px rgba(29, 93, 155, 0.25);
+    }
+
+    .tab-panel {
+      display: none;
+    }
+
+    .tab-panel.active {
+      display: block;
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.5rem;
+      margin-bottom: 1.5rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      color: var(--primary);
+      font-size: 1.3rem;
+      margin-bottom: 0.6rem;
+      border-bottom: 2px solid var(--border);
+      padding-bottom: 0.4rem;
+    }
+
+    .subtitle-code {
+      display: inline-block;
+      background: #e0f2fe;
+      color: #0369a1;
+      font-size: 0.78rem;
+      font-weight: 700;
+      padding: 0.15rem 0.55rem;
+      border-radius: 4px;
+      margin-bottom: 0.4rem;
+    }
+
+    .formula-box {
+      background: #f8fafc;
+      border-left: 4px solid var(--secondary);
+      padding: 0.9rem 1.1rem;
+      border-radius: 6px;
+      font-family: 'Cambria Math', 'Times New Roman', serif;
+      font-size: 1.08rem;
+      margin: 0.8rem 0;
+      overflow-x: auto;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 0.8rem;
+      font-size: 0.93rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.65rem 0.85rem;
+      text-align: left;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    tr:nth-child(even) td {
+      background: #fafbfc;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(300px, 1fr));
+      gap: 1.25rem;
+      align-items: start;
+    }
+
+    .stack-col {
+      display: flex;
+      flex-direction: column;
+      gap: 1rem;
+    }
+
+    .control-group {
+      margin-bottom: 1rem;
+    }
+
+    .control-group label {
+      display: flex;
+      justify-content: space-between;
+      font-weight: 600;
+      font-size: 0.9rem;
+      margin-bottom: 0.3rem;
+      color: var(--text);
+    }
+
+    .control-group input[type="range"],
+    .control-group select {
+      width: 100%;
+      padding: 0.45rem;
+      border-radius: 6px;
+      border: 1px solid var(--border);
+      font-size: 0.95rem;
+      background: #ffffff;
+    }
+
+    .canvas-wrap {
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.75rem;
+      text-align: center;
+    }
+
+    canvas {
+      max-width: 100%;
+      height: auto;
+      display: block;
+      margin: 0 auto;
+    }
+
+    .result-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-top: 0.8rem;
+    }
+
+    .badge-filter {
+      display: inline-block;
+      padding: 0.25rem 0.7rem;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      margin-bottom: 0.5rem;
+      background: #dbeafe;
+      color: #1e40af;
+    }
+
+    .step-list {
+      padding-left: 1.25rem;
+      margin-top: 0.5rem;
+    }
+
+    .step-list li {
+      margin-bottom: 0.45rem;
+      font-size: 0.94rem;
+    }
+
+    .quiz-item {
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 1rem;
+      margin-bottom: 1rem;
+      background: #fafbfc;
+    }
+
+    .quiz-options {
+      display: flex;
+      flex-direction: column;
+      gap: 0.45rem;
+      margin-top: 0.6rem;
+    }
+
+    .quiz-btn {
+      text-align: left;
+      padding: 0.55rem 0.85rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      background: white;
+      cursor: pointer;
+      font-size: 0.92rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .quiz-btn:hover {
+      background: #f1f5f9;
+    }
+
+    .quiz-btn.selected-correct {
+      border-color: var(--success);
+      background: #dcfce7;
+      font-weight: 600;
+    }
+
+    .quiz-btn.selected-wrong {
+      border-color: var(--danger);
+      background: #fee2e2;
+    }
+
+    .quiz-feedback {
+      margin-top: 0.55rem;
+      font-size: 0.9rem;
+      font-weight: 600;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <a href="index.html" class="back-link">← Volver al Programa de Circuitos Eléctricos II</a>
+    <div class="inst">Universidad Nacional del Este · Facultad Politécnica · Código 8316</div>
+    <h1>Unidad IV: Respuestas en Frecuencia</h1>
+    <div class="meta">Docente: Ing. Alejandro Benítez · Ingeniería Eléctrica · Plan 2017 (V2 - 2022)</div>
+  </header>
+
+  <main class="container">
+    <nav class="tabs" role="tablist">
+      <button class="tab-btn active" onclick="openTab('tab1', this)">4.1 – 4.3 F.T., Polos y Ceros</button>
+      <button class="tab-btn" onclick="openTab('tab2', this)">4.4 – 4.5.1 Módulo, Fase y Decibel</button>
+      <button class="tab-btn" onclick="openTab('tab3', this)">4.5.2 – 4.5.5 Diagramas de Bode</button>
+      <button class="tab-btn" onclick="openTab('tab4', this)">Autoevaluación de Cátedra</button>
+    </nav>
+
+    <!-- PESTAÑA 1: 4.1 a 4.3 -->
+    <section id="tab1" class="tab-panel active">
+      <div class="card">
+        <span class="subtitle-code">Contenidos 4.1, 4.2 y 4.3</span>
+        <h2>4.1 Introducción, 4.2 Construcción de F.T. y 4.3 Polos y Ceros</h2>
+        <p>La <strong>respuesta en frecuencia</strong> muestra cómo responde un circuito ante señales senoidales cuando cambia la frecuencia angular <i>ω = 2πf</i>. Al evaluar la función de transferencia en <i>s = jω</i>, obtenemos la función de transferencia senoidal <strong>H(jω)</strong>:</p>
+        <div class="formula-box">
+          H(jω) = Y(jω) / X(jω) = |H(jω)| ∠ φ(ω) = K · ∏(jω − z<sub>i</sub>) / ∏(jω − p<sub>k</sub>)
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Topología de Circuito</th>
+              <th>Función de Transferencia H(s)</th>
+              <th>Polos y Ceros</th>
+              <th>Frecuencia de Corte ω<sub>c</sub> (−3 dB)</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td><strong>Pasa Bajos RC</strong> (Salida en C)</td>
+              <td>H(s) = 1 / (1 + sRC)</td>
+              <td>Sin ceros finitos · 1 polo real en s = −1/(RC)</td>
+              <td>ω<sub>c</sub> = 1 / (RC)</td>
+            </tr>
+            <tr>
+              <td><strong>Pasa Altos RC</strong> (Salida en R)</td>
+              <td>H(s) = sRC / (1 + sRC)</td>
+              <td>1 cero en el origen (s = 0) · 1 polo en s = −1/(RC)</td>
+              <td>ω<sub>c</sub> = 1 / (RC)</td>
+            </tr>
+            <tr>
+              <td><strong>Pasa Bajos RL</strong> (Salida en R)</td>
+              <td>H(s) = (R/L) / (s + R/L)</td>
+              <td>Sin ceros finitos · 1 polo real en s = −R/L</td>
+              <td>ω<sub>c</sub> = R / L</td>
+            </tr>
+            <tr>
+              <td><strong>Pasa Banda RLC Serie</strong> (Salida en R)</td>
+              <td>H(s) = (R/L)s / [s² + (R/L)s + 1/(LC)]</td>
+              <td>1 cero en s = 0 · 2 polos en s² + (R/L)s + ω₀² = 0</td>
+              <td>ω₀ = 1/√(LC), &nbsp; BW = R/L</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Explorador de Polos y Ceros (4.2 – 4.3)</h2>
+        <p>Elige un circuito para ver su función de transferencia, su expresión en frecuencia y dónde quedan ubicados sus polos (×) y ceros (○) en el plano <i>s</i>:</p>
+
+        <div class="grid-2" style="margin-top: 0.9rem;">
+          <div>
+            <div class="control-group">
+              <label for="pzCircuit">Seleccionar Circuito:</label>
+              <select id="pzCircuit" onchange="updatePZ()">
+                <option value="lp_rc">1. Filtro Pasa Bajos RC (ωc = 10 rad/s)</option>
+                <option value="hp_rc">2. Filtro Pasa Altos RC (ωc = 10 rad/s)</option>
+                <option value="lead">3. Red de Adelanto de Fase: (1 + s/5) / (1 + s/20)</option>
+                <option value="bp_rlc">4. Filtro Pasa Banda RLC Subamortiguado</option>
+              </select>
+            </div>
+            <div id="pzDetail" class="result-box"></div>
+          </div>
+
+          <div class="canvas-wrap">
+            <canvas id="pzCanvas" width="480" height="250"></canvas>
+            <small style="color: var(--muted);">Mapa de Polos (×) y Ceros (○) en el Plano Complejo s</small>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 2: 4.4 y 4.5.1 -->
+    <section id="tab2" class="tab-panel">
+      <div class="card">
+        <span class="subtitle-code">Contenidos 4.4 y 4.5.1</span>
+        <h2>4.4 Módulo y Fase · 4.5.1 El Decibel (dB) en los Diagramas de Bode</h2>
+        <p>Expresar la magnitud en <strong>decibeles (dB)</strong> sobre una escala de frecuencia logarítmica (décadas) facilita mucho el análisis gráfico, ya que las multiplicaciones y divisiones de factores pasan a ser sumas y restas:</p>
+        <div class="formula-box">
+          |H(jω)|<sub>dB</sub> = 20 · log<sub>10</sub>|H(jω)| &nbsp;[dB] &nbsp;&nbsp;|&nbsp;&nbsp; φ(ω) = ∠H(jω) &nbsp;[°] &nbsp;&nbsp;|&nbsp;&nbsp; 1 década ⇒ ω₂ / ω₁ = 10
+        </div>
+
+        <table>
+          <thead>
+            <tr>
+              <th>Magnitud Lineal |H(jω)|</th>
+              <th>Ganancia en Decibeles (dB)</th>
+              <th>Qué Representa en el Circuito</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>100</td>
+              <td>+40 dB</td>
+              <td>Amplificación de tensión ×100 (×10⁴ en potencia)</td>
+            </tr>
+            <tr>
+              <td>10</td>
+              <td>+20 dB</td>
+              <td>Cambio típico de +20 dB/década por un cero simple</td>
+            </tr>
+            <tr>
+              <td>1</td>
+              <td>0 dB</td>
+              <td>Ganancia unitaria (la salida tiene la misma amplitud que la entrada)</td>
+            </tr>
+            <tr>
+              <td>1 / √2 ≈ 0.7071</td>
+              <td>−3.01 dB (≈ −3 dB)</td>
+              <td><strong>Frecuencia de corte (ω<sub>c</sub>):</strong> la potencia entregada cae a la mitad</td>
+            </tr>
+            <tr>
+              <td>0.1</td>
+              <td>−20 dB</td>
+              <td>Caída típica de −20 dB/década por un polo simple</td>
+            </tr>
+            <tr>
+              <td>0.01</td>
+              <td>−40 dB</td>
+              <td>Atenuación de 2° orden (−40 dB/década)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="card">
+        <h2>Calculadora Interactiva: Conversión Lineal ↔ Decibeles</h2>
+        <p>Mueve el control para ver cómo cambia el valor en decibeles y la relación de potencia al variar |H(jω)|:</p>
+        <div class="grid-2" style="margin-top: 0.8rem;">
+          <div>
+            <div class="control-group">
+              <label>Módulo Lineal |H(jω)|: <span id="dbLinVal">0.710</span></label>
+              <input type="range" id="dbLinSlider" min="0.01" max="10" step="0.01" value="0.71" oninput="updateDbCalc()" />
+            </div>
+          </div>
+          <div class="result-box" id="dbCalcOutput" style="margin-top: 0;"></div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 3: 4.5.2 a 4.5.5 -->
+    <section id="tab3" class="tab-panel">
+      <div class="card">
+        <span class="subtitle-code">Contenidos 4.5.2, 4.5.3, 4.5.4 y 4.5.5</span>
+        <h2>4.5.2 – 4.5.5 Diagramas Completos de Bode (Módulo y Fase) y Análisis de Circuitos</h2>
+        <p>Compara la <strong>aproximación asintótica</strong> (línea naranja punteada) con la <strong>curva exacta</strong> (línea azul continua) para módulo y fase en distintos tipos de filtros:</p>
+
+        <div class="grid-2" style="margin-top: 1rem;">
+          <div>
+            <div class="control-group">
+              <label for="bodeType">Tipo de Circuito / Función de Transferencia:</label>
+              <select id="bodeType" onchange="updateBode()">
+                <option value="lp1">Pasa Bajos 1° Orden: K / (1 + jω/ωc)</option>
+                <option value="hp1">Pasa Altos 1° Orden: K·(jω/ωc) / (1 + jω/ωc)</option>
+                <option value="lp2">Pasa Bajos 2° Orden (RLC): K·ωn² / (ωn² − ω² + j2ζωnω)</option>
+              </select>
+            </div>
+
+            <div class="control-group">
+              <label>Ganancia en banda pasante K: <span id="bodeKVal">1.0 (0.0 dB)</span></label>
+              <input type="range" id="bodeK" min="0.2" max="5" step="0.1" value="1.0" oninput="updateBode()" />
+            </div>
+
+            <div class="control-group">
+              <label>Frecuencia de corte / natural (ω<sub>c</sub> o ω<sub>n</sub>): <span id="bodeWcVal">100 rad/s</span></label>
+              <input type="range" id="bodeWc" min="10" max="1000" step="10" value="100" oninput="updateBode()" />
+            </div>
+
+            <div class="control-group" id="zetaGroup" style="display: none;">
+              <label>Factor de amortiguamiento (ζ): <span id="bodeZetaVal">0.30</span></label>
+              <input type="range" id="bodeZeta" min="0.1" max="1.5" step="0.05" value="0.30" oninput="updateBode()" />
+            </div>
+
+            <div class="result-box" id="bodeBehavior"></div>
+          </div>
+
+          <div class="stack-col">
+            <div class="canvas-wrap">
+              <canvas id="bodeMagCanvas" width="540" height="235"></canvas>
+              <small style="color: var(--muted);">4.5.2 Diagrama de Módulo |H(jω)| [dB] vs. ω — Azul: Exacta · Naranja: Asíntota</small>
+            </div>
+            <div class="canvas-wrap">
+              <canvas id="bodePhaseCanvas" width="540" height="235"></canvas>
+              <small style="color: var(--muted);">4.5.3 Diagrama de Fase ∠H(jω) [°] vs. ω — Azul: Exacta · Naranja: Asíntota</small>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- PESTAÑA 4: AUTOEVALUACIÓN -->
+    <section id="tab4" class="tab-panel">
+      <div class="card">
+        <span class="subtitle-code">Verificación de Aprendizaje · Unidad IV</span>
+        <h2>Ejercicios Rápidos de Comprensión</h2>
+
+        <div class="quiz-item">
+          <p><strong>1. (Punto 4.5.1)</strong> En la frecuencia de corte ω<sub>c</sub> de un filtro pasa bajos RC de primer orden, el módulo cae a 1/√2 de su valor máximo. En decibeles, esto equivale a:</p>
+          <div class="quiz-options">
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: −20 dB corresponde a un factor lineal de 0.1 (una década después de ωc).')">a) −20 dB</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, true, 'Correcto: 20·log10(1/√2) = −3.01 dB ≈ −3 dB (frecuencia de media potencia).')">b) −3 dB</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: −6 dB corresponde a la mitad de la amplitud (0.5).')">c) −6 dB</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>2. (Punto 4.5.2)</strong> ¿Cuál es la pendiente asintótica de alta frecuencia (ω ≫ ω<sub>c</sub>) del diagrama de Bode de módulo para un polo simple en el denominador 1 / (1 + jω/ω<sub>c</sub>)?</p>
+          <div class="quiz-options">
+            <button class="quiz-btn" onclick="checkQuiz(this, true, 'Correcto: cada polo simple aporta una caída asintótica de −20 dB/década a partir de su frecuencia de quiebre.')">a) −20 dB/década</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: +20 dB/década corresponde a un cero simple en el numerador.')">b) +20 dB/década</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: −40 dB/década corresponde a un polo doble o sistema de 2° orden.')">c) −40 dB/década</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+
+        <div class="quiz-item">
+          <p><strong>3. (Punto 4.5.3)</strong> En la aproximación asintótica de fase de un polo simple en ω<sub>c</sub>, ¿en qué intervalo de frecuencias ocurre el cambio lineal de 0° a −90°?</p>
+          <div class="quiz-options">
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: en ωc la fase vale −45°, pero la transición se extiende una década antes y después.')">a) Instantáneamente en ω = ω<sub>c</sub>.</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, true, 'Correcto: la recta asintótica va desde 0.1·ωc (0°) hasta 10·ωc (−90°), pasando por −45° en ωc (−45°/década).')">b) Entre 0.1·ω<sub>c</sub> y 10·ω<sub>c</sub> (con pendiente de −45°/década).</button>
+            <button class="quiz-btn" onclick="checkQuiz(this, false, 'Incorrecto: la fase de un polo simple nunca supera los −90° de desfase.')">c) Entre ω<sub>c</sub> y 100·ω<sub>c</sub> hasta llegar a −180°.</button>
+          </div>
+          <div class="quiz-feedback"></div>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Plataforma Educativa - Facultad Politécnica (FPUNE) · Ciudad del Este, Paraguay
+  </footer>
+
+  <script>
+    function setupHiDPICanvas(canvas) {
+      if (!canvas.dataset.logicalWidth) {
+        canvas.dataset.logicalWidth = canvas.width;
+        canvas.dataset.logicalHeight = canvas.height;
+      }
+      const logicalW = parseFloat(canvas.dataset.logicalWidth);
+      const logicalH = parseFloat(canvas.dataset.logicalHeight);
+      const dpr = window.devicePixelRatio || 1;
+
+      canvas.width = Math.round(logicalW * dpr);
+      canvas.height = Math.round(logicalH * dpr);
+      canvas.style.width = '100%';
+      canvas.style.maxWidth = logicalW + 'px';
+      canvas.style.aspectRatio = `${logicalW} / ${logicalH}`;
+
+      const ctx = canvas.getContext('2d');
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+      return { ctx, W: logicalW, H: logicalH };
+    }
+
+    function openTab(tabId, btn) {
+      document.querySelectorAll('.tab-panel').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById(tabId).classList.add('active');
+      btn.classList.add('active');
+      if (tabId === 'tab1') updatePZ();
+      if (tabId === 'tab2') updateDbCalc();
+      if (tabId === 'tab3') updateBode();
+    }
+
+    const pzModels = {
+      lp_rc: {
+        hs: 'H(s) = 10 / (s + 10) = 1 / (1 + s/10)',
+        hjw: '|H(jω)| = 1 / √(1 + (ω/10)²), &nbsp; φ(ω) = −arctan(ω/10)',
+        poles: [{ re: -10, im: 0 }],
+        zeros: [],
+        note: 'Polo real simple en s = −10 rad/s. Deja pasar bajas frecuencias (ω < 10 rad/s) y atenúa altas frecuencias.'
+      },
+      hp_rc: {
+        hs: 'H(s) = s / (s + 10) = (s/10) / (1 + s/10)',
+        hjw: '|H(jω)| = (ω/10) / √(1 + (ω/10)²), &nbsp; φ(ω) = 90° − arctan(ω/10)',
+        poles: [{ re: -10, im: 0 }],
+        zeros: [{ re: 0, im: 0 }],
+        note: 'Cero en el origen (s = 0, bloquea continua) y polo real en s = −10 rad/s.'
+      },
+      lead: {
+        hs: 'H(s) = 4 · (s + 5) / (s + 20) = (1 + s/5) / (1 + s/20)',
+        hjw: '|H(jω)| = √(1 + (ω/5)²) / √(1 + (ω/20)²), &nbsp; φ(ω) = arctan(ω/5) − arctan(ω/20)',
+        poles: [{ re: -20, im: 0 }],
+        zeros: [{ re: -5, im: 0 }],
+        note: 'El cero (s = −5) está más cerca del origen que el polo (s = −20), generando adelanto de fase positivo entre ambas frecuencias.'
+      },
+      bp_rlc: {
+        hs: 'H(s) = 6s / (s² + 6s + 100)',
+        hjw: 'ω₀ = 10 rad/s, &nbsp; BW = 6 rad/s, &nbsp; Q = ω₀/BW = 1.67',
+        poles: [{ re: -3, im: 9.54 }, { re: -3, im: -9.54 }],
+        zeros: [{ re: 0, im: 0 }],
+        note: 'Un cero en el origen y dos polos complejos conjugados en s = −3 ± j9.54 que producen resonancia alrededor de ω₀ = 10 rad/s.'
+      }
+    };
+
+    function updatePZ() {
+      const key = document.getElementById('pzCircuit').value;
+      const m = pzModels[key];
+      document.getElementById('pzDetail').innerHTML = `
+        <ul class="step-list">
+          <li><strong>Función de Transferencia:</strong> ${m.hs}</li>
+          <li><strong>Módulo y Fase:</strong> ${m.hjw}</li>
+          <li><strong>Interpretación Física:</strong> ${m.note}</li>
+        </ul>
+      `;
+
+      const canvas = document.getElementById('pzCanvas');
+      const { ctx, W, H } = setupHiDPICanvas(canvas);
+      ctx.clearRect(0, 0, W, H);
+
+      const originX = W * 0.78;
+      const originY = H * 0.5;
+      const scale = 12;
+
+      ctx.strokeStyle = '#94a3b8';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(15, originY); ctx.lineTo(W - 15, originY); ctx.stroke();
+      ctx.beginPath(); ctx.moveTo(originX, 14); ctx.lineTo(originX, H - 14); ctx.stroke();
+
+      ctx.fillStyle = '#64748b';
+      ctx.font = '11px sans-serif';
+      ctx.fillText('σ (Real)', 20, originY - 6);
+      ctx.fillText('jω (Imag)', originX + 6, 22);
+
+      m.zeros.forEach(z => {
+        const px = originX + z.re * scale;
+        const py = originY - z.im * scale;
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        ctx.arc(px, py, 6, 0, Math.PI * 2);
+        ctx.stroke();
+      });
+
+      m.poles.forEach(p => {
+        const px = originX + p.re * scale;
+        const py = originY - p.im * scale;
+        ctx.strokeStyle = '#b91c1c';
+        ctx.lineWidth = 2.4;
+        const r = 6;
+        ctx.beginPath();
+        ctx.moveTo(px - r, py - r); ctx.lineTo(px + r, py + r);
+        ctx.moveTo(px - r, py + r); ctx.lineTo(px + r, py - r);
+        ctx.stroke();
+      });
+    }
+
+    function updateDbCalc() {
+      const lin = parseFloat(document.getElementById('dbLinSlider').value);
+      document.getElementById('dbLinVal').textContent = lin.toFixed(3);
+      const db = 20 * Math.log10(lin);
+      const pRatio = lin * lin;
+      document.getElementById('dbCalcOutput').innerHTML = `
+        <strong>Equivalencia en Decibeles:</strong><br>
+        |H(jω)|<sub>dB</sub> = 20 · log₁₀(${lin.toFixed(3)}) = <strong style="color:var(--primary);">${db.toFixed(2)} dB</strong><br>
+        <span style="font-size:0.88rem; color:var(--muted);">Relación de potencia (P<sub>sal</sub> / P<sub>ent</sub>) = ${pRatio.toFixed(3)}</span>
+      `;
+    }
+
+    function updateBode() {
+      const type = document.getElementById('bodeType').value;
+      const K = parseFloat(document.getElementById('bodeK').value);
+      const wc = parseFloat(document.getElementById('bodeWc').value);
+      const zeta = parseFloat(document.getElementById('bodeZeta').value);
+
+      const Kdb = 20 * Math.log10(K);
+      document.getElementById('bodeKVal').textContent = `${K.toFixed(1)} (${Kdb.toFixed(1)} dB)`;
+      document.getElementById('bodeWcVal').textContent = `${wc} rad/s`;
+      document.getElementById('bodeZetaVal').textContent = zeta.toFixed(2);
+
+      document.getElementById('zetaGroup').style.display = (type === 'lp2') ? 'block' : 'none';
+
+      let behaviorHTML = '';
+      if (type === 'lp1') {
+        behaviorHTML = `
+          <span class="badge-filter">Filtro Pasa Bajos (1° Orden)</span>
+          <ul class="step-list">
+            <li><strong>Banda pasante (ω &lt; ${wc} rad/s):</strong> ganancia plana en <strong>${Kdb.toFixed(1)} dB</strong> y fase cercana a 0°.</li>
+            <li><strong>Frecuencia de corte (ω<sub>c</sub> = ${wc} rad/s):</strong> módulo cae −3 dB (a ${(Kdb - 3.01).toFixed(1)} dB) y fase = <strong>−45°</strong>.</li>
+            <li><strong>Banda de rechazo (ω &gt; ${wc} rad/s):</strong> pendiente asintótica de <strong>−20 dB/década</strong> y fase tiende a −90°.</li>
+          </ul>
+        `;
+      } else if (type === 'hp1') {
+        behaviorHTML = `
+          <span class="badge-filter">Filtro Pasa Altos (1° Orden)</span>
+          <ul class="step-list">
+            <li><strong>Bajas frecuencias (ω &lt; ${wc} rad/s):</strong> atenúa con pendiente de <strong>+20 dB/década</strong> y fase tiende a +90°.</li>
+            <li><strong>Frecuencia de corte (ω<sub>c</sub> = ${wc} rad/s):</strong> módulo = ${(Kdb - 3.01).toFixed(1)} dB y fase = <strong>+45°</strong>.</li>
+            <li><strong>Banda pasante (ω &gt; ${wc} rad/s):</strong> ganancia plana en <strong>${Kdb.toFixed(1)} dB</strong> y fase tiende a 0°.</li>
+          </ul>
+        `;
+      } else {
+        const peakInfo = (zeta < 0.707)
+          ? `Pico de resonancia de <strong>+${(20 * Math.log10(1 / (2 * zeta * Math.sqrt(1 - zeta * zeta)))).toFixed(1)} dB</strong> sobre la banda pasante.`
+          : `Sin sobrepico resonante (ζ ≥ 0.707).`;
+        behaviorHTML = `
+          <span class="badge-filter">Filtro Pasa Bajos (2° Orden RLC)</span>
+          <ul class="step-list">
+            <li><strong>Frecuencia natural:</strong> ω<sub>n</sub> = ${wc} rad/s (fase exacta = <strong>−90°</strong> en ω<sub>n</sub>).</li>
+            <li><strong>Amortiguamiento (ζ = ${zeta.toFixed(2)}):</strong> ${peakInfo}</li>
+            <li><strong>Alta frecuencia (ω &gt; ${wc} rad/s):</strong> pendiente asintótica de <strong>−40 dB/década</strong> y fase tiende a −180°.</li>
+          </ul>
+        `;
+      }
+      document.getElementById('bodeBehavior').innerHTML = behaviorHTML;
+
+      const minLog = 0, maxLog = 4;
+
+      // 1. Gráfico de Módulo (dB)
+      const mCanvas = document.getElementById('bodeMagCanvas');
+      const { ctx: mCtx, W, H } = setupHiDPICanvas(mCanvas);
+      mCtx.clearRect(0, 0, W, H);
+
+      const padL = 48, padR = 18, padT = 16, padB = 28;
+      const pW = W - padL - padR, pH = H - padT - padB;
+      const dbMin = -50, dbMax = 30;
+
+      const toX = logW => padL + ((logW - minLog) / (maxLog - minLog)) * pW;
+      const toYDb = db => padT + pH - ((db - dbMin) / (dbMax - dbMin)) * pH;
+
+      mCtx.strokeStyle = '#e2e8f0';
+      mCtx.lineWidth = 1;
+      for (let d = minLog; d <= maxLog; d++) {
+        const gx = toX(d);
+        mCtx.beginPath(); mCtx.moveTo(gx, padT); mCtx.lineTo(gx, padT + pH); mCtx.stroke();
+        mCtx.fillStyle = '#64748b';
+        mCtx.font = '11px sans-serif';
+        mCtx.fillText(`10^${d}`, gx - 12, H - 8);
+      }
+      [-40, -20, 0, 20].forEach(db => {
+        const gy = toYDb(db);
+        mCtx.beginPath(); mCtx.moveTo(padL, gy); mCtx.lineTo(W - padR, gy); mCtx.stroke();
+        mCtx.fillStyle = '#64748b';
+        mCtx.fillText(`${db}dB`, 6, gy + 4);
+      });
+
+      const xWc = toX(Math.log10(wc));
+      mCtx.setLineDash([3, 3]);
+      mCtx.strokeStyle = '#94a3b8';
+      mCtx.beginPath(); mCtx.moveTo(xWc, padT); mCtx.lineTo(xWc, padT + pH); mCtx.stroke();
+      mCtx.setLineDash([]);
+
+      // Asíntota de módulo
+      mCtx.strokeStyle = '#f4a261';
+      mCtx.lineWidth = 2;
+      mCtx.setLineDash([6, 4]);
+      mCtx.beginPath();
+      for (let px = 0; px <= pW; px++) {
+        const logW = minLog + (px / pW) * (maxLog - minLog);
+        const w = Math.pow(10, logW);
+        let asymDb = Kdb;
+        if (type === 'lp1') {
+          asymDb = (w <= wc) ? Kdb : Kdb - 20 * Math.log10(w / wc);
+        } else if (type === 'hp1') {
+          asymDb = (w <= wc) ? Kdb + 20 * Math.log10(w / wc) : Kdb;
+        } else {
+          asymDb = (w <= wc) ? Kdb : Kdb - 40 * Math.log10(w / wc);
+        }
+        const py = Math.min(padT + pH, Math.max(padT, toYDb(asymDb)));
+        if (px === 0) mCtx.moveTo(padL + px, py);
+        else mCtx.lineTo(padL + px, py);
+      }
+      mCtx.stroke();
+      mCtx.setLineDash([]);
+
+      // Curva exacta de módulo
+      mCtx.strokeStyle = '#1d5d9b';
+      mCtx.lineWidth = 2.5;
+      mCtx.beginPath();
+      for (let px = 0; px <= pW; px++) {
+        const logW = minLog + (px / pW) * (maxLog - minLog);
+        const w = Math.pow(10, logW);
+        const u = w / wc;
+        let mag = K;
+        if (type === 'lp1') {
+          mag = K / Math.sqrt(1 + u * u);
+        } else if (type === 'hp1') {
+          mag = (K * u) / Math.sqrt(1 + u * u);
+        } else {
+          mag = K / Math.sqrt(Math.pow(1 - u * u, 2) + Math.pow(2 * zeta * u, 2));
+        }
+        const db = 20 * Math.log10(mag);
+        const py = Math.min(padT + pH, Math.max(padT, toYDb(db)));
+        if (px === 0) mCtx.moveTo(padL + px, py);
+        else mCtx.lineTo(padL + px, py);
+      }
+      mCtx.stroke();
+
+      // 2. Gráfico de Fase (°)
+      const pCanvas = document.getElementById('bodePhaseCanvas');
+      const { ctx: pCtx, W: PW, H: PH } = setupHiDPICanvas(pCanvas);
+      pCtx.clearRect(0, 0, PW, PH);
+
+      const phMin = -190, phMax = 100;
+      const toYPh = deg => padT + pH - ((deg - phMin) / (phMax - phMin)) * pH;
+
+      pCtx.strokeStyle = '#e2e8f0';
+      pCtx.lineWidth = 1;
+      for (let d = minLog; d <= maxLog; d++) {
+        const gx = toX(d);
+        pCtx.beginPath(); pCtx.moveTo(gx, padT); pCtx.lineTo(gx, padT + pH); pCtx.stroke();
+        pCtx.fillStyle = '#64748b';
+        pCtx.font = '11px sans-serif';
+        pCtx.fillText(`10^${d}`, gx - 12, PH - 8);
+      }
+      [-180, -90, 0, 90].forEach(deg => {
+        const gy = toYPh(deg);
+        pCtx.beginPath(); pCtx.moveTo(padL, gy); pCtx.lineTo(PW - padR, gy); pCtx.stroke();
+        pCtx.fillStyle = '#64748b';
+        pCtx.fillText(`${deg}°`, 8, gy + 4);
+      });
+
+      pCtx.setLineDash([3, 3]);
+      pCtx.strokeStyle = '#94a3b8';
+      pCtx.beginPath(); pCtx.moveTo(xWc, padT); pCtx.lineTo(xWc, padT + pH); pCtx.stroke();
+      pCtx.setLineDash([]);
+
+      // Asíntota de fase
+      pCtx.strokeStyle = '#f4a261';
+      pCtx.lineWidth = 2;
+      pCtx.setLineDash([6, 4]);
+      pCtx.beginPath();
+      for (let px = 0; px <= pW; px++) {
+        const logW = minLog + (px / pW) * (maxLog - minLog);
+        const w = Math.pow(10, logW);
+        const rel = Math.log10(w / wc);
+        let asymPh = 0;
+        if (type === 'lp1') {
+          if (rel <= -1) asymPh = 0;
+          else if (rel >= 1) asymPh = -90;
+          else asymPh = -45 * (rel + 1);
+        } else if (type === 'hp1') {
+          if (rel <= -1) asymPh = 90;
+          else if (rel >= 1) asymPh = 0;
+          else asymPh = 90 - 45 * (rel + 1);
+        } else {
+          if (rel <= -1) asymPh = 0;
+          else if (rel >= 1) asymPh = -180;
+          else asymPh = -90 * (rel + 1);
+        }
+        const py = toYPh(asymPh);
+        if (px === 0) pCtx.moveTo(padL + px, py);
+        else pCtx.lineTo(padL + px, py);
+      }
+      pCtx.stroke();
+      pCtx.setLineDash([]);
+
+      // Curva exacta de fase
+      pCtx.strokeStyle = '#1d5d9b';
+      pCtx.lineWidth = 2.5;
+      pCtx.beginPath();
+      for (let px = 0; px <= pW; px++) {
+        const logW = minLog + (px / pW) * (maxLog - minLog);
+        const w = Math.pow(10, logW);
+        const u = w / wc;
+        let deg = 0;
+        if (type === 'lp1') {
+          deg = -Math.atan(u) * (180 / Math.PI);
+        } else if (type === 'hp1') {
+          deg = 90 - Math.atan(u) * (180 / Math.PI);
+        } else {
+          deg = -Math.atan2(2 * zeta * u, 1 - u * u) * (180 / Math.PI);
+        }
+        const py = toYPh(deg);
+        if (px === 0) pCtx.moveTo(padL + px, py);
+        else pCtx.lineTo(padL + px, py);
+      }
+      pCtx.stroke();
+    }
+
+    function checkQuiz(btn, isCorrect, msg) {
+      const box = btn.closest('.quiz-item');
+      box.querySelectorAll('.quiz-btn').forEach(b => {
+        b.classList.remove('selected-correct', 'selected-wrong');
+      });
+      btn.classList.add(isCorrect ? 'selected-correct' : 'selected-wrong');
+      const fb = box.querySelector('.quiz-feedback');
+      fb.textContent = msg;
+      fb.style.color = isCorrect ? 'var(--success)' : 'var(--danger)';
+    }
+
+    updatePZ();
+    updateDbCalc();
+    updateBode();
+  </script>
+</body>
+</html>
