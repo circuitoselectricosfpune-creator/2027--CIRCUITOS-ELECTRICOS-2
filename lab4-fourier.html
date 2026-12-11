@@ -1,0 +1,1063 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiencia N° 4 (04.CRT.04) - Series de Fourier</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #f4a261;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .inst {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin: 0.25rem 0;
+    }
+
+    .sub-meta {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 1.8rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1.4rem;
+      margin-bottom: 1.8rem;
+    }
+
+    @media (max-width: 880px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-2 .card {
+      margin-bottom: 0;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .circuit-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .control-group {
+      background: #f8fafc;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: white;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      padding: 0.55rem 0.95rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-outline {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.8rem;
+    }
+
+    @media (max-width: 540px) {
+      .meters {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .meter {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 0.7rem 0.5rem;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+
+    .meter span {
+      display: block;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-family: 'Segoe UI', sans-serif;
+      margin-bottom: 0.2rem;
+    }
+
+    .meter strong {
+      font-size: 1.1rem;
+    }
+
+    .meter.vc strong {
+      color: #4ade80;
+    }
+
+    .meter.time strong {
+      color: #fbbf24;
+    }
+
+    .meter.phase strong {
+      color: #c084fc;
+    }
+
+    .slider-wrap {
+      margin: 0.9rem 0;
+    }
+
+    .slider-wrap input[type="range"] {
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: 185px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .canvas-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0.45rem 0 0.25rem 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      margin-top: 0.6rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.8rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.45rem;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    td input {
+      width: 74px;
+      padding: 0.28rem;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.86rem;
+    }
+
+    .calc-cell {
+      font-weight: 600;
+      color: var(--secondary);
+      background: #f8fafc;
+    }
+
+    .theo-cell {
+      font-weight: 700;
+      color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .highlight-row {
+      background: #fffbeb;
+    }
+
+    .note-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    .regime-badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #dcfce7;
+      color: #15803d;
+      margin-left: 0.35rem;
+    }
+
+    .regime-badge.warn {
+      background: #fee2e2;
+      color: #b91c1c;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="inst">Universidad Nacional del Este · Facultad Politécnica · Circuitos Eléctricos 2</div>
+        <h1>Experiencia N° 4 (04.CRT.04): Series de Fourier</h1>
+        <div class="sub-meta">Laboratorio de Ingeniería Eléctrica · Simulador Interactivo de Análisis Armónico y Filtrado RC</div>
+      </div>
+      <a href="index.html" class="back-btn">← Volver al Inicio</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="note-box">
+      <strong>Principio de la práctica:</strong> La señal cuadrada unipolar $v_i(t)$ de amplitud $10\,\text{V}$ ($0$ a $10\,\text{V}$, offset $+5\,\text{V}$) y período $T = 1\,\text{ms}$ ($f_1 = 1\,\text{kHz}$) se descompone en $v_i(t) = 5 + \sum_{n=1,3,5,\dots}^{\infty} \frac{20}{n\pi}\sin(n\omega_1 t)\,\text{[V]}$. Al aplicar esta señal a un filtro pasa-bajos $R - C$ ($R = 10\,\text{k}\Omega$), cada armónica sufre una atenuación $|H(jn\omega_1)| = \frac{1}{\sqrt{1 + (n\omega_1 RC)^2}}$ y un desfasaje $-\arctan(n\omega_1 RC)$.
+    </div>
+
+    <div class="grid-2">
+      <!-- Panel de Circuito y Control -->
+      <section class="card">
+        <h2>1. Banco de Ensayo Virtual (Generador + Filtro RC)</h2>
+
+        <div class="circuit-box">
+          <svg width="100%" height="185" viewBox="0 0 460 185" aria-label="Circuito RC con generador de funciones y osciloscopio">
+            <!-- Cables principales -->
+            <line x1="75" y1="35" x2="150" y2="35" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="215" y1="35" x2="365" y2="35" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="75" y1="150" x2="365" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+
+            <!-- Generador de Funciones vi(t) -->
+            <line x1="75" y1="35" x2="75" y2="70" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="75" cy="92" r="22" fill="#ffffff" stroke="#0f2c59" stroke-width="2.5"/>
+            <polyline id="svg-gen-wave" points="62,99 67,99 67,85 75,85 75,99 83,99 83,85 88,85" fill="none" stroke="#1d5d9b" stroke-width="2"/>
+            <line x1="75" y1="114" x2="75" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="34" y1="112" x2="34" y2="70" stroke="#0f2c59" stroke-width="2"/>
+            <polyline points="29,77 34,69 39,77" fill="none" stroke="#0f2c59" stroke-width="2"/>
+            <text x="10" y="132" font-size="11.5" font-weight="bold" fill="#0f2c59">vi(t) = <tspan id="svg-v">10</tspan>V</text>
+
+            <!-- Resistor R -->
+            <rect x="150" y="27" width="65" height="16" fill="#ffffff" stroke="#0f2c59" stroke-width="2.5"/>
+            <text x="182.5" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2c59">R</text>
+
+            <!-- Capacitor C -->
+            <line x1="295" y1="35" x2="295" y2="83" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="274" y1="83" x2="316" y2="83" stroke="#0f2c59" stroke-width="3.5"/>
+            <line x1="274" y1="101" x2="316" y2="101" stroke="#0f2c59" stroke-width="3.5"/>
+            <line x1="295" y1="101" x2="295" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="262" y="97" font-size="13" font-weight="bold" fill="#0f2c59">C</text>
+
+            <!-- Flecha vo(t) -->
+            <line x1="332" y1="136" x2="332" y2="52" stroke="#15803d" stroke-width="2"/>
+            <polyline points="327,59 332,51 337,59" fill="none" stroke="#15803d" stroke-width="2"/>
+            <text x="338" y="97" font-size="12" font-weight="bold" fill="#15803d">vo(t)</text>
+
+            <!-- Osciloscopio -->
+            <rect x="365" y="65" width="76" height="54" rx="6" fill="#0f172a" stroke="#1e293b" stroke-width="2"/>
+            <circle cx="392" cy="92" r="18" fill="#1e293b" stroke="#4ade80" stroke-width="1.5"/>
+            <path d="M 378 96 Q 385 82, 392 92 T 406 88" fill="none" stroke="#4ade80" stroke-width="1.8"/>
+            <text x="403" y="134" text-anchor="middle" font-size="11" font-weight="bold" fill="#1e293b">Osciloscopio</text>
+          </svg>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="mode-select">Modo Generador $v_i(t)$</label>
+            <select id="mode-select">
+              <option value="square" selected>Onda Cuadrada (1 kHz)</option>
+              <option value="h3">Senoidal 3ª Arm. (3 kHz)</option>
+              <option value="h5">Senoidal 5ª Arm. (5 kHz)</option>
+              <option value="h7">Senoidal 7ª Arm. (7 kHz)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="r-input">Resistor ($R$ [kΩ])</label>
+            <input type="number" id="r-input" value="10" min="0.5" max="500" step="0.5" />
+          </div>
+          <div class="control-group">
+            <label for="c-select">Capacitor ($C$)</label>
+            <select id="c-select">
+              <option value="10e-9" selected>10 nF (Comercial ≥ 9.19 nF)</option>
+              <option value="9.1888e-9">9.19 nF (Exacto 50% en 3ª)</option>
+              <option value="4.7e-9">4.7 nF</option>
+              <option value="22e-9">22 nF</option>
+              <option value="100e-9">100 nF</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="v-input">Amplitud $V_p$ [V]</label>
+            <input type="number" id="v-input" value="10" min="2" max="30" step="1" />
+          </div>
+        </div>
+
+        <div class="note-box" style="margin-bottom:0.8rem; background:#f0f9ff; border-color:#1d5d9b;">
+          <div>
+            Atenuación en 3ª armónica ($3\,\text{kHz}$): <span id="atten-badge" class="regime-badge">53.9% (Cumple ≥ 50%)</span>
+          </div>
+          <div id="params-formula" style="font-size:0.84rem; margin-top:0.25rem; color:#0f2c59;"></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-play" class="btn-primary">▶ Iniciar Barrido Armónico</button>
+          <button id="btn-reset" class="btn-danger">↺ Reiniciar ($N = 1$)</button>
+        </div>
+
+        <div class="slider-wrap">
+          <label for="harm-slider" style="font-size:0.85rem; font-weight:600; color:var(--primary);">
+            Armónicas incluidas en Serie de Fourier: hasta <span id="slider-n-label">N = 9</span> (<span id="slider-f-label">9 kHz</span>)
+          </label>
+          <input type="range" id="harm-slider" min="1" max="25" step="2" value="9" />
+        </div>
+
+        <div class="meters">
+          <div class="meter time">
+            <span>Frec. Fundamental</span>
+            <strong id="meter-f1">1.00 kHz</strong>
+          </div>
+          <div class="meter">
+            <span>Armónica $N$</span>
+            <strong id="meter-n">N = 9</strong>
+          </div>
+          <div class="meter vc">
+            <span>Salida $v_o$ (p-p)</span>
+            <strong id="meter-vopp">5.62 V</strong>
+          </div>
+          <div class="meter phase">
+            <span>Ganancia $|H(3\omega_1)|$</span>
+            <strong id="meter-h3">0.461</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Gráficos: Osciloscopio y Espectro -->
+      <section class="card">
+        <h2>2. Osciloscopio $v_i(t), v_o(t)$ y Espectro de Frecuencia ($A_n \times n$)</h2>
+
+        <div class="canvas-label">Dominio del Tiempo (2 períodos: $0$ a $2\,\text{ms}$): Entrada, Serie Truncada y Salida $v_o(t)$</div>
+        <canvas id="chart-time" width="520" height="185"></canvas>
+
+        <div class="canvas-label" style="margin-top:0.7rem;">Espectro de Amplitudes $A_n$ [V] vs. Orden Armónico $n$ ($n = 0$ a $9$)</div>
+        <canvas id="chart-spec" width="520" height="185"></canvas>
+
+        <div class="legend">
+          <span><i class="dot" style="background:#94a3b8;"></i>$v_i(t)$ cuadrada ideal</span>
+          <span><i class="dot" style="background:#1d5d9b;"></i>Serie Fourier $v_i(t)$ hasta $N$</span>
+          <span><i class="dot" style="background:#15803d;"></i>Salida filtrada $v_o(t)$</span>
+          <span><i class="dot" style="background:#f4a261;"></i>Espectro $A_n$ entrada / salida</span>
+        </div>
+
+        <div class="btn-row" style="margin-top:0.8rem;">
+          <button id="btn-curve-mode" class="btn-outline">Espectro: Progresivo (hasta N)</button>
+          <button id="btn-c-exact" class="btn-outline">Ajustar C para 50% exacto (9.19 nF)</button>
+        </div>
+
+        <div style="margin-top:0.4rem; font-size:0.88rem; color:var(--muted);">
+          <strong>Atajos a armónicas y ensayos de la guía:</strong>
+          <div class="btn-row" style="margin-top:0.45rem;">
+            <button class="btn-outline jump-n" data-n="1">N = 1</button>
+            <button class="btn-outline jump-n" data-n="3">N = 3</button>
+            <button class="btn-outline jump-n" data-n="5">N = 5</button>
+            <button class="btn-outline jump-n" data-n="7">N = 7</button>
+            <button class="btn-outline jump-n" data-n="9">N = 9</button>
+            <button class="btn-outline jump-n" data-n="25">N = 25</button>
+            <button id="btn-fill-sim" class="btn-primary">Capturar Lecturas Simuladas</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tabla 1: Espectro en Frecuencia -->
+    <section class="card">
+      <h2>3. Tabla 1: Espectro de Frecuencia de $v_i(t)$ y Respuesta del Filtro RC (Guía 04.CRT.04)</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Valores de amplitud $A_n$ de la Serie de Fourier para $v_i(t)$ ($0$ a $10\,\text{V}$, $f_1 = 1\,\text{kHz}$) hasta la novena armónica ($n = 9$), junto con la amplitud filtrada en $v_o(t)$ y su porcentaje de atenuación. Las armónicas impares ($n = 1, 3, 5, 7, 9$) concentran toda la energía alterna de la onda cuadrada.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table id="table-spectrum">
+          <thead>
+            <tr>
+              <th>Armónica $n$</th>
+              <th>Frecuencia $f_n$ [kHz]</th>
+              <th>$\omega_n$ [rad/s]</th>
+              <th>$A_n$ Entrada Teórica [V]</th>
+              <th>Ganancia $|H(jn\omega_1)|$</th>
+              <th>$A_n$ Salida Teórica [V]</th>
+              <th>Atenuación [%]</th>
+            </tr>
+          </thead>
+          <tbody id="table-spectrum-body"></tbody>
+        </table>
+      </div>
+    </section>
+
+    <!-- Tabla 2: Ensayo Individual a la 3ª, 5ª y 7ª Armónicas -->
+    <section class="card">
+      <h2>4. Tabla 2: Respuesta Senoidal en las Frecuencias de la 3ª, 5ª y 7ª Armónicas (Punto 8)</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Ingresá la amplitud pico-pico $v_o(t)$ medida en el osciloscopio al ajustar el generador senoidal a $3\,\text{kHz}$, $5\,\text{kHz}$ y $7\,\text{kHz}$ con amplitud $V_p = 10\,\text{V}$ (o usá <em>"Capturar Lecturas Simuladas"</em>).
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table id="table-harmonics">
+          <thead>
+            <tr>
+              <th>Armónica</th>
+              <th>Frecuencia $f$ [kHz]</th>
+              <th>$v_i(t)$ medida [V]</th>
+              <th>$v_o(t)$ medida [V]</th>
+              <th>$v_o(t)$ Teórica [V]</th>
+              <th>Atenuación Medida [%]</th>
+              <th>Atenuación Teórica [%]</th>
+            </tr>
+          </thead>
+          <tbody id="table-harmonics-body"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row" style="margin-top:1rem;">
+        <button id="btn-clear-table" class="btn-outline">Limpiar Tabla 2</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Plataforma Educativa - Facultad Politécnica (FPUNE) · Ciudad del Este, Paraguay
+  </footer>
+
+  <script>
+    const f1 = 1000; // 1 kHz (T = 1 ms)
+    const w1 = 2 * Math.PI * f1;
+    const harmonicOrders = [0, 1, 2, 3, 4, 5, 6, 7, 8, 9];
+    const testHarmonics = [3, 5, 7];
+
+    let maxHarmonicN = 9;
+    let running = false;
+    let lastTimestamp = null;
+    let showFullSpectrum = false;
+
+    const modeSelect = document.getElementById('mode-select');
+    const rInput = document.getElementById('r-input');
+    const cSelect = document.getElementById('c-select');
+    const vInput = document.getElementById('v-input');
+    const attenBadge = document.getElementById('atten-badge');
+    const paramsFormula = document.getElementById('params-formula');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnCurveMode = document.getElementById('btn-curve-mode');
+    const btnCExact = document.getElementById('btn-c-exact');
+    const harmSlider = document.getElementById('harm-slider');
+    const sliderNLabel = document.getElementById('slider-n-label');
+    const sliderFLabel = document.getElementById('slider-f-label');
+    const meterF1 = document.getElementById('meter-f1');
+    const meterN = document.getElementById('meter-n');
+    const meterVopp = document.getElementById('meter-vopp');
+    const meterH3 = document.getElementById('meter-h3');
+    const svgV = document.getElementById('svg-v');
+    const svgGenWave = document.getElementById('svg-gen-wave');
+    const canvasTime = document.getElementById('chart-time');
+    const ctxTime = canvasTime.getContext('2d');
+    const canvasSpec = document.getElementById('chart-spec');
+    const ctxSpec = canvasSpec.getContext('2d');
+    const tableSpectrumBody = document.getElementById('table-spectrum-body');
+    const tableHarmonicsBody = document.getElementById('table-harmonics-body');
+
+    function getParams() {
+      const Rk = Math.max(0.1, parseFloat(rInput.value) || 10);
+      const R = Rk * 1000;
+      const C = parseFloat(cSelect.value);
+      const Vp = Math.max(1, parseFloat(vInput.value) || 10);
+      const mode = modeSelect.value;
+
+      const fc = 1 / (2 * Math.PI * R * C);
+      const cMin = Math.sqrt(3) / (3 * w1 * R);
+      const h3Gain = 1 / Math.hypot(1, 3 * w1 * R * C);
+      const atten3Pct = (1 - h3Gain) * 100;
+
+      return { Rk, R, C, Vp, mode, fc, cMin, h3Gain, atten3Pct };
+    }
+
+    function getHarmonicData(n, p = getParams()) {
+      const wn = n * w1;
+      const gain = 1 / Math.hypot(1, wn * p.R * p.C);
+      const phaseRad = -Math.atan(wn * p.R * p.C);
+      let anIn = 0;
+
+      if (n === 0) {
+        anIn = p.Vp / 2; // Componente DC = 5 V para Vp = 10 V
+      } else if (n % 2 === 1) {
+        anIn = (2 * p.Vp) / (n * Math.PI);
+      }
+
+      const anOut = anIn * gain;
+      const attenPct = (1 - gain) * 100;
+      return { n, fn: n * f1, wn, anIn, gain, phaseRad, anOut, attenPct };
+    }
+
+    function buildTables() {
+      // Tabla 1: Espectro n = 0..9
+      tableSpectrumBody.innerHTML = '';
+      harmonicOrders.forEach(n => {
+        const tr = document.createElement('tr');
+        if (n === 3 || n === 5 || n === 7) tr.className = 'highlight-row';
+        tr.innerHTML = `
+          <td><strong>${n === 0 ? '0 (DC)' : n + 'ª'}</strong></td>
+          <td id="sp-fn-${n}">${n} kHz</td>
+          <td id="sp-wn-${n}">${(n * w1).toFixed(0)}</td>
+          <td class="calc-cell" id="sp-ain-${n}">0.000</td>
+          <td id="sp-gain-${n}">1.000</td>
+          <td class="theo-cell" id="sp-aout-${n}">0.000</td>
+          <td id="sp-att-${n}">0.0%</td>
+        `;
+        tableSpectrumBody.appendChild(tr);
+      });
+
+      // Tabla 2: Ensayo individual 3ª, 5ª y 7ª armónicas
+      tableHarmonicsBody.innerHTML = '';
+      testHarmonics.forEach((n, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${n}ª Armónica</strong></td>
+          <td>${n} kHz</td>
+          <td id="th-vin-${idx}">10.00</td>
+          <td><input type="number" step="0.01" data-idx="${idx}" data-n="${n}" class="vo-harm-input" placeholder="0.00"></td>
+          <td class="theo-cell" id="th-votheo-${idx}">0.00</td>
+          <td class="calc-cell" id="th-attmeas-${idx}">-</td>
+          <td class="theo-cell" id="th-atttheo-${idx}">0.0%</td>
+        `;
+        tableHarmonicsBody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.vo-harm-input').forEach(inp => {
+        inp.addEventListener('input', recalculateTables);
+      });
+    }
+
+    function recalculateTables() {
+      const p = getParams();
+
+      harmonicOrders.forEach(n => {
+        const h = getHarmonicData(n, p);
+        document.getElementById(`sp-fn-${n}`).textContent = n === 0 ? '0 Hz (CC)' : `${n} kHz`;
+        document.getElementById(`sp-wn-${n}`).textContent = h.wn.toFixed(0);
+        document.getElementById(`sp-ain-${n}`).textContent = h.anIn.toFixed(3);
+        document.getElementById(`sp-gain-${n}`).textContent = h.gain.toFixed(3);
+        document.getElementById(`sp-aout-${n}`).textContent = h.anOut.toFixed(3);
+        document.getElementById(`sp-att-${n}`).textContent = h.attenPct.toFixed(1) + '%';
+      });
+
+      testHarmonics.forEach((n, idx) => {
+        const h = getHarmonicData(n, p);
+        const voTheo = p.Vp * h.gain;
+        document.getElementById(`th-vin-${idx}`).textContent = p.Vp.toFixed(2);
+        document.getElementById(`th-votheo-${idx}`).textContent = voTheo.toFixed(2);
+        document.getElementById(`th-atttheo-${idx}`).textContent = h.attenPct.toFixed(1) + '%';
+
+        const inp = document.querySelector(`.vo-harm-input[data-idx="${idx}"]`);
+        const attMeasCell = document.getElementById(`th-attmeas-${idx}`);
+        if (inp && inp.value !== '') {
+          const voMeas = parseFloat(inp.value);
+          const attMeas = (1 - voMeas / p.Vp) * 100;
+          attMeasCell.textContent = attMeas.toFixed(1) + '%';
+        } else {
+          attMeasCell.textContent = '-';
+        }
+      });
+    }
+
+    function evalSignalsAt(tSec, p = getParams()) {
+      const { Vp, mode } = p;
+
+      if (mode !== 'square') {
+        const n = mode === 'h3' ? 3 : mode === 'h5' ? 5 : 7;
+        const h = getHarmonicData(n, p);
+        // Señal senoidal de amplitud Vp (pico-pico = 2*Vp o amplitud Vp según generador)
+        const vi = Vp * Math.sin(h.wn * tSec);
+        const vo = Vp * h.gain * Math.sin(h.wn * tSec + h.phaseRad);
+        return { viIdeal: vi, viFourier: vi, vo };
+      }
+
+      // Onda cuadrada unipolar 0 a Vp con período T = 1 ms
+      const phase = ((tSec * f1) % 1 + 1) % 1;
+      const viIdeal = phase < 0.5 ? Vp : 0;
+
+      let viFourier = Vp / 2;
+      let vo = Vp / 2;
+      for (let n = 1; n <= maxHarmonicN; n += 2) {
+        const h = getHarmonicData(n, p);
+        viFourier += h.anIn * Math.sin(h.wn * tSec);
+        vo += h.anOut * Math.sin(h.wn * tSec + h.phaseRad);
+      }
+      return { viIdeal, viFourier, vo };
+    }
+
+    function drawTimeChart() {
+      const p = getParams();
+      const w = canvasTime.width;
+      const h = canvasTime.height;
+      const padL = 46, padR = 16, padT = 16, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const isSquare = p.mode === 'square';
+      const vMax = isSquare ? p.Vp * 1.25 : p.Vp * 1.2;
+      const vMin = isSquare ? -p.Vp * 0.25 : -p.Vp * 1.2;
+      const vSpan = vMax - vMin;
+      const yFromV = val => padT + plotH - ((val - vMin) / vSpan) * plotH;
+
+      ctxTime.clearRect(0, 0, w, h);
+
+      // Cuadrícula horizontal
+      const yTicks = isSquare ? [p.Vp, p.Vp / 2, 0] : [p.Vp, 0, -p.Vp];
+      yTicks.forEach(v => {
+        const y = yFromV(v);
+        ctxTime.strokeStyle = v === 0 ? '#94a3b8' : '#e2e8f0';
+        ctxTime.lineWidth = v === 0 ? 1.2 : 1;
+        ctxTime.beginPath();
+        ctxTime.moveTo(padL, y);
+        ctxTime.lineTo(padL + plotW, y);
+        ctxTime.stroke();
+
+        ctxTime.fillStyle = '#64748b';
+        ctxTime.font = '11px Segoe UI';
+        ctxTime.textAlign = 'right';
+        ctxTime.fillText(v.toFixed(0) + 'V', padL - 6, y + 4);
+      });
+
+      // Cuadrícula vertical (0 a 2.0 ms)
+      for (let i = 0; i <= 4; i++) {
+        const x = padL + (plotW * i) / 4;
+        ctxTime.strokeStyle = '#e2e8f0';
+        ctxTime.lineWidth = 1;
+        ctxTime.beginPath();
+        ctxTime.moveTo(x, padT);
+        ctxTime.lineTo(x, padT + plotH);
+        ctxTime.stroke();
+
+        ctxTime.fillStyle = '#64748b';
+        ctxTime.font = '11px Segoe UI';
+        ctxTime.textAlign = 'center';
+        ctxTime.fillText((i * 0.5).toFixed(1) + ' ms', x, padT + plotH + 17);
+      }
+
+      const tSpan = 0.002; // 2 ms (2 períodos fundamentales)
+
+      // 1. Entrada ideal vi(t)
+      ctxTime.strokeStyle = '#94a3b8';
+      ctxTime.lineWidth = 1.6;
+      ctxTime.setLineDash([4, 3]);
+      ctxTime.beginPath();
+      for (let px = 0; px <= plotW; px++) {
+        const tVal = (px / plotW) * tSpan;
+        const y = yFromV(evalSignalsAt(tVal, p).viIdeal);
+        if (px === 0) ctxTime.moveTo(padL + px, y);
+        else ctxTime.lineTo(padL + px, y);
+      }
+      ctxTime.stroke();
+      ctxTime.setLineDash([]);
+
+      // 2. Serie de Fourier truncada de vi(t) (solo en modo cuadrado)
+      if (isSquare) {
+        ctxTime.strokeStyle = '#1d5d9b';
+        ctxTime.lineWidth = 1.8;
+        ctxTime.beginPath();
+        for (let px = 0; px <= plotW; px++) {
+          const tVal = (px / plotW) * tSpan;
+          const y = yFromV(evalSignalsAt(tVal, p).viFourier);
+          if (px === 0) ctxTime.moveTo(padL + px, y);
+          else ctxTime.lineTo(padL + px, y);
+        }
+        ctxTime.stroke();
+      }
+
+      // 3. Salida filtrada vo(t)
+      ctxTime.strokeStyle = '#15803d';
+      ctxTime.lineWidth = 2.5;
+      ctxTime.beginPath();
+      for (let px = 0; px <= plotW; px++) {
+        const tVal = (px / plotW) * tSpan;
+        const y = yFromV(evalSignalsAt(tVal, p).vo);
+        if (px === 0) ctxTime.moveTo(padL + px, y);
+        else ctxTime.lineTo(padL + px, y);
+      }
+      ctxTime.stroke();
+    }
+
+    function drawSpectrumChart() {
+      const p = getParams();
+      const w = canvasSpec.width;
+      const h = canvasSpec.height;
+      const padL = 46, padR = 16, padT = 16, padB = 26;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const maxAmp = Math.max(p.Vp * 0.75, 7);
+      const yFromAmp = val => padT + plotH - (val / maxAmp) * plotH;
+
+      ctxSpec.clearRect(0, 0, w, h);
+
+      // Cuadrícula horizontal
+      const ticks = [0, maxAmp * 0.33, maxAmp * 0.66, maxAmp];
+      ticks.forEach(val => {
+        const y = yFromAmp(val);
+        ctxSpec.strokeStyle = val === 0 ? '#94a3b8' : '#e2e8f0';
+        ctxSpec.lineWidth = val === 0 ? 1.2 : 1;
+        ctxSpec.beginPath();
+        ctxSpec.moveTo(padL, y);
+        ctxSpec.lineTo(padL + plotW, y);
+        ctxSpec.stroke();
+
+        ctxSpec.fillStyle = '#64748b';
+        ctxSpec.font = '11px Segoe UI';
+        ctxSpec.textAlign = 'right';
+        ctxSpec.fillText(val.toFixed(1) + 'V', padL - 6, y + 4);
+      });
+
+      const slotW = plotW / harmonicOrders.length;
+      const barW = Math.min(14, slotW * 0.32);
+
+      harmonicOrders.forEach((n, idx) => {
+        const xCenter = padL + slotW * (idx + 0.5);
+        const hData = getHarmonicData(n, p);
+        const visible = showFullSpectrum || (n <= maxHarmonicN);
+
+        // Etiqueta eje X
+        ctxSpec.fillStyle = '#64748b';
+        ctxSpec.font = '11px Segoe UI';
+        ctxSpec.textAlign = 'center';
+        ctxSpec.fillText(n === 0 ? 'DC' : `n=${n}`, xCenter, padT + plotH + 17);
+
+        if (!visible || hData.anIn <= 0) return;
+
+        // Barra entrada An_in
+        const yIn = yFromAmp(hData.anIn);
+        ctxSpec.fillStyle = '#1d5d9b';
+        ctxSpec.fillRect(xCenter - barW - 1, yIn, barW, padT + plotH - yIn);
+
+        // Barra salida filtrada An_out
+        const yOut = yFromAmp(hData.anOut);
+        ctxSpec.fillStyle = '#f4a261';
+        ctxSpec.fillRect(xCenter + 1, yOut, barW, padT + plotH - yOut);
+      });
+    }
+
+    function updateUI() {
+      const p = getParams();
+      svgV.textContent = p.Vp;
+      const isSquare = p.mode === 'square';
+
+      svgGenWave.setAttribute(
+        'points',
+        isSquare
+          ? '62,99 67,99 67,85 75,85 75,99 83,99 83,85 88,85'
+          : '61,92 65,83 71,92 77,101 83,92 89,83'
+      );
+
+      const meetsTarget = p.atten3Pct >= 49.9;
+      attenBadge.textContent = `${p.atten3Pct.toFixed(1)}% (${meetsTarget ? 'Cumple ≥ 50%' : 'Menor al 50%'})`;
+      attenBadge.className = meetsTarget ? 'regime-badge' : 'regime-badge warn';
+
+      paramsFormula.textContent =
+        `C_mín (50% en 3ª) = ${(p.cMin * 1e9).toFixed(2)} nF · fc (-3 dB) = ${p.fc.toFixed(0)} Hz · τ = ${(p.R * p.C * 1e6).toFixed(1)} µs`;
+
+      harmSlider.disabled = !isSquare;
+      harmSlider.value = maxHarmonicN;
+      sliderNLabel.textContent = `N = ${maxHarmonicN}`;
+      sliderFLabel.textContent = `${maxHarmonicN} kHz`;
+
+      meterF1.textContent = '1.00 kHz';
+      meterN.textContent = isSquare ? `N = ${maxHarmonicN}` : p.mode.toUpperCase();
+      meterH3.textContent = p.h3Gain.toFixed(3);
+
+      // Calcular V_o pico-pico en el dominio del tiempo
+      let minVo = Infinity;
+      let maxVo = -Infinity;
+      for (let i = 0; i <= 400; i++) {
+        const vo = evalSignalsAt((i / 400) * 0.002, p).vo;
+        if (vo < minVo) minVo = vo;
+        if (vo > maxVo) maxVo = vo;
+      }
+      meterVopp.textContent = (maxVo - minVo).toFixed(2) + ' V';
+
+      recalculateTables();
+      drawTimeChart();
+      drawSpectrumChart();
+    }
+
+    function stepHarmonics(timestamp) {
+      if (!running) return;
+      if (lastTimestamp !== null) {
+        const dt = (timestamp - lastTimestamp) / 1000;
+        if (dt >= 0.45) {
+          maxHarmonicN += 2;
+          if (maxHarmonicN > 25) {
+            maxHarmonicN = 25;
+            running = false;
+            btnPlay.textContent = '▶ Iniciar Barrido Armónico';
+          }
+          lastTimestamp = timestamp;
+          updateUI();
+        }
+      } else {
+        lastTimestamp = timestamp;
+      }
+      if (running) requestAnimationFrame(stepHarmonics);
+    }
+
+    btnPlay.addEventListener('click', () => {
+      modeSelect.value = 'square';
+      if (maxHarmonicN >= 25) maxHarmonicN = 1;
+      running = !running;
+      lastTimestamp = null;
+      btnPlay.textContent = running ? '⏸ Pausar Barrido' : '▶ Iniciar Barrido Armónico';
+      if (running) requestAnimationFrame(stepHarmonics);
+    });
+
+    btnReset.addEventListener('click', () => {
+      running = false;
+      btnPlay.textContent = '▶ Iniciar Barrido Armónico';
+      modeSelect.value = 'square';
+      maxHarmonicN = 1;
+      updateUI();
+    });
+
+    btnCurveMode.addEventListener('click', () => {
+      showFullSpectrum = !showFullSpectrum;
+      btnCurveMode.textContent = showFullSpectrum
+        ? 'Espectro: Completo (n = 0..9)'
+        : 'Espectro: Progresivo (hasta N)';
+      btnCurveMode.className = showFullSpectrum ? 'btn-primary' : 'btn-outline';
+      drawSpectrumChart();
+    });
+
+    btnCExact.addEventListener('click', () => {
+      cSelect.value = '9.1888e-9';
+      updateUI();
+    });
+
+    harmSlider.addEventListener('input', () => {
+      running = false;
+      btnPlay.textContent = '▶ Iniciar Barrido Armónico';
+      maxHarmonicN = parseInt(harmSlider.value, 10);
+      updateUI();
+    });
+
+    document.querySelectorAll('.jump-n').forEach(btn => {
+      btn.addEventListener('click', () => {
+        running = false;
+        btnPlay.textContent = '▶ Iniciar Barrido Armónico';
+        modeSelect.value = 'square';
+        maxHarmonicN = parseInt(btn.dataset.n, 10);
+        updateUI();
+      });
+    });
+
+    document.getElementById('btn-fill-sim').addEventListener('click', () => {
+      const p = getParams();
+      testHarmonics.forEach((n, idx) => {
+        const h = getHarmonicData(n, p);
+        const voTheo = p.Vp * h.gain;
+        const jitter = (Math.random() - 0.5) * 0.14;
+        const inp = document.querySelector(`.vo-harm-input[data-idx="${idx}"]`);
+        if (inp) inp.value = Math.max(0.05, voTheo + jitter).toFixed(2);
+      });
+      recalculateTables();
+    });
+
+    document.getElementById('btn-clear-table').addEventListener('click', () => {
+      document.querySelectorAll('.vo-harm-input').forEach(inp => inp.value = '');
+      recalculateTables();
+    });
+
+    [modeSelect, rInput, cSelect, vInput].forEach(el => {
+      el.addEventListener('change', () => {
+        updateUI();
+      });
+    });
+
+    buildTables();
+    updateUI();
+  </script>
+</body>
+</html>
