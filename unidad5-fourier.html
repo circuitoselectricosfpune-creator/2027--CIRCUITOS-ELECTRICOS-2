@@ -1,0 +1,1025 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Unidad V: Serie de Fourier (5.1 - 5.8) - Circuitos Eléctricos II (FPUNE)</title>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #0284c7;
+      --amber: #d97706;
+      --bg: #f4f6f9;
+      --card: #ffffff;
+      --text: #1e293b;
+      --muted: #526071;
+      --border: #cbd5e1;
+      --code-bg: #0f172a;
+      --success: #15803d;
+      --soft-blue: #f0f9ff;
+      --soft-amber: #fffbeb;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.55;
+    }
+
+    nav {
+      background: var(--primary);
+      color: #ffffff;
+      padding: 0.9rem 1.5rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 3px solid #f4a261;
+    }
+
+    nav a {
+      color: #fde68a;
+      text-decoration: none;
+      font-weight: 600;
+      font-size: 0.9rem;
+    }
+
+    nav a:hover { text-decoration: underline; }
+
+    .container {
+      max-width: 1260px;
+      margin: 1.4rem auto 3rem;
+      padding: 0 1rem;
+    }
+
+    .header-card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.25rem 1.5rem;
+      margin-bottom: 1.1rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .header-card .sub {
+      font-size: 0.78rem;
+      text-transform: uppercase;
+      letter-spacing: 0.6px;
+      color: var(--secondary);
+      font-weight: 700;
+    }
+
+    .header-card h1 {
+      font-size: 1.6rem;
+      color: var(--primary);
+      margin: 0.2rem 0 0.35rem;
+    }
+
+    .header-card p {
+      color: var(--muted);
+      font-size: 0.93rem;
+    }
+
+    .tabs-bar {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(135px, 1fr));
+      gap: 0.45rem;
+      margin-bottom: 1.25rem;
+    }
+
+    .tab-btn {
+      background: var(--card);
+      color: var(--primary);
+      border: 1px solid var(--border);
+      padding: 0.55rem 0.65rem;
+      border-radius: 7px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+      transition: all 0.15s ease;
+    }
+
+    .tab-btn:hover { background: #e2e8f0; }
+
+    .tab-btn.active {
+      background: var(--secondary);
+      color: #ffffff;
+      border-color: var(--secondary);
+    }
+
+    .layout {
+      display: grid;
+      grid-template-columns: 330px 1fr;
+      gap: 1.2rem;
+      align-items: start;
+    }
+
+    @media (max-width: 960px) {
+      .layout { grid-template-columns: 1fr; }
+    }
+
+    .panel {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.2rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .panel h2 {
+      font-size: 1.1rem;
+      color: var(--primary);
+      margin-bottom: 0.75rem;
+      padding-bottom: 0.35rem;
+      border-bottom: 1px solid #e2e8f0;
+    }
+
+    .panel h3 {
+      font-size: 0.98rem;
+      color: var(--secondary);
+      margin: 0.9rem 0 0.45rem;
+    }
+
+    .form-group { margin-bottom: 0.8rem; }
+
+    label {
+      display: block;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 0.25rem;
+    }
+
+    select, input[type="number"], input[type="range"] { width: 100%; }
+
+    select, input[type="number"] {
+      padding: 0.45rem 0.55rem;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      font-size: 0.9rem;
+      background: #ffffff;
+      color: var(--text);
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 0.6rem;
+    }
+
+    .range-val {
+      float: right;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    .theory-box {
+      background: var(--soft-blue);
+      border-left: 4px solid var(--secondary);
+      padding: 0.85rem 1rem;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .theory-box ul {
+      margin-left: 1.2rem;
+      margin-top: 0.35rem;
+    }
+
+    .formula-box {
+      background: var(--code-bg);
+      color: #e0f2fe;
+      padding: 0.8rem 1rem;
+      border-radius: 8px;
+      font-family: 'Cambria Math', 'Courier New', monospace;
+      font-size: 0.93rem;
+      margin-bottom: 0.95rem;
+      overflow-x: auto;
+      line-height: 1.6;
+    }
+
+    .metrics {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(145px, 1fr));
+      gap: 0.65rem;
+      margin-bottom: 0.95rem;
+    }
+
+    .metric-box {
+      background: #f8fafc;
+      border: 1px solid #e2e8f0;
+      border-radius: 8px;
+      padding: 0.6rem 0.75rem;
+    }
+
+    .metric-box span {
+      display: block;
+      font-size: 0.73rem;
+      color: var(--muted);
+      text-transform: uppercase;
+      font-weight: 700;
+    }
+
+    .metric-box strong {
+      font-size: 1.02rem;
+      color: var(--primary);
+    }
+
+    canvas {
+      width: 100%;
+      height: 300px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+      margin-bottom: 0.85rem;
+    }
+
+    .tab-pane { display: none; }
+    .tab-pane.active { display: block; }
+
+    .step-card {
+      background: var(--soft-amber);
+      border: 1px solid #fde68a;
+      border-left: 4px solid var(--amber);
+      border-radius: 8px;
+      padding: 0.85rem 1rem;
+      margin-bottom: 0.75rem;
+      font-size: 0.91rem;
+    }
+
+    .step-card strong.step-title {
+      color: #92400e;
+      display: block;
+      margin-bottom: 0.25rem;
+    }
+
+    .btn-row {
+      display: flex;
+      gap: 0.5rem;
+      flex-wrap: wrap;
+      margin-bottom: 0.85rem;
+    }
+
+    .btn-action {
+      background: var(--secondary);
+      color: #fff;
+      border: none;
+      padding: 0.45rem 0.8rem;
+      border-radius: 6px;
+      font-size: 0.84rem;
+      font-weight: 600;
+      cursor: pointer;
+    }
+
+    .btn-action:hover { background: var(--primary); }
+    .btn-action.secondary { background: #475569; }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.84rem;
+      margin-top: 0.4rem;
+    }
+
+    th, td {
+      border: 1px solid #e2e8f0;
+      padding: 0.4rem 0.55rem;
+      text-align: right;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      text-align: center;
+      font-weight: 700;
+    }
+
+    td:first-child, th:first-child { text-align: center; }
+
+    .badge {
+      display: inline-block;
+      background: #dcfce7;
+      color: var(--success);
+      font-weight: 700;
+      font-size: 0.78rem;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      margin-right: 0.35rem;
+      margin-bottom: 0.3rem;
+    }
+
+    .badge.off {
+      background: #f1f5f9;
+      color: var(--muted);
+    }
+  </style>
+</head>
+<body>
+
+  <nav>
+    <span><strong>FPUNE · Circuitos Eléctricos II (8316)</strong> — Unidad V</span>
+    <a href="index.html">← Volver al Menú Principal</a>
+  </nav>
+
+  <main class="container">
+    <section class="header-card">
+      <div class="sub">Programa de Estudio · Plan 2017 · Unidad V (5.1 – 5.8)</div>
+      <h1>Aplicación de la Serie de Fourier a Circuitos Eléctricos</h1>
+      <p>Cada inciso del programa está organizado en su propia pestaña con fundamento teórico, simulaciones y resolución interactiva.</p>
+    </section>
+
+    <!-- 8 pestañas separadas (5.1 a 5.8) -->
+    <div class="tabs-bar" role="tablist">
+      <button class="tab-btn active" onclick="openTab('5-1', this)">5.1 Introducción</button>
+      <button class="tab-btn" onclick="openTab('5-2', this)">5.2 Serie Trigonométrica</button>
+      <button class="tab-btn" onclick="openTab('5-3', this)">5.3 Simetrías</button>
+      <button class="tab-btn" onclick="openTab('5-4', this)">5.4 Valor Eficaz y Espectro</button>
+      <button class="tab-btn" onclick="openTab('5-5', this)">5.5 Armónicas de Alto Orden</button>
+      <button class="tab-btn" onclick="openTab('5-6', this)">5.6 Circuitos y Ejercicio</button>
+      <button class="tab-btn" onclick="openTab('5-7', this)">5.7 Serie Compleja</button>
+      <button class="tab-btn" onclick="openTab('5-8', this)">5.8 Forma Numérica</button>
+    </div>
+
+    <div class="layout">
+      <!-- Panel lateral de parámetros -->
+      <aside class="panel">
+        <h2>Parámetros de Entrada</h2>
+
+        <div class="form-group">
+          <label for="waveType">Forma de Onda Periódica f(t)</label>
+          <select id="waveType" onchange="updateAll()">
+            <option value="square">Onda Cuadrada (±A)</option>
+            <option value="triangle">Onda Triangular Par (±A)</option>
+            <option value="sawtooth">Diente de Sierra (±A)</option>
+            <option value="rectified">Onda Completa Rectificada |A·sin(ω₀t)|</option>
+          </select>
+        </div>
+
+        <div class="grid-2">
+          <div class="form-group">
+            <label for="amp">Amplitud A (V)</label>
+            <input type="number" id="amp" value="10" step="1" min="1" onchange="updateAll()" />
+          </div>
+          <div class="form-group">
+            <label for="period">Período T₀ (ms)</label>
+            <input type="number" id="period" value="20" step="1" min="2" onchange="updateAll()" />
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="harmN">
+            Armónicas N
+            <span id="harmNVal" class="range-val">15</span>
+          </label>
+          <input type="range" id="harmN" min="1" max="50" value="15" oninput="updateAll()" />
+        </div>
+
+        <div id="exControls" style="display:none; margin-top:0.9rem; padding-top:0.85rem; border-top:1px solid #e2e8f0;">
+          <h2>Parámetros del Circuito (5.6)</h2>
+          <div class="grid-2">
+            <div class="form-group">
+              <label for="resR">Resistencia R (Ω)</label>
+              <input type="number" id="resR" value="60" step="5" min="1" onchange="updateAll()" />
+            </div>
+            <div class="form-group">
+              <label for="indL">Inductancia L (mH)</label>
+              <input type="number" id="indL" value="200" step="10" min="1" onchange="updateAll()" />
+            </div>
+          </div>
+          <div class="form-group">
+            <label for="outVar">Magnitud de Salida</label>
+            <select id="outVar" onchange="updateAll()">
+              <option value="current">Corriente i(t) en la malla (A)</option>
+              <option value="voltageL">Tensión en el inductor v_L(t) (V)</option>
+            </select>
+          </div>
+        </div>
+
+        <div id="numControls" style="display:none; margin-top:0.9rem; padding-top:0.85rem; border-top:1px solid #e2e8f0;">
+          <h2>Muestreo Numérico (5.8)</h2>
+          <div class="form-group">
+            <label for="samplesM">
+              Muestras M por período
+              <span id="samplesMVal" class="range-val">64</span>
+            </label>
+            <input type="range" id="samplesM" min="16" max="256" step="8" value="64" oninput="updateAll()" />
+          </div>
+        </div>
+      </aside>
+
+      <!-- Área principal de pestañas -->
+      <div class="panel">
+
+        <!-- 5.1 INTRODUCCIÓN -->
+        <section id="pane-5-1" class="tab-pane active">
+          <h2>5.1. Introducción a las Señales Periódicas y el Análisis de Fourier</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> Una señal $f(t)$ es periódica de período $T_0 > 0$ si cumple $f(t + T_0) = f(t)$ para todo $t$. Su frecuencia fundamental es $f_0 = 1/T_0$ [Hz] y su frecuencia angular fundamental es $\omega_0 = 2\pi f_0$ [rad/s].
+            <ul>
+              <li>Toda señal periódica razonablemente regular (condiciones de Dirichlet) puede expresarse como una suma de senoides y cosenos armónicos de frecuencias $n\omega_0$ ($n = 1, 2, 3, \dots$) más un valor medio $a_0$.</li>
+              <li>En ingeniería eléctrica, esto permite analizar circuitos lineales excitados por fuentes no sinusoidales (rectificadores, conmutación, ondas cuadradas o triangulares) aplicando superposición en régimen permanente sinusoidal.</li>
+            </ul>
+          </div>
+          <div class="metrics">
+            <div class="metric-box"><span>Período T₀</span><strong id="m51T0">20.00 ms</strong></div>
+            <div class="metric-box"><span>Frecuencia f₀</span><strong id="m51F0">50.00 Hz</strong></div>
+            <div class="metric-box"><span>Frec. Angular ω₀</span><strong id="m51W0">314.16 rad/s</strong></div>
+            <div class="metric-box"><span>Valor Medio a₀</span><strong id="m51DC">0.00 V</strong></div>
+          </div>
+          <canvas id="c51" width="820" height="300"></canvas>
+        </section>
+
+        <!-- 5.2 SERIE TRIGONOMÉTRICA -->
+        <section id="pane-5-2" class="tab-pane">
+          <h2>5.2. Identificación y Construcción de la Serie Trigonométrica de Fourier</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> La serie trigonométrica de Fourier se define como:
+            $$f(t) = a_0 + \sum_{n=1}^{\infty} \left[ a_n \cos(n\omega_0 t) + b_n \sin(n\omega_0 t) \right]$$
+            donde:
+            <ul>
+              <li>$a_0 = \frac{1}{T_0}\int_{T_0} f(t)\,dt$ representa el valor promedio o componente de continua (DC).</li>
+              <li>$a_n = \frac{2}{T_0}\int_{T_0} f(t)\cos(n\omega_0 t)\,dt$ y $b_n = \frac{2}{T_0}\int_{T_0} f(t)\sin(n\omega_0 t)\,dt$.</li>
+              <li>También puede escribirse en forma amplitud-fase: $f(t) = C_0 + \sum_{n=1}^{\infty} C_n \cos(n\omega_0 t + \theta_n)$, con $C_n = \sqrt{a_n^2 + b_n^2}$ y $\theta_n = \operatorname{atan2}(-b_n, a_n)$.</li>
+            </ul>
+          </div>
+          <div id="f52Formula" class="formula-box"></div>
+          <canvas id="c52" width="820" height="280"></canvas>
+          <h3>Primeros Coeficientes Trigonométricos (n = 1 a 7)</h3>
+          <table>
+            <thead>
+              <tr><th>n</th><th>Frecuencia (Hz)</th><th>aₙ (V)</th><th>bₙ (V)</th><th>Cₙ = √(aₙ²+bₙ²) (V)</th></tr>
+            </thead>
+            <tbody id="t52Body"></tbody>
+          </table>
+        </section>
+
+        <!-- 5.3 SIMETRÍAS -->
+        <section id="pane-5-3" class="tab-pane">
+          <h2>5.3. Simplificación para Formas de Ondas Simétricas</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> Identificar simetrías reduce el trabajo algebraico y anticipa qué coeficientes son nulos:
+            <ul>
+              <li><strong>Simetría par:</strong> $f(-t) = f(t) \implies b_n = 0$ para todo $n$.</li>
+              <li><strong>Simetría impar:</strong> $f(-t) = -f(t) \implies a_0 = 0$ y $a_n = 0$ para todo $n$.</li>
+              <li><strong>Simetría de media onda:</strong> $f(t \pm T_0/2) = -f(t) \implies a_0 = 0$ y todos los coeficientes de orden par ($a_{2k}, b_{2k}$) son nulos; solo quedan armónicas impares.</li>
+            </ul>
+          </div>
+          <div id="symBadges"></div>
+          <div id="symExplanation" class="formula-box"></div>
+          <canvas id="c53" width="820" height="290"></canvas>
+        </section>
+
+        <!-- 5.4 VALOR EFICAZ Y ESPECTRO -->
+        <section id="pane-5-4" class="tab-pane">
+          <h2>5.4. Valor Eficaz de una Onda Periódica y Espectro de Frecuencias</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> El valor eficaz (RMS) mide el efecto térmico equivalente en una resistencia pura:
+            $$F_{\text{rms}} = \sqrt{\frac{1}{T_0}\int_{T_0} [f(t)]^2\,dt} = \sqrt{a_0^2 + \sum_{n=1}^{\infty} \frac{a_n^2 + b_n^2}{2}} = \sqrt{C_0^2 + \sum_{n=1}^{\infty} \left(\frac{C_n}{\sqrt{2}}\right)^2}$$
+            El <strong>espectro de frecuencias</strong> grafica la amplitud (o valor eficaz) de cada armónica frente a su frecuencia $n f_0$.
+          </div>
+          <div class="metrics">
+            <div class="metric-box"><span>RMS Exacto</span><strong id="m54RmsEx">0.00 V</strong></div>
+            <div class="metric-box"><span>RMS con N armónicas</span><strong id="m54RmsAp">0.00 V</strong></div>
+            <div class="metric-box"><span>Potencia Normalizada</span><strong id="m54Pow">0.00 W/Ω</strong></div>
+          </div>
+          <canvas id="c54" width="820" height="290"></canvas>
+        </section>
+
+        <!-- 5.5 ARMÓNICAS DE ALTO ORDEN -->
+        <section id="pane-5-5" class="tab-pane">
+          <h2>5.5. Influencia de las Armónicas de Alta Orden en la Forma de Onda</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> Las armónicas de bajo orden determinan la forma general y la energía principal de la señal, mientras que las de alto orden definen los cambios rápidos, esquinas o transiciones abruptas. En señales con discontinuidades de salto (como la onda cuadrada o diente de sierra), truncar la serie en $N$ términos produce un sobrepaso cercano al 9% junto al salto conocido como <strong>fenómeno de Gibbs</strong>.
+          </div>
+          <div class="metrics">
+            <div class="metric-box"><span>Armónicas usadas (N)</span><strong id="m55N">15</strong></div>
+            <div class="metric-box"><span>Frecuencia máxima nf₀</span><strong id="m55Fmax">750 Hz</strong></div>
+            <div class="metric-box"><span>Energía capturada</span><strong id="m55Eng">0.0 %</strong></div>
+          </div>
+          <canvas id="c55" width="820" height="310"></canvas>
+        </section>
+
+        <!-- 5.6 RESPUESTA DE CIRCUITOS + EJERCICIO RESUELTO INTERACTIVO -->
+        <section id="pane-5-6" class="tab-pane">
+          <h2>5.6. Respuesta de Circuitos a Entradas Periódicas y Ejercicio Resuelto</h2>
+          <div class="theory-box">
+            <strong>Método de resolución:</strong> Para una entrada periódica $v_s(t) = a_0 + \sum_{n=1}^{\infty} [a_n \cos(n\omega_0 t) + b_n \sin(n\omega_0 t)]$:
+            <ol style="margin-left:1.2rem; margin-top:0.3rem;">
+              <li>Se evalúa la respuesta a la componente de continua ($n=0$) usando el modelo de circuito en DC.</li>
+              <li>Para cada armónica $n \ge 1$, se trabaja en el dominio fasorial a frecuencia $\omega_n = n\omega_0$ con la impedancia o función de transferencia $H(j n\omega_0)$.</li>
+              <li>Se transforma cada respuesta armónica al dominio del tiempo y se suman todas por <strong>superposición</strong>.</li>
+            </ol>
+          </div>
+
+          <h3>Ejercicio Resuelto Interactivo (Circuito Serie RL con Fuente Periódica)</h3>
+          <div class="btn-row">
+            <button class="btn-action" onclick="setStep(1)">Paso 1: Señal y ω₀</button>
+            <button class="btn-action" onclick="setStep(2)">Paso 2: Serie de Entrada</button>
+            <button class="btn-action" onclick="setStep(3)">Paso 3: Impedancia Z(jnω₀)</button>
+            <button class="btn-action" onclick="setStep(4)">Paso 4: Respuesta y RMS</button>
+            <button class="btn-action secondary" onclick="setStep(0)">Ver Todos los Pasos</button>
+          </div>
+
+          <div id="exStep1" class="step-card"></div>
+          <div id="exStep2" class="step-card"></div>
+          <div id="exStep3" class="step-card"></div>
+          <div id="exStep4" class="step-card"></div>
+
+          <canvas id="c56" width="820" height="310"></canvas>
+        </section>
+
+        <!-- 5.7 SERIE COMPLEJA -->
+        <section id="pane-5-7" class="tab-pane">
+          <h2>5.7. Serie Compleja (Exponencial) de Fourier</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> Usando las identidades de Euler ($\cos\theta = \frac{e^{j\theta}+e^{-j\theta}}{2}$, $\sin\theta = \frac{e^{j\theta}-e^{-j\theta}}{2j}$), la serie se expresa en forma exponencial compleja:
+            $$f(t) = \sum_{n=-\infty}^{\infty} c_n e^{jn\omega_0 t}, \qquad c_n = \frac{1}{T_0}\int_{T_0} f(t) e^{-jn\omega_0 t}\,dt$$
+            Para señales reales, $c_0 = a_0$, $c_n = \frac{1}{2}(a_n - j b_n)$ para $n > 0$ y $c_{-n} = c_n^*$ (simetría conjugada: $|c_{-n}| = |c_n|$ y $\angle c_{-n} = -\angle c_n$).
+          </div>
+          <div id="f57Info" class="formula-box"></div>
+          <canvas id="c57" width="820" height="290"></canvas>
+        </section>
+
+        <!-- 5.8 FORMA NUMÉRICA -->
+        <section id="pane-5-8" class="tab-pane">
+          <h2>5.8. Obtención de la Serie de Fourier en Forma Numérica</h2>
+          <div class="theory-box">
+            <strong>Fundamento teórico:</strong> Cuando $f(t)$ se conoce por mediciones o una expresión compleja difícil de integrar analíticamente, se muestrea un período en $M$ puntos equiespaciados $t_k = \frac{k}{M}T_0$ ($k = 0, 1, \dots, M-1$) y se aproxima la integral mediante sumas discretas (cuadratura rectangular / DFT):
+            $$c_n \approx \frac{1}{M}\sum_{k=0}^{M-1} f(t_k)\,e^{-j n \omega_0 t_k}$$
+            Aumentar $M$ reduce el error de discretización, siempre que $M > 2N$ para evitar aliasing en las armónicas evaluadas.
+          </div>
+          <canvas id="c58" width="820" height="260"></canvas>
+          <table>
+            <thead>
+              <tr>
+                <th>n</th>
+                <th>|cₙ| Analítico</th>
+                <th>|cₙ| Numérico</th>
+                <th>Error |Δcₙ|</th>
+                <th>∠cₙ Analítico (°)</th>
+                <th>∠cₙ Numérico (°)</th>
+              </tr>
+            </thead>
+            <tbody id="t58Body"></tbody>
+          </table>
+        </section>
+
+      </div>
+    </div>
+  </main>
+
+  <script>
+    const TWO_PI = 2 * Math.PI;
+    let activePane = '5-1';
+    let visibleStep = 0; // 0 = todos los pasos del ejercicio
+
+    function openTab(id, btn) {
+      activePane = id;
+      document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+      document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+      document.getElementById('pane-' + id).classList.add('active');
+      if (btn) btn.classList.add('active');
+
+      document.getElementById('exControls').style.display = id === '5-6' ? 'block' : 'none';
+      document.getElementById('numControls').style.display = id === '5-8' ? 'block' : 'none';
+      updateAll();
+    }
+
+    function setStep(step) {
+      visibleStep = step;
+      renderExerciseSteps();
+    }
+
+    function evalWave(wave, A, T0, t) {
+      const w0 = TWO_PI / T0;
+      let tau = t % T0;
+      if (tau < 0) tau += T0;
+      const frac = tau / T0;
+
+      if (wave === 'square') return frac < 0.5 ? A : -A;
+      if (wave === 'triangle') return frac < 0.5 ? A * (1 - 4 * frac) : A * (-3 + 4 * frac);
+      if (wave === 'sawtooth') return A * (2 * frac - 1);
+      if (wave === 'rectified') return Math.abs(A * Math.sin(w0 * t));
+      return 0;
+    }
+
+    function getTrigCoeff(wave, A, n) {
+      if (n === 0) {
+        return { a0: wave === 'rectified' ? (2 * A) / Math.PI : 0, an: 0, bn: 0 };
+      }
+      if (wave === 'square') {
+        return { a0: 0, an: 0, bn: (n % 2 === 1) ? (4 * A) / (n * Math.PI) : 0 };
+      }
+      if (wave === 'triangle') {
+        return { a0: 0, an: (n % 2 === 1) ? (8 * A) / Math.pow(n * Math.PI, 2) : 0, bn: 0 };
+      }
+      if (wave === 'sawtooth') {
+        return { a0: 0, an: 0, bn: -(2 * A) / (n * Math.PI) };
+      }
+      if (wave === 'rectified') {
+        return { a0: (2 * A) / Math.PI, an: (n % 2 === 0) ? -(4 * A) / (Math.PI * (n * n - 1)) : 0, bn: 0 };
+      }
+      return { a0: 0, an: 0, bn: 0 };
+    }
+
+    function evalSeries(wave, A, T0, N, t) {
+      const w0 = TWO_PI / T0;
+      let y = getTrigCoeff(wave, A, 0).a0;
+      for (let n = 1; n <= N; n++) {
+        const { an, bn } = getTrigCoeff(wave, A, n);
+        y += an * Math.cos(n * w0 * t) + bn * Math.sin(n * w0 * t);
+      }
+      return y;
+    }
+
+    function exactRms(wave, A) {
+      if (wave === 'rectified') return A / Math.sqrt(2);
+      return A / Math.sqrt(3);
+    }
+
+    function approxRms(wave, A, N) {
+      const a0 = getTrigCoeff(wave, A, 0).a0;
+      let sumSq = a0 * a0;
+      for (let n = 1; n <= N; n++) {
+        const { an, bn } = getTrigCoeff(wave, A, n);
+        sumSq += 0.5 * (an * an + bn * bn);
+      }
+      return Math.sqrt(sumSq);
+    }
+
+    function getComplexAnalytic(wave, A, n) {
+      if (n === 0) return { re: getTrigCoeff(wave, A, 0).a0, im: 0 };
+      const absN = Math.abs(n);
+      const { an, bn } = getTrigCoeff(wave, A, absN);
+      return n > 0 ? { re: 0.5 * an, im: -0.5 * bn } : { re: 0.5 * an, im: 0.5 * bn };
+    }
+
+    function getComplexNumeric(wave, A, T0, M, n) {
+      const w0 = TWO_PI / T0;
+      let re = 0, im = 0;
+      for (let k = 0; k < M; k++) {
+        const t = (k / M) * T0;
+        const val = evalWave(wave, A, T0, t);
+        const ang = -n * w0 * t;
+        re += val * Math.cos(ang);
+        im += val * Math.sin(ang);
+      }
+      return { re: re / M, im: im / M };
+    }
+
+    // Respuesta en circuito serie RL para entrada f(t)
+    function evalRLOutput(wave, A, T0, w0, N, R, L, outVar, t) {
+      let y = 0; // En serie RL puro, DC no produce corriente ni caída en L en régimen permanente
+      for (let n = 1; n <= N; n++) {
+        const { an, bn } = getTrigCoeff(wave, A, n);
+        const wn = n * w0;
+        const xL = wn * L;
+        const denom = R * R + xL * xL;
+        const theta = wn * t;
+
+        // Fasor de entrada: V_n = an - j*bn (para representación cosenoidal Re{V_n e^{jwn t}})
+        // Corriente I_n = V_n / (R + j*xL) = (an - j*bn)*(R - j*xL) / denom
+        const irRe = (an * R - bn * xL) / denom;
+        const irIm = (-an * xL - bn * R) / denom;
+
+        if (outVar === 'current') {
+          // i_n(t) = Re{ (irRe + j*irIm)*(cos(theta) + j*sin(theta)) }
+          y += irRe * Math.cos(theta) - irIm * Math.sin(theta);
+        } else {
+          // v_Ln(t) = j*xL * I_n -> multiplicando (irRe + j*irIm) por j*xL:
+          // (-xL*irIm) + j*(xL*irRe)
+          const vlRe = -xL * irIm;
+          const vlIm = xL * irRe;
+          y += vlRe * Math.cos(theta) - vlIm * Math.sin(theta);
+        }
+      }
+      return y;
+    }
+
+    function drawSimpleWave(canvasId, wave, A, T0, N, showApprox = false, colorMain = '#1d5d9b') {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 46, padR = 16, padT = 16, padB = 26;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      const tMax = 2 * T0;
+      const yMax = A * 1.35;
+
+      const toX = t => padL + (t / tMax) * pw;
+      const toY = y => padT + ph / 2 - (y / yMax) * (ph / 2);
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1;
+      ctx.beginPath();
+      ctx.moveTo(padL, toY(0));
+      ctx.lineTo(padL + pw, toY(0));
+      ctx.stroke();
+
+      if (showApprox) {
+        ctx.save();
+        ctx.setLineDash([5, 4]);
+        ctx.strokeStyle = '#94a3b8';
+        ctx.beginPath();
+        for (let i = 0; i <= 400; i++) {
+          const t = (i / 400) * tMax;
+          const y = evalWave(wave, A, T0, t);
+          if (i === 0) ctx.moveTo(toX(t), toY(y));
+          else ctx.lineTo(toX(t), toY(y));
+        }
+        ctx.stroke();
+        ctx.restore();
+      }
+
+      ctx.strokeStyle = colorMain;
+      ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      const fn = showApprox ? (t => evalSeries(wave, A, T0, N, t)) : (t => evalWave(wave, A, T0, t));
+      for (let i = 0; i <= 500; i++) {
+        const t = (i / 500) * tMax;
+        const y = fn(t);
+        if (i === 0) ctx.moveTo(toX(t), toY(y));
+        else ctx.lineTo(toX(t), toY(y));
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '11px Segoe UI, sans-serif';
+      ctx.fillText('+' + A.toFixed(0), 10, toY(A) + 4);
+      ctx.fillText('0', 22, toY(0) + 4);
+      ctx.fillText('-' + A.toFixed(0), 8, toY(-A) + 4);
+      ctx.fillText('2T₀ (' + (2000 * T0).toFixed(0) + ' ms)', toX(tMax) - 72, padT + ph + 18);
+    }
+
+    function drawBars(canvasId, items, labelX) {
+      const canvas = document.getElementById(canvasId);
+      if (!canvas) return;
+      const ctx = canvas.getContext('2d');
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+
+      const padL = 46, padR = 16, padT = 16, padB = 30;
+      const pw = W - padL - padR, ph = H - padT - padB;
+      let maxV = 0.01;
+      items.forEach(it => { if (it.val > maxV) maxV = it.val; });
+
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.beginPath();
+      ctx.moveTo(padL, padT + ph);
+      ctx.lineTo(padL + pw, padT + ph);
+      ctx.stroke();
+
+      items.forEach((it, idx) => {
+        const x = padL + (idx / Math.max(items.length - 1, 1)) * pw;
+        const y = padT + ph - (it.val / (maxV * 1.15)) * ph;
+
+        ctx.strokeStyle = it.color || '#0284c7';
+        ctx.lineWidth = 3;
+        ctx.beginPath();
+        ctx.moveTo(x, padT + ph);
+        ctx.lineTo(x, y);
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '10px Segoe UI, sans-serif';
+        ctx.fillText(it.label, x - 6, padT + ph + 15);
+      });
+
+      ctx.fillStyle = '#475569';
+      ctx.font = '11px Segoe UI, sans-serif';
+      ctx.fillText(labelX, padL + pw / 2 - 40, padT + ph + 26);
+    }
+
+    function renderExerciseSteps() {
+      const wave = document.getElementById('waveType').value;
+      const A = Math.max(1, parseFloat(document.getElementById('amp').value) || 10);
+      const T0 = Math.max(0.002, (parseFloat(document.getElementById('period').value) || 20) / 1000);
+      const R = Math.max(1, parseFloat(document.getElementById('resR').value) || 60);
+      const L = Math.max(0.0001, (parseFloat(document.getElementById('indL').value) || 200) / 1000);
+      const N = parseInt(document.getElementById('harmN').value, 10);
+      const outVar = document.getElementById('outVar').value;
+
+      const f0 = 1 / T0;
+      const w0 = TWO_PI * f0;
+      const b1 = getTrigCoeff(wave, A, 1).bn;
+      const a1 = getTrigCoeff(wave, A, 1).an;
+      const C1 = Math.hypot(a1, b1);
+      const xL1 = w0 * L;
+      const z1Mag = Math.hypot(R, xL1);
+      const z1Ang = (Math.atan2(xL1, R) * 180) / Math.PI;
+      const i1Peak = C1 / z1Mag;
+
+      const s1 = document.getElementById('exStep1');
+      const s2 = document.getElementById('exStep2');
+      const s3 = document.getElementById('exStep3');
+      const s4 = document.getElementById('exStep4');
+
+      s1.innerHTML = `<strong class="step-title">Paso 1 — Datos de la fuente y frecuencia fundamental</strong>
+        Fuente seleccionada con amplitud $A = ${A.toFixed(1)}\text{ V}$ y período $T_0 = ${(T0*1000).toFixed(1)}\text{ ms}$.<br>
+        $f_0 = \frac{1}{T_0} = ${f0.toFixed(2)}\text{ Hz}$, $\quad \omega_0 = 2\pi f_0 = ${w0.toFixed(2)}\text{ rad/s}$.`;
+
+      s2.innerHTML = `<strong class="step-title">Paso 2 — Desarrollo en serie de la entrada (hasta N = ${N} armónicas)</strong>
+        Componente continua $a_0 = ${getTrigCoeff(wave, A, 0).a0.toFixed(2)}\text{ V}$.<br>
+        Para la armónica fundamental ($n=1$): $a_1 = ${a1.toFixed(3)}\text{ V}$, $b_1 = ${b1.toFixed(3)}\text{ V}$, amplitud resultante $C_1 = ${C1.toFixed(3)}\text{ V}$.`;
+
+      s3.innerHTML = `<strong class="step-title">Paso 3 — Impedancia del circuito serie RL en la fundamental (n = 1)</strong>
+        Con $R = ${R.toFixed(1)}\,\Omega$ y $L = ${(L*1000).toFixed(1)}\text{ mH}$, a $\omega_1 = ${w0.toFixed(2)}\text{ rad/s}$:<br>
+        $X_{L1} = \omega_1 L = ${xL1.toFixed(2)}\,\Omega \implies Z_1 = R + jX_{L1} = ${R.toFixed(1)} + j${xL1.toFixed(2)}\,\Omega = ${z1Mag.toFixed(2)}\,\angle\,${z1Ang.toFixed(1)}^\circ\,\Omega$.`;
+
+      // RMS numérico de la salida en 1 período
+      let sumSq = 0;
+      const samples = 300;
+      for (let k = 0; k < samples; k++) {
+        const y = evalRLOutput(wave, A, T0, w0, N, R, L, outVar, (k / samples) * T0);
+        sumSq += y * y;
+      }
+      const rmsOut = Math.sqrt(sumSq / samples);
+      const unit = outVar === 'current' ? 'A' : 'V';
+
+      s4.innerHTML = `<strong class="step-title">Paso 4 — Respuesta en el tiempo y valor eficaz de salida</strong>
+        Amplitud pico de la corriente fundamental: $I_{p1} = \frac{C_1}{|Z_1|} = ${i1Peak.toFixed(4)}\text{ A}$ (atrasada ${z1Ang.toFixed(1)}° respecto a su armónica de tensión).<br>
+        Sumando las $N = ${N}$ armónicas, el valor eficaz de salida es <strong>${outVar === 'current' ? 'I_rms' : 'V_L,rms'} = ${rmsOut.toFixed(4)} ${unit}</strong>.`;
+
+      [s1, s2, s3, s4].forEach((el, idx) => {
+        el.style.display = (visibleStep === 0 || visibleStep === idx + 1) ? 'block' : 'none';
+      });
+    }
+
+    function updateAll() {
+      const wave = document.getElementById('waveType').value;
+      const A = Math.max(1, parseFloat(document.getElementById('amp').value) || 10);
+      const T0 = Math.max(0.002, (parseFloat(document.getElementById('period').value) || 20) / 1000);
+      const N = parseInt(document.getElementById('harmN').value, 10);
+      const M = parseInt(document.getElementById('samplesM').value, 10);
+      const R = Math.max(1, parseFloat(document.getElementById('resR').value) || 60);
+      const L = Math.max(0.0001, (parseFloat(document.getElementById('indL').value) || 200) / 1000);
+      const outVar = document.getElementById('outVar').value;
+
+      document.getElementById('harmNVal').textContent = N;
+      document.getElementById('samplesMVal').textContent = M;
+
+      const f0 = 1 / T0;
+      const w0 = TWO_PI * f0;
+      const dc = getTrigCoeff(wave, A, 0).a0;
+      const rmsEx = exactRms(wave, A);
+      const rmsAp = approxRms(wave, A, N);
+
+      // 5.1
+      document.getElementById('m51T0').textContent = (T0 * 1000).toFixed(2) + ' ms';
+      document.getElementById('m51F0').textContent = f0.toFixed(2) + ' Hz';
+      document.getElementById('m51W0').textContent = w0.toFixed(2) + ' rad/s';
+      document.getElementById('m51DC').textContent = dc.toFixed(2) + ' V';
+      drawSimpleWave('c51', wave, A, T0, N, false, '#0f2c59');
+
+      // 5.2
+      const termsTxt = [];
+      if (Math.abs(dc) > 1e-6) termsTxt.push(dc.toFixed(2));
+      for (let n = 1; n <= Math.min(N, 5); n++) {
+        const { an, bn } = getTrigCoeff(wave, A, n);
+        if (Math.abs(an) > 1e-4) termsTxt.push(`${an.toFixed(2)}·cos(${n}ω₀t)`);
+        if (Math.abs(bn) > 1e-4) termsTxt.push(`${bn.toFixed(2)}·sin(${n}ω₀t)`);
+      }
+      document.getElementById('f52Formula').textContent =
+        `f(t) = ${termsTxt.length ? termsTxt.join(' + ') : '0'} + ...  (ω₀ = ${w0.toFixed(1)} rad/s)`;
+      drawSimpleWave('c52', wave, A, T0, N, true, '#1d5d9b');
+
+      const t52 = document.getElementById('t52Body');
+      t52.innerHTML = '';
+      for (let n = 1; n <= 7; n++) {
+        const { an, bn } = getTrigCoeff(wave, A, n);
+        const cn = Math.hypot(an, bn);
+        t52.innerHTML += `<tr><td>${n}</td><td>${(n * f0).toFixed(1)}</td><td>${an.toFixed(3)}</td><td>${bn.toFixed(3)}</td><td>${cn.toFixed(3)}</td></tr>`;
+      }
+
+      // 5.3
+      const badgesEl = document.getElementById('symBadges');
+      const expEl = document.getElementById('symExplanation');
+      if (wave === 'square') {
+        badgesEl.innerHTML = `<span class="badge">Simetría Impar</span><span class="badge">Media Onda</span><span class="badge off">No es Par</span>`;
+        expEl.textContent = 'Onda cuadrada (±A): impar y de media onda -> a₀ = 0, aₙ = 0 para todo n, y bₙ ≠ 0 solo para n impar (1, 3, 5...).';
+      } else if (wave === 'triangle') {
+        badgesEl.innerHTML = `<span class="badge">Simetría Par</span><span class="badge">Media Onda</span><span class="badge off">No es Impar</span>`;
+        expEl.textContent = 'Onda triangular centrada en t=0: par y de media onda -> a₀ = 0, bₙ = 0 para todo n, y aₙ ≠ 0 solo para n impar (1, 3, 5...).';
+      } else if (wave === 'sawtooth') {
+        badgesEl.innerHTML = `<span class="badge off">Sin Simetría Par</span><span class="badge off">Sin Simetría Impar</span><span class="badge off">Sin Media Onda</span>`;
+        expEl.textContent = 'Diente de sierra: no presenta simetría par, impar ni de media onda en la definición estándar.';
+      } else {
+        badgesEl.innerHTML = `<span class="badge">Simetría Par</span><span class="badge off">Sin Media Onda</span>`;
+        expEl.textContent = 'Onda completa rectificada: par respecto a t=0 -> bₙ = 0, valor medio a₀ = 2A/π ≠ 0 y armónicas pares (n = 2, 4, 6...).';
+      }
+      drawSimpleWave('c53', wave, A, T0, N, false, '#0284c7');
+
+      // 5.4
+      document.getElementById('m54RmsEx').textContent = rmsEx.toFixed(3) + ' V';
+      document.getElementById('m54RmsAp').textContent = rmsAp.toFixed(3) + ' V';
+      document.getElementById('m54Pow').textContent = (rmsAp * rmsAp).toFixed(2) + ' W/Ω';
+      const specItems = [];
+      for (let n = 0; n <= Math.min(N, 20); n++) {
+        const { a0, an, bn } = getTrigCoeff(wave, A, n);
+        specItems.push({ label: String(n), val: n === 0 ? Math.abs(a0) : Math.hypot(an, bn), color: n === 0 ? '#0f766e' : '#0284c7' });
+      }
+      drawBars('c54', specItems, 'Armónica n');
+
+      // 5.5
+      const engPct = rmsEx > 0 ? Math.min(100, ((rmsAp * rmsAp) / (rmsEx * rmsEx)) * 100) : 100;
+      document.getElementById('m55N').textContent = String(N);
+      document.getElementById('m55Fmax').textContent = (N * f0).toFixed(0) + ' Hz';
+      document.getElementById('m55Eng').textContent = engPct.toFixed(1) + ' %';
+      drawSimpleWave('c55', wave, A, T0, N, true, '#1d5d9b');
+
+      // 5.6
+      renderExerciseSteps();
+      const c56 = document.getElementById('c56');
+      if (c56) {
+        const ctx = c56.getContext('2d');
+        const W = c56.width, H = c56.height;
+        ctx.clearRect(0, 0, W, H);
+        const padL = 46, padR = 16, padT = 16, padB = 26;
+        const pw = W - padL - padR, ph = H - padT - padB;
+        const tMax = 2 * T0;
+
+        let maxOut = 0.01;
+        const vals = [];
+        for (let i = 0; i <= 400; i++) {
+          const t = (i / 400) * tMax;
+          const y = evalRLOutput(wave, A, T0, w0, N, R, L, outVar, t);
+          vals.push({ t, y });
+          if (Math.abs(y) > maxOut) maxOut = Math.abs(y);
+        }
+        const yScale = maxOut * 1.25;
+        const toX = t => padL + (t / tMax) * pw;
+        const toY = y => padT + ph / 2 - (y / yScale) * (ph / 2);
+
+        ctx.strokeStyle = '#cbd5e1';
+        ctx.beginPath();
+        ctx.moveTo(padL, toY(0));
+        ctx.lineTo(padL + pw, toY(0));
+        ctx.stroke();
+
+        ctx.strokeStyle = '#d97706';
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        vals.forEach((pt, idx) => {
+          if (idx === 0) ctx.moveTo(toX(pt.t), toY(pt.y));
+          else ctx.lineTo(toX(pt.t), toY(pt.y));
+        });
+        ctx.stroke();
+
+        ctx.fillStyle = '#475569';
+        ctx.font = '11px Segoe UI, sans-serif';
+        ctx.fillText(outVar === 'current' ? 'Salida i(t) [A]' : 'Salida v_L(t) [V]', 6, 14);
+        ctx.fillText('+' + maxOut.toFixed(2), 6, toY(maxOut) + 4);
+        ctx.fillText('-' + maxOut.toFixed(2), 4, toY(-maxOut) + 4);
+      }
+
+      // 5.7
+      const c1 = getComplexAnalytic(wave, A, 1);
+      document.getElementById('f57Info').textContent =
+        `c₀ = ${dc.toFixed(3)}   |   c₁ = ${c1.re.toFixed(3)} ${c1.im >= 0 ? '+' : '-'} j${Math.abs(c1.im).toFixed(3)}   |   c₋₁ = ${c1.re.toFixed(3)} ${(-c1.im) >= 0 ? '+' : '-'} j${Math.abs(-c1.im).toFixed(3)}`;
+      const compItems = [];
+      for (let n = -7; n <= 7; n++) {
+        const c = getComplexAnalytic(wave, A, n);
+        compItems.push({ label: String(n), val: Math.hypot(c.re, c.im), color: n < 0 ? '#6366f1' : '#0284c7' });
+      }
+      drawBars('c57', compItems, 'Índice n (-7 a +7)');
+
+      // 5.8
+      const numItems = [];
+      const tbody58 = document.getElementById('t58Body');
+      tbody58.innerHTML = '';
+      for (let n = 0; n <= 6; n++) {
+        const ca = getComplexAnalytic(wave, A, n);
+        const cn = getComplexNumeric(wave, A, T0, M, n);
+        const magA = Math.hypot(ca.re, ca.im);
+        const magN = Math.hypot(cn.re, cn.im);
+        const err = Math.hypot(ca.re - cn.re, ca.im - cn.im);
+        const angA = magA > 1e-6 ? (Math.atan2(ca.im, ca.re) * 180) / Math.PI : 0;
+        const angN = magN > 1e-6 ? (Math.atan2(cn.im, cn.re) * 180) / Math.PI : 0;
+
+        numItems.push({ label: String(n), val: magN, color: '#0f766e' });
+        tbody58.innerHTML += `<tr>
+          <td>${n}</td>
+          <td>${magA.toFixed(4)}</td>
+          <td>${magN.toFixed(4)}</td>
+          <td>${err.toFixed(4)}</td>
+          <td>${angA.toFixed(1)}°</td>
+          <td>${angN.toFixed(1)}°</td>
+        </tr>`;
+      }
+      drawBars('c58', numItems, 'Armónica n (Muestreo numérico)');
+    }
+
+    updateAll();
+  </script>
+</body>
+</html>
