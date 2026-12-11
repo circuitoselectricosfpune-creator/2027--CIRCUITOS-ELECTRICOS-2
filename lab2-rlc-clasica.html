@@ -1,0 +1,1083 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiencia N° 2 (04.CRT.02) - Solución Clásica de Circuitos RLC</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #f4a261;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .inst {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin: 0.25rem 0;
+    }
+
+    .sub-meta {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 1.8rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1.4rem;
+      margin-bottom: 1.8rem;
+    }
+
+    @media (max-width: 880px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .circuit-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(150px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .control-group {
+      background: #f8fafc;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: white;
+    }
+
+    select:disabled, input:disabled {
+      background: #e2e8f0;
+      color: #94a3b8;
+      cursor: not-allowed;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      padding: 0.55rem 0.95rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-outline {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 0.75rem;
+      margin-top: 0.8rem;
+    }
+
+    .meter {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 0.75rem;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+
+    .meter span {
+      display: block;
+      font-size: 0.74rem;
+      color: #94a3b8;
+      font-family: 'Segoe UI', sans-serif;
+      margin-bottom: 0.2rem;
+    }
+
+    .meter strong {
+      font-size: 1.25rem;
+    }
+
+    .meter.vc strong {
+      color: #4ade80;
+    }
+
+    .meter.time strong {
+      color: #fbbf24;
+    }
+
+    .slider-wrap {
+      margin: 0.9rem 0;
+    }
+
+    .slider-wrap input[type="range"] {
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: 290px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      margin-top: 0.6rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.8rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.45rem;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    td input {
+      width: 68px;
+      padding: 0.28rem;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.86rem;
+    }
+
+    .calc-cell {
+      font-weight: 600;
+      color: var(--secondary);
+      background: #f8fafc;
+    }
+
+    .theo-cell {
+      font-weight: 700;
+      color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .note-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    .regime-badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-left: 0.35rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="inst">Universidad Nacional del Este · Facultad Politécnica · Circuitos Eléctricos 2</div>
+        <h1>Experiencia N° 2 (04.CRT.02): Solución Clásica de Circuitos</h1>
+        <div class="sub-meta">Laboratorio de Ingeniería Eléctrica · Simulador Interactivo RLC Serie</div>
+      </div>
+      <a href="index.html" class="back-btn">← Volver al Inicio</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="note-box">
+      <strong>Principio de la práctica:</strong> Para el circuito serie $R - L - C$ sin energía inicial, la salida sobre el capacitor $V_o(t)$ obedece a $LC\frac{d^2V_o}{dt^2} + RC\frac{dV_o}{dt} + V_o(t) = V(t)$. Puedes ensayar con entrada <em>escalón</em> $V(t) = V \cdot u_{-1}(t)$ (parte teórica) o con <em>onda cuadrada</em> de frecuencia ajustable (parte práctica con generador de funciones y osciloscopio).
+    </div>
+
+    <div class="grid-2">
+      <!-- Panel de Circuito y Control -->
+      <section class="card">
+        <h2>1. Banco de Ensayo Virtual</h2>
+
+        <div class="circuit-box">
+          <svg width="100%" height="185" viewBox="0 0 460 185" aria-label="Circuito RLC serie">
+            <!-- Cables principales -->
+            <line x1="65" y1="35" x2="125" y2="35" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="185" y1="35" x2="225" y2="35" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="295" y1="35" x2="365" y2="35" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="65" y1="150" x2="365" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+
+            <!-- Fuente V(t) -->
+            <line x1="65" y1="35" x2="65" y2="70" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="65" cy="92" r="22" fill="#ffffff" stroke="#0f2c59" stroke-width="2.5"/>
+            <!-- Ícono interno de fuente (escalón u onda cuadrada) -->
+            <polyline id="svg-wave-icon" points="54,99 61,99 61,85 76,85" fill="none" stroke="#1d5d9b" stroke-width="2"/>
+            <line x1="65" y1="114" x2="65" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="22" y1="112" x2="22" y2="70" stroke="#0f2c59" stroke-width="2"/>
+            <polyline points="17,77 22,69 27,77" fill="none" stroke="#0f2c59" stroke-width="2"/>
+            <text x="6" y="132" font-size="11.5" font-weight="bold" fill="#0f2c59"><tspan id="svg-source-label">V·u₋₁(t)</tspan> = <tspan id="svg-v">10</tspan>V</text>
+
+            <!-- Resistor R -->
+            <rect x="125" y="27" width="60" height="16" fill="#ffffff" stroke="#0f2c59" stroke-width="2.5"/>
+            <text x="155" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#0f2c59">R</text>
+
+            <!-- Inductor L -->
+            <path d="M 225 35 A 8.75 8.75 0 0 1 242.5 35 A 8.75 8.75 0 0 1 260 35 A 8.75 8.75 0 0 1 277.5 35 A 8.75 8.75 0 0 1 295 35"
+                  fill="none" stroke="#1d5d9b" stroke-width="2.5"/>
+            <text x="260" y="20" text-anchor="middle" font-size="13" font-weight="bold" fill="#1d5d9b">L</text>
+
+            <!-- Capacitor C y salida Vo(t) -->
+            <line x1="365" y1="35" x2="365" y2="83" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="343" y1="83" x2="387" y2="83" stroke="#0f2c59" stroke-width="3.5"/>
+            <line x1="343" y1="101" x2="387" y2="101" stroke="#0f2c59" stroke-width="3.5"/>
+            <line x1="365" y1="101" x2="365" y2="150" stroke="#1e293b" stroke-width="2.5"/>
+            <text x="395" y="97" font-size="13" font-weight="bold" fill="#0f2c59">C</text>
+
+            <line x1="422" y1="138" x2="422" y2="52" stroke="#15803d" stroke-width="2"/>
+            <polyline points="417,59 422,51 427,59" fill="none" stroke="#15803d" stroke-width="2"/>
+            <text x="430" y="97" font-size="12" font-weight="bold" fill="#15803d">Vo(t)</text>
+          </svg>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="wave-select">Excitación $V(t)$</label>
+            <select id="wave-select">
+              <option value="step" selected>Escalón V·u₋₁(t)</option>
+              <option value="square">Onda Cuadrada (0–V)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="freq-input">Frecuencia $f$ [Hz]</label>
+            <input type="number" id="freq-input" value="50" min="0.1" max="50000" step="1" disabled />
+          </div>
+          <div class="control-group">
+            <label for="v-input">Amplitud $V$ [V]</label>
+            <input type="number" id="v-input" value="10" min="1" max="50" step="0.5" />
+          </div>
+          <div class="control-group">
+            <label for="r-input">Resistencia ($R$ [Ω])</label>
+            <input type="number" id="r-input" value="100" min="1" max="50000" step="1" />
+          </div>
+          <div class="control-group">
+            <label for="l-select">Inductor ($L$)</label>
+            <select id="l-select">
+              <option value="0.1" selected>100 mH (0.1 H)</option>
+              <option value="0.047">47 mH (0.047 H)</option>
+              <option value="0.01">10 mH (0.01 H)</option>
+              <option value="1">1.0 H</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="c-select">Capacitor ($C$)</label>
+            <select id="c-select">
+              <option value="1e-6" selected>1 µF (1000 nF)</option>
+              <option value="100e-9">100 nF (0.1 µF)</option>
+              <option value="10e-6">10 µF</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-preset-under" class="btn-outline">Caso Subamortiguado (Oscilatorio)</button>
+          <button id="btn-preset-over" class="btn-outline">Caso Sobreamortiguado (Exponencial)</button>
+        </div>
+
+        <div class="note-box" style="margin-bottom:0.8rem; background:#f0f9ff; border-color:#1d5d9b;">
+          <div>
+            Régimen: <span id="regime-badge" class="regime-badge">Subamortiguado</span>
+            · Ventana ($T_{\text{sim}}$): <strong><span id="twin-display">10.00 ms</span></strong>
+          </div>
+          <div id="params-formula" style="font-size:0.84rem; margin-top:0.25rem; color:#0f2c59;"></div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-play" class="btn-primary">▶ Iniciar Cronómetro</button>
+          <button id="btn-reset" class="btn-danger">↺ Reiniciar ($t = 0$)</button>
+        </div>
+
+        <div class="slider-wrap">
+          <label for="t-slider" style="font-size:0.85rem; font-weight:600; color:var(--primary);">
+            Desplazar tiempo manualmente: <span id="slider-frac-label">0.0%</span> (<span id="slider-sec-label">0.00 ms</span>)
+          </label>
+          <input type="range" id="t-slider" min="0" max="1" step="0.005" value="0" />
+        </div>
+
+        <div class="meters">
+          <div class="meter time">
+            <span>Cronómetro ($t$)</span>
+            <strong id="meter-t">0.00 ms</strong>
+          </div>
+          <div class="meter vc">
+            <span>Salida $V_o(t)$</span>
+            <strong id="meter-vo">0.00 V</strong>
+          </div>
+          <div class="meter">
+            <span id="meter-vdiff-label">Tensión $V(t) - V_o(t)$</span>
+            <strong id="meter-vdiff">10.00 V</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Curvas -->
+      <section class="card">
+        <h2>2. Curvas Transitorias de $V_o(t)$</h2>
+        <canvas id="chart" width="520" height="290"></canvas>
+        <div class="legend">
+          <span><i class="dot" style="background:#15803d;"></i>$V_o(t)$ en el capacitor</span>
+          <span><i class="dot" style="background:#1d5d9b;"></i>$V(t) - V_o(t)$ (caída en $R + L$)</span>
+          <span id="legend-vin" style="display:none;"><i class="dot" style="background:#94a3b8;"></i>Excitación $V(t)$ (onda cuadrada)</span>
+          <span><i class="dot" style="background:#f4a261;"></i>Puntos de tabla (muestreo en $T_{\text{sim}}$)</span>
+        </div>
+
+        <div class="btn-row" style="margin-top:0.8rem;">
+          <button id="btn-curve-mode" class="btn-outline">Curva: Progresiva (Cronómetro)</button>
+        </div>
+
+        <div style="margin-top:0.6rem; font-size:0.88rem; color:var(--muted);">
+          <strong>Atajos rápidos a fracciones de la ventana $T_{\text{sim}}$:</strong>
+          <div class="btn-row" style="margin-top:0.5rem;">
+            <button class="btn-outline jump-frac" data-f="0.1">0.1 T</button>
+            <button class="btn-outline jump-frac" data-f="0.2">0.2 T</button>
+            <button class="btn-outline jump-frac" data-f="0.3">0.3 T</button>
+            <button class="btn-outline jump-frac" data-f="0.5">0.5 T</button>
+            <button class="btn-outline jump-frac" data-f="0.8">0.8 T</button>
+            <button class="btn-outline jump-frac" data-f="1.0">1.0 T</button>
+            <button id="btn-fill-sim" class="btn-primary">Capturar 3 Ensayos Simulados</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tabla de Registro de Datos -->
+    <section class="card">
+      <h2>3. Tabla de Registro y Comparación Teórica (Guía 04.CRT.02)</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Registrá las lecturas $V_o(t)$ observadas en cada ensayo (o usá <em>"Capturar 3 Ensayos Simulados"</em>). El sistema calcula el promedio experimental y lo compara con el valor teórico correspondiente a la señal de excitación seleccionada.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table id="lab-table">
+          <thead>
+            <tr>
+              <th rowspan="2">Instante<br>fracción $T_{\text{sim}}$</th>
+              <th rowspan="2">Tiempo<br>$t$</th>
+              <th colspan="3">$V_o(t)$ medida [V]</th>
+              <th colspan="2">Procesamiento $V_o(t)$ [V]</th>
+            </tr>
+            <tr>
+              <th>1er. Ensayo</th>
+              <th>2do. Ensayo</th>
+              <th>3er. Ensayo</th>
+              <th>Promedio</th>
+              <th>Teórica</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row" style="margin-top:1rem;">
+        <button id="btn-clear-table" class="btn-outline">Limpiar Tabla</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Plataforma Educativa - Facultad Politécnica (FPUNE) · Ciudad del Este, Paraguay
+  </footer>
+
+  <script>
+    const sampleFractions = [0.1, 0.2, 0.3, 0.5, 0.8, 1.0];
+    let t = 0;
+    let running = false;
+    let lastTimestamp = null;
+    let showFullCurve = false;
+
+    const waveSelect = document.getElementById('wave-select');
+    const freqInput = document.getElementById('freq-input');
+    const rInput = document.getElementById('r-input');
+    const lSelect = document.getElementById('l-select');
+    const cSelect = document.getElementById('c-select');
+    const vInput = document.getElementById('v-input');
+    const regimeBadge = document.getElementById('regime-badge');
+    const twinDisplay = document.getElementById('twin-display');
+    const paramsFormula = document.getElementById('params-formula');
+    const btnPresetUnder = document.getElementById('btn-preset-under');
+    const btnPresetOver = document.getElementById('btn-preset-over');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnCurveMode = document.getElementById('btn-curve-mode');
+    const tSlider = document.getElementById('t-slider');
+    const sliderFracLabel = document.getElementById('slider-frac-label');
+    const sliderSecLabel = document.getElementById('slider-sec-label');
+    const meterT = document.getElementById('meter-t');
+    const meterVo = document.getElementById('meter-vo');
+    const meterVdiff = document.getElementById('meter-vdiff');
+    const svgV = document.getElementById('svg-v');
+    const svgSourceLabel = document.getElementById('svg-source-label');
+    const svgWaveIcon = document.getElementById('svg-wave-icon');
+    const legendVin = document.getElementById('legend-vin');
+    const canvas = document.getElementById('chart');
+    const ctx = canvas.getContext('2d');
+    const tableBody = document.getElementById('table-body');
+
+    function getBaseTransientDuration(R, L, C) {
+      const alpha = R / (2 * L);
+      const w0 = 1 / Math.sqrt(L * C);
+      const zeta = alpha / w0;
+      if (zeta < 1) {
+        const wd = Math.sqrt(w0 * w0 - alpha * alpha);
+        return Math.max((2 * Math.PI) / wd * 2.5, 4 / Math.max(alpha, 1));
+      }
+      const disc = Math.sqrt(Math.max(0, alpha * alpha - w0 * w0));
+      const s1 = -alpha + disc;
+      return Math.max(6 / Math.max(Math.abs(s1 || -alpha), 1), 5 / w0);
+    }
+
+    function autoAdjustSquareFrequency() {
+      const R = Math.max(0.1, parseFloat(rInput.value) || 100);
+      const L = parseFloat(lSelect.value);
+      const C = parseFloat(cSelect.value);
+      const tTrans = getBaseTransientDuration(R, L, C);
+      // 1 semiciclo ≈ tTrans -> f ≈ 1 / (2 * tTrans)
+      const suggestedF = 1 / (2 * tTrans);
+      if (suggestedF >= 10) {
+        freqInput.value = Math.round(suggestedF);
+      } else if (suggestedF >= 1) {
+        freqInput.value = suggestedF.toFixed(1);
+      } else {
+        freqInput.value = suggestedF.toFixed(2);
+      }
+    }
+
+    function getCircuitParams() {
+      const R = Math.max(0.1, parseFloat(rInput.value) || 100);
+      const L = parseFloat(lSelect.value);
+      const C = parseFloat(cSelect.value);
+      const V = parseFloat(vInput.value);
+      const stepV = Number.isFinite(V) ? V : 10;
+      const waveType = waveSelect.value;
+      const freq = Math.max(0.05, parseFloat(freqInput.value) || 50);
+
+      const alpha = R / (2 * L);
+      const w0 = 1 / Math.sqrt(L * C);
+      const zeta = alpha / w0;
+
+      let regime = 'subdamped';
+      let regimeLabel = 'Subamortiguado (Oscilatorio)';
+      let wd = 0;
+      let s1 = 0;
+      let s2 = 0;
+
+      if (Math.abs(zeta - 1) < 1e-4) {
+        regime = 'crit';
+        regimeLabel = 'Críticamente amortiguado (Exponencial)';
+      } else if (zeta > 1) {
+        regime = 'overdamped';
+        regimeLabel = 'Sobreamortiguado (Exponencial)';
+        const disc = Math.sqrt(alpha * alpha - w0 * w0);
+        s1 = -alpha + disc;
+        s2 = -alpha - disc;
+      } else {
+        wd = Math.sqrt(w0 * w0 - alpha * alpha);
+      }
+
+      const tTrans = getBaseTransientDuration(R, L, C);
+      // Si es onda cuadrada, mostramos 2 períodos completos en pantalla
+      const tMax = waveType === 'square' ? (2 / freq) : tTrans;
+
+      return { R, L, C, V: stepV, waveType, freq, alpha, w0, zeta, wd, s1, s2, regime, regimeLabel, tMax };
+    }
+
+    function formatTime(sec) {
+      if (sec < 1e-3) return (sec * 1e6).toFixed(1) + ' µs';
+      if (sec < 1) return (sec * 1e3).toFixed(2) + ' ms';
+      return sec.toFixed(3) + ' s';
+    }
+
+    // Evolución exacta de un tramo con entrada constante Vin desde estado (vc0, il0)
+    function evolveSegment(dt, Vin, vc0, il0, p) {
+      const { L, C, alpha, wd, s1, s2, regime } = p;
+      const dv0 = vc0 - Vin;
+      const dvc0 = il0 / C; // dVc/dt en t=0+ del tramo
+
+      if (regime === 'subdamped') {
+        const A = dv0;
+        const B = (dvc0 + alpha * dv0) / wd;
+        const e = Math.exp(-alpha * dt);
+        const cosW = Math.cos(wd * dt);
+        const sinW = Math.sin(wd * dt);
+        const vc = Vin + e * (A * cosW + B * sinW);
+        const dvc = e * ((-alpha * A + wd * B) * cosW + (-alpha * B - wd * A) * sinW);
+        return { vc, il: C * dvc };
+      }
+
+      if (regime === 'crit') {
+        const A = dv0;
+        const B = dvc0 + alpha * dv0;
+        const e = Math.exp(-alpha * dt);
+        const vc = Vin + e * (A + B * dt);
+        const dvc = e * (B - alpha * (A + B * dt));
+        return { vc, il: C * dvc };
+      }
+
+      // Sobreamortiguado
+      const c1 = (dvc0 - s2 * dv0) / (s1 - s2);
+      const c2 = (s1 * dv0 - dvc0) / (s1 - s2);
+      const e1 = Math.exp(s1 * dt);
+      const e2 = Math.exp(s2 * dt);
+      const vc = Vin + c1 * e1 + c2 * e2;
+      const dvc = c1 * s1 * e1 + c2 * s2 * e2;
+      return { vc, il: C * dvc };
+    }
+
+    function getStateAt(timeSec, p = getCircuitParams()) {
+      const time = Math.max(0, timeSec);
+      const { V, waveType, freq } = p;
+
+      if (waveType === 'step') {
+        const { vc } = evolveSegment(time, V, 0, 0, p);
+        return { vin: V, vo: vc };
+      }
+
+      // Onda cuadrada unipolar (0 a V) comenzando en flanco de subida en t = 0
+      const halfT = 1 / (2 * freq);
+      const numHalfCycles = Math.floor(time / halfT);
+      const remTime = time - numHalfCycles * halfT;
+
+      let vc = 0;
+      let il = 0;
+      for (let k = 0; k < numHalfCycles; k++) {
+        const vinSeg = (k % 2 === 0) ? V : 0;
+        const next = evolveSegment(halfT, vinSeg, vc, il, p);
+        vc = next.vc;
+        il = next.il;
+      }
+
+      const currentVin = (numHalfCycles % 2 === 0) ? V : 0;
+      const finalState = evolveSegment(remTime, currentVin, vc, il, p);
+      return { vin: currentVin, vo: finalState.vc };
+    }
+
+    function buildTable() {
+      tableBody.innerHTML = '';
+      sampleFractions.forEach((f, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${f.toFixed(1)} T</strong></td>
+          <td id="t-cell-${idx}">0.00 ms</td>
+          <td><input type="number" step="0.01" data-row="${idx}" data-trial="0" class="vo-input" placeholder="0.00"></td>
+          <td><input type="number" step="0.01" data-row="${idx}" data-trial="1" class="vo-input" placeholder="0.00"></td>
+          <td><input type="number" step="0.01" data-row="${idx}" data-trial="2" class="vo-input" placeholder="0.00"></td>
+          <td class="calc-cell" id="vo-avg-${idx}">-</td>
+          <td class="theo-cell" id="vo-theo-${idx}">0.00</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.vo-input').forEach(inp => {
+        inp.addEventListener('input', recalculateTable);
+      });
+    }
+
+    function recalculateTable() {
+      const p = getCircuitParams();
+      sampleFractions.forEach((f, idx) => {
+        const tSample = f * p.tMax;
+        document.getElementById(`t-cell-${idx}`).textContent = formatTime(tSample);
+        const theoVo = getStateAt(tSample, p).vo;
+        document.getElementById(`vo-theo-${idx}`).textContent = theoVo.toFixed(2);
+
+        let sum = 0;
+        let count = 0;
+        for (let trial = 0; trial < 3; trial++) {
+          const inp = document.querySelector(`.vo-input[data-row="${idx}"][data-trial="${trial}"]`);
+          if (inp && inp.value !== '') {
+            sum += parseFloat(inp.value);
+            count++;
+          }
+        }
+        const avgCell = document.getElementById(`vo-avg-${idx}`);
+        avgCell.textContent = count > 0 ? (sum / count).toFixed(2) : '-';
+      });
+    }
+
+    function drawChart() {
+      const p = getCircuitParams();
+      const { V, tMax, waveType } = p;
+      const w = canvas.width;
+      const h = canvas.height;
+      const padL = 48, padR = 20, padT = 20, padB = 36;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const vMaxScale = Math.max(V * 1.6, V * 1.25);
+      const vMinScale = Math.min(-V * 0.45, -V * 0.25);
+      const vSpan = vMaxScale - vMinScale;
+
+      function yFromV(val) {
+        return padT + plotH - ((val - vMinScale) / vSpan) * plotH;
+      }
+
+      ctx.clearRect(0, 0, w, h);
+
+      // Cuadrícula horizontal
+      ctx.strokeStyle = '#e2e8f0';
+      ctx.lineWidth = 1;
+      for (let i = 0; i <= 5; i++) {
+        const y = padT + (plotH * i) / 5;
+        ctx.beginPath();
+        ctx.moveTo(padL, y);
+        ctx.lineTo(padL + plotW, y);
+        ctx.stroke();
+
+        const valV = vMaxScale - (vSpan * i) / 5;
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'right';
+        ctx.fillText(valV.toFixed(1) + 'V', padL - 6, y + 4);
+      }
+
+      // Línea de referencia 0 V
+      const yZero = yFromV(0);
+      ctx.strokeStyle = '#cbd5e1';
+      ctx.lineWidth = 1.2;
+      ctx.beginPath();
+      ctx.moveTo(padL, yZero);
+      ctx.lineTo(padL + plotW, yZero);
+      ctx.stroke();
+
+      // Cuadrícula vertical (0 a 1.0 T)
+      for (let stepIdx = 0; stepIdx <= 10; stepIdx++) {
+        const frac = stepIdx / 10;
+        const x = padL + frac * plotW;
+        ctx.strokeStyle = '#e2e8f0';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(x, padT);
+        ctx.lineTo(x, padT + plotH);
+        ctx.stroke();
+
+        ctx.fillStyle = '#64748b';
+        ctx.font = '11px Segoe UI';
+        ctx.textAlign = 'center';
+        ctx.fillText(frac.toFixed(1) + 'T', x, padT + plotH + 18);
+      }
+
+      // Si es onda cuadrada, dibujar referencia de entrada V(t)
+      if (waveType === 'square') {
+        ctx.strokeStyle = '#94a3b8';
+        ctx.lineWidth = 1.5;
+        ctx.setLineDash([5, 4]);
+        ctx.beginPath();
+        for (let px = 0; px <= plotW; px++) {
+          const timeVal = (px / plotW) * tMax;
+          const { vin } = getStateAt(timeVal, p);
+          const y = yFromV(vin);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+        ctx.setLineDash([]);
+      }
+
+      const fracCurr = Math.max(0, Math.min(t / tMax, 1));
+      const endPx = showFullCurve ? plotW : Math.round(fracCurr * plotW);
+
+      // Puntos notables de tabla
+      sampleFractions.forEach(f => {
+        const x = padL + f * plotW;
+        const vo = getStateAt(f * tMax, p).vo;
+        const y = yFromV(vo);
+        const reached = showFullCurve || (fracCurr >= f - 1e-6);
+        ctx.fillStyle = reached ? '#f4a261' : 'rgba(244, 162, 97, 0.28)';
+        ctx.beginPath();
+        ctx.arc(x, y, 4.2, 0, Math.PI * 2);
+        ctx.fill();
+      });
+
+      if (endPx > 0) {
+        // Curva Vo(t)
+        ctx.strokeStyle = '#15803d';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= endPx; px++) {
+          const timeVal = (px / plotW) * tMax;
+          const { vo } = getStateAt(timeVal, p);
+          const y = yFromV(vo);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+
+        // Curva V(t) - Vo(t)
+        ctx.strokeStyle = '#1d5d9b';
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        for (let px = 0; px <= endPx; px++) {
+          const timeVal = (px / plotW) * tMax;
+          const { vin, vo } = getStateAt(timeVal, p);
+          const y = yFromV(vin - vo);
+          if (px === 0) ctx.moveTo(padL + px, y);
+          else ctx.lineTo(padL + px, y);
+        }
+        ctx.stroke();
+      }
+
+      // Marcador de tiempo actual
+      const xCurr = padL + fracCurr * plotW;
+      ctx.strokeStyle = '#b91c1c';
+      ctx.setLineDash([4, 4]);
+      ctx.beginPath();
+      ctx.moveTo(xCurr, padT);
+      ctx.lineTo(xCurr, padT + plotH);
+      ctx.stroke();
+      ctx.setLineDash([]);
+    }
+
+    function updateUI() {
+      const p = getCircuitParams();
+      const isSquare = p.waveType === 'square';
+
+      freqInput.disabled = !isSquare;
+      legendVin.style.display = isSquare ? 'inline-flex' : 'none';
+      svgSourceLabel.textContent = isSquare ? `Onda □ (${p.freq} Hz)` : 'V·u₋₁(t)';
+      svgV.textContent = p.V;
+      svgWaveIcon.setAttribute(
+        'points',
+        isSquare
+          ? '52,99 57,99 57,85 65,85 65,99 73,99 73,85 78,85'
+          : '54,99 61,99 61,85 76,85'
+      );
+
+      regimeBadge.textContent = p.regimeLabel;
+      twinDisplay.textContent = isSquare
+        ? `${formatTime(p.tMax)} (2 períodos)`
+        : formatTime(p.tMax);
+
+      paramsFormula.textContent =
+        `α = ${p.alpha.toFixed(1)} s⁻¹ · ω₀ = ${p.w0.toFixed(1)} rad/s · ζ = ${p.zeta.toFixed(3)}` +
+        (p.regime === 'subdamped' ? ` · ωd = ${p.wd.toFixed(1)} rad/s` : '');
+
+      const { vin, vo } = getStateAt(t, p);
+      const vDiff = vin - vo;
+
+      meterT.textContent = formatTime(t);
+      meterVo.textContent = vo.toFixed(2) + ' V';
+      meterVdiff.textContent = vDiff.toFixed(2) + ' V';
+
+      const frac = Math.min(t / p.tMax, 1);
+      tSlider.value = frac;
+      sliderFracLabel.textContent = (frac * 100).toFixed(1) + '%';
+      sliderSecLabel.textContent = formatTime(t);
+
+      recalculateTable();
+      drawChart();
+    }
+
+    function step(timestamp) {
+      if (!running) return;
+      if (lastTimestamp !== null) {
+        const p = getCircuitParams();
+        const dtReal = (timestamp - lastTimestamp) / 1000;
+        const simSpeed = p.tMax / 4;
+        t += dtReal * simSpeed;
+
+        if (t >= p.tMax) {
+          t = p.tMax;
+          running = false;
+          btnPlay.textContent = '▶ Iniciar Cronómetro';
+        }
+        updateUI();
+      }
+      lastTimestamp = timestamp;
+      if (running) requestAnimationFrame(step);
+    }
+
+    waveSelect.addEventListener('change', () => {
+      if (waveSelect.value === 'square') {
+        autoAdjustSquareFrequency();
+      }
+      t = 0;
+      updateUI();
+    });
+
+    btnPlay.addEventListener('click', () => {
+      const p = getCircuitParams();
+      if (t >= p.tMax) t = 0;
+      running = !running;
+      lastTimestamp = null;
+      btnPlay.textContent = running ? '⏸ Pausar' : '▶ Iniciar Cronómetro';
+      if (running) requestAnimationFrame(step);
+    });
+
+    btnReset.addEventListener('click', () => {
+      running = false;
+      btnPlay.textContent = '▶ Iniciar Cronómetro';
+      t = 0;
+      updateUI();
+    });
+
+    btnCurveMode.addEventListener('click', () => {
+      showFullCurve = !showFullCurve;
+      btnCurveMode.textContent = showFullCurve
+        ? 'Curva: Completa (0–1.0 T)'
+        : 'Curva: Progresiva (Cronómetro)';
+      btnCurveMode.className = showFullCurve ? 'btn-primary' : 'btn-outline';
+      drawChart();
+    });
+
+    btnPresetUnder.addEventListener('click', () => {
+      rInput.value = '100';
+      lSelect.value = '0.1';
+      cSelect.value = '1e-6';
+      if (waveSelect.value === 'square') autoAdjustSquareFrequency();
+      t = 0;
+      updateUI();
+    });
+
+    btnPresetOver.addEventListener('click', () => {
+      rInput.value = '1500';
+      lSelect.value = '0.1';
+      cSelect.value = '1e-6';
+      if (waveSelect.value === 'square') autoAdjustSquareFrequency();
+      t = 0;
+      updateUI();
+    });
+
+    tSlider.addEventListener('input', () => {
+      running = false;
+      btnPlay.textContent = '▶ Iniciar Cronómetro';
+      const p = getCircuitParams();
+      t = parseFloat(tSlider.value) * p.tMax;
+      updateUI();
+    });
+
+    document.querySelectorAll('.jump-frac').forEach(btn => {
+      btn.addEventListener('click', () => {
+        running = false;
+        btnPlay.textContent = '▶ Iniciar Cronómetro';
+        const p = getCircuitParams();
+        t = parseFloat(btn.dataset.f) * p.tMax;
+        updateUI();
+      });
+    });
+
+    document.getElementById('btn-fill-sim').addEventListener('click', () => {
+      const p = getCircuitParams();
+      sampleFractions.forEach((f, idx) => {
+        const voExact = getStateAt(f * p.tMax, p).vo;
+        for (let trial = 0; trial < 3; trial++) {
+          const jitter = (Math.random() - 0.5) * 0.25;
+          const voSample = voExact + jitter;
+          const inp = document.querySelector(`.vo-input[data-row="${idx}"][data-trial="${trial}"]`);
+          inp.value = voSample.toFixed(2);
+        }
+      });
+      recalculateTable();
+    });
+
+    document.getElementById('btn-clear-table').addEventListener('click', () => {
+      document.querySelectorAll('.vo-input').forEach(inp => inp.value = '');
+      recalculateTable();
+    });
+
+    [rInput, lSelect, cSelect].forEach(el => {
+      el.addEventListener('change', () => {
+        if (waveSelect.value === 'square') autoAdjustSquareFrequency();
+        t = 0;
+        updateUI();
+      });
+    });
+
+    [freqInput, vInput].forEach(el => {
+      el.addEventListener('change', () => {
+        t = 0;
+        updateUI();
+      });
+    });
+
+    autoAdjustSquareFrequency();
+    buildTable();
+    updateUI();
+  </script>
+</body>
+</html>
