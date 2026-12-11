@@ -202,6 +202,7 @@
       border-radius: 10px;
       padding: 1.4rem;
       box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
+      margin-bottom: 2.5rem;
     }
 
     .lab-list ul {
@@ -237,8 +238,9 @@
     .lab-meta {
       display: flex;
       align-items: center;
-      gap: 0.6rem;
+      gap: 0.5rem;
       flex-shrink: 0;
+      flex-wrap: wrap;
     }
 
     .lab-tag {
@@ -277,7 +279,6 @@
 
     <h2 class="section-title">Unidades Programáticas y Simuladores</h2>
     <section class="grid">
-      <!-- Unidad I -->
       <article class="card">
         <div>
           <span class="badge badge-active">Disponible</span>
@@ -289,7 +290,6 @@
         </div>
       </article>
 
-      <!-- Unidad II -->
       <article class="card">
         <div>
           <span class="badge badge-active">Disponible</span>
@@ -301,7 +301,6 @@
         </div>
       </article>
 
-      <!-- Unidad III -->
       <article class="card">
         <div>
           <span class="badge badge-active">Disponible</span>
@@ -313,7 +312,6 @@
         </div>
       </article>
 
-      <!-- Unidad IV -->
       <article class="card">
         <div>
           <span class="badge badge-active">Disponible</span>
@@ -326,7 +324,6 @@
         </div>
       </article>
 
-      <!-- Unidad V -->
       <article class="card">
         <div>
           <span class="badge badge-active">Disponible</span>
@@ -338,7 +335,6 @@
         </div>
       </article>
 
-      <!-- Unidad VI -->
       <article class="card">
         <div>
           <span class="badge badge-active">Disponible</span>
@@ -355,38 +351,43 @@
     <section class="lab-list">
       <ul>
         <li>
-          <span class="lab-desc"><strong>Experiencia N° 1 (04.CRT.01):</strong> Constante de tiempo de un capacitor ($30\text{ V}$, interruptores $S_1, S_2$, ensayos en múltiplos de $RC$)</span>
+          <span class="lab-desc"><strong>Experiencia N° 1 (04.CRT.01):</strong> Constante de tiempo de un capacitor ($30\text{ V}$, interruptores $S_1, S_2$, ensayos en múltiplos de $R_E C$ y promedio de $V_C$)[cite: 9, 10].</span>
           <span class="lab-meta">
             <span class="lab-tag">Unidad II</span>
-            <a href="unidad2-clasica.html" class="btn-outline">Ir a Unidad II →</a>
+            <a href="lab1-constante-tiempo.html" class="btn-outline">Simulador Lab</a>
+            <a href="04crt01pdf.pdf" class="btn-outline" target="_blank" rel="noopener">Guía PDF</a>
           </span>
         </li>
         <li>
-          <span class="lab-desc"><strong>Experiencia N° 2 (04.CRT.02):</strong> Solución clásica de circuitos $RLC$ serie (respuesta escalón / onda cuadrada de $10\text{ V}$)</span>
+          <span class="lab-desc"><strong>Experiencia N° 2 (04.CRT.02):</strong> Solución clásica de circuitos $RLC$ serie (respuesta a $10\,u_{-1}(t)$ y onda cuadrada de $10\text{ V}$, casos exponencial y amortiguado oscilatorio)[cite: 7, 8].</span>
           <span class="lab-meta">
             <span class="lab-tag">Unidad II</span>
-            <a href="unidad2-clasica.html" class="btn-outline">Ir a Unidad II →</a>
+            <a href="lab2-rlc-clasica.html" class="btn-outline">Simulador Lab</a>
+            <a href="04crt02pdf.pdf" class="btn-outline" target="_blank" rel="noopener">Guía PDF</a>
           </span>
         </li>
         <li>
-          <span class="lab-desc"><strong>Experiencia N° 3 (04.CRT.03):</strong> Diagramas de Bode de módulo y fase ($100\text{ Hz}$ a $100\text{ kHz}$, $R=10\,\Omega$, $C=100\,\text{nF}$, $L$)</span>
+          <span class="lab-desc"><strong>Experiencia N° 3 (04.CRT.03):</strong> Diagramas de Bode de módulo y fase en $RLC$ serie ($100\text{ Hz}$ a $100\text{ kHz}$, $R=10\,\Omega$, $C=100\,\text{nF}$, $L$, estabilidad y frecuencia de corte)[cite: 5, 6].</span>
           <span class="lab-meta">
             <span class="lab-tag">Unidad IV</span>
-            <a href="unidad4-frecuencia.html" class="btn-outline">Ir a Unidad IV →</a>
+            <a href="lab3-bode.html" class="btn-outline">Simulador Lab</a>
+            <a href="04crt03pdf.pdf" class="btn-outline" target="_blank" rel="noopener">Guía PDF</a>
           </span>
         </li>
         <li>
-          <span class="lab-desc"><strong>Experiencia N° 4 (04.CRT.04):</strong> Series de Fourier (onda cuadrada $0\text{–}10\text{ V}$, $T_0=1\text{ ms}$, filtro $RC$ con $R=10\,\text{k}\Omega$)</span>
+          <span class="lab-desc"><strong>Experiencia N° 4 (04.CRT.04):</strong> Series de Fourier (onda cuadrada $0\text{–}10\text{ V}$, $T_0=1\text{ ms}$, espectro hasta 9.ª armónica y filtro $RC$ con $R=10\,\text{k}\Omega$ atenuado en $50\%$ desde la 3.ª armónica)[cite: 3, 4].</span>
           <span class="lab-meta">
             <span class="lab-tag">Unidad V</span>
-            <a href="unidad5-fourier.html" class="btn-outline">Ir a Unidad V →</a>
+            <a href="lab4-fourier.html" class="btn-outline">Simulador Lab</a>
+            <a href="04crt04pdf.pdf" class="btn-outline" target="_blank" rel="noopener">Guía PDF</a>
           </span>
         </li>
         <li>
-          <span class="lab-desc"><strong>Experiencia N° 5 (04.CRT.05):</strong> Cuadripolos – Red de dos puertos (parámetros $Z$ en caja negra y circuitos equivalentes)</span>
+          <span class="lab-desc"><strong>Experiencia N° 5 (04.CRT.05):</strong> Cuadripolos – Red de dos puertos (parámetros de impedancia $Z$ en caja negra, circuitos equivalentes y verificación teórica)[cite: 1, 2].</span>
           <span class="lab-meta">
             <span class="lab-tag">Unidad VI</span>
-            <a href="unidad6-cuadripolos.html" class="btn-outline">Ir a Unidad VI →</a>
+            <a href="lab5-cuadripolos.html" class="btn-outline">Simulador Lab</a>
+            <a href="04crt05pdf.pdf" class="btn-outline" target="_blank" rel="noopener">Guía PDF</a>
           </span>
         </li>
       </ul>
