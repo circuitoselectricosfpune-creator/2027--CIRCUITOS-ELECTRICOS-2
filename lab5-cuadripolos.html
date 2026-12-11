@@ -1,0 +1,986 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Experiencia N° 5 (04.CRT.05) - Cuadripolos (Parámetros Z)</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
+  <style>
+    :root {
+      --primary: #0f2c59;
+      --secondary: #1d5d9b;
+      --accent: #f4a261;
+      --bg: #f4f6f9;
+      --card-bg: #ffffff;
+      --text: #1e293b;
+      --muted: #64748b;
+      --border: #e2e8f0;
+      --success: #15803d;
+      --danger: #b91c1c;
+    }
+
+    *, *::before, *::after {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      background-color: var(--bg);
+      color: var(--text);
+      line-height: 1.6;
+    }
+
+    header {
+      background: linear-gradient(135deg, var(--primary), var(--secondary));
+      color: white;
+      padding: 2rem 1.5rem;
+      border-bottom: 4px solid var(--accent);
+    }
+
+    .header-inner {
+      max-width: 1120px;
+      margin: 0 auto;
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 1rem;
+    }
+
+    .inst {
+      font-size: 0.85rem;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      opacity: 0.9;
+    }
+
+    header h1 {
+      font-size: 1.75rem;
+      margin: 0.25rem 0;
+    }
+
+    .sub-meta {
+      font-size: 0.92rem;
+      opacity: 0.92;
+    }
+
+    .back-btn {
+      background: rgba(255, 255, 255, 0.16);
+      color: white;
+      text-decoration: none;
+      padding: 0.55rem 1rem;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.9rem;
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      transition: background 0.2s;
+    }
+
+    .back-btn:hover {
+      background: rgba(255, 255, 255, 0.28);
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 1.8rem auto;
+      padding: 0 1.2rem;
+    }
+
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1.05fr 1fr;
+      gap: 1.4rem;
+      margin-bottom: 1.8rem;
+    }
+
+    @media (max-width: 880px) {
+      .grid-2 {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .card {
+      background: var(--card-bg);
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      padding: 1.4rem;
+      box-shadow: 0 2px 6px rgba(0, 0, 0, 0.04);
+      margin-bottom: 1.5rem;
+    }
+
+    .grid-2 .card {
+      margin-bottom: 0;
+    }
+
+    .card h2 {
+      font-size: 1.15rem;
+      color: var(--primary);
+      margin-bottom: 0.9rem;
+      padding-bottom: 0.4rem;
+      border-bottom: 2px solid var(--border);
+    }
+
+    .circuit-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.8rem;
+      margin-bottom: 1rem;
+      text-align: center;
+    }
+
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(155px, 1fr));
+      gap: 0.85rem;
+      margin-bottom: 1rem;
+    }
+
+    .control-group {
+      background: #f8fafc;
+      padding: 0.75rem;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+    }
+
+    .control-group label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 700;
+      color: var(--muted);
+      text-transform: uppercase;
+      margin-bottom: 0.35rem;
+    }
+
+    select, input[type="number"] {
+      width: 100%;
+      padding: 0.45rem 0.6rem;
+      border: 1px solid #cbd5e1;
+      border-radius: 6px;
+      font-size: 0.92rem;
+      background: white;
+    }
+
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.6rem;
+      margin-bottom: 1rem;
+    }
+
+    button {
+      padding: 0.55rem 0.95rem;
+      border: none;
+      border-radius: 6px;
+      font-weight: 600;
+      font-size: 0.88rem;
+      cursor: pointer;
+      transition: opacity 0.2s, transform 0.1s;
+    }
+
+    button:active {
+      transform: scale(0.98);
+    }
+
+    .btn-primary {
+      background: var(--secondary);
+      color: white;
+    }
+
+    .btn-success {
+      background: var(--success);
+      color: white;
+    }
+
+    .btn-danger {
+      background: var(--danger);
+      color: white;
+    }
+
+    .btn-outline {
+      background: #f1f5f9;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+    }
+
+    .meters {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 0.65rem;
+      margin-top: 0.8rem;
+    }
+
+    @media (max-width: 540px) {
+      .meters {
+        grid-template-columns: repeat(2, 1fr);
+      }
+    }
+
+    .meter {
+      background: #0f172a;
+      color: #38bdf8;
+      padding: 0.7rem 0.5rem;
+      border-radius: 8px;
+      text-align: center;
+      font-family: 'Courier New', monospace;
+    }
+
+    .meter span {
+      display: block;
+      font-size: 0.72rem;
+      color: #94a3b8;
+      font-family: 'Segoe UI', sans-serif;
+      margin-bottom: 0.2rem;
+    }
+
+    .meter strong {
+      font-size: 1.08rem;
+    }
+
+    .meter.vc strong {
+      color: #4ade80;
+    }
+
+    .meter.time strong {
+      color: #fbbf24;
+    }
+
+    .meter.phase strong {
+      color: #c084fc;
+    }
+
+    .slider-wrap {
+      margin: 0.9rem 0;
+    }
+
+    .slider-wrap input[type="range"] {
+      width: 100%;
+    }
+
+    canvas {
+      width: 100%;
+      height: 205px;
+      background: #ffffff;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      display: block;
+    }
+
+    .canvas-label {
+      font-size: 0.82rem;
+      font-weight: 700;
+      color: var(--primary);
+      margin: 0.45rem 0 0.25rem 0;
+    }
+
+    .legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      font-size: 0.84rem;
+      margin-top: 0.6rem;
+      color: var(--muted);
+    }
+
+    .dot {
+      display: inline-block;
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+      margin-right: 0.35rem;
+    }
+
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.88rem;
+      margin-top: 0.8rem;
+    }
+
+    th, td {
+      border: 1px solid var(--border);
+      padding: 0.5rem 0.45rem;
+      text-align: center;
+    }
+
+    th {
+      background: #f1f5f9;
+      color: var(--primary);
+      font-weight: 700;
+    }
+
+    td input {
+      width: 78px;
+      padding: 0.28rem;
+      text-align: center;
+      border: 1px solid #cbd5e1;
+      border-radius: 4px;
+      font-size: 0.86rem;
+    }
+
+    .calc-cell {
+      font-weight: 600;
+      color: var(--secondary);
+      background: #f8fafc;
+    }
+
+    .theo-cell {
+      font-weight: 700;
+      color: var(--success);
+      background: #f0fdf4;
+    }
+
+    .note-box {
+      background: #fffbeb;
+      border-left: 4px solid var(--accent);
+      padding: 0.75rem 1rem;
+      border-radius: 6px;
+      font-size: 0.88rem;
+      margin-bottom: 1rem;
+    }
+
+    .regime-badge {
+      display: inline-block;
+      padding: 0.15rem 0.55rem;
+      border-radius: 999px;
+      font-size: 0.8rem;
+      font-weight: 700;
+      background: #e0f2fe;
+      color: #0369a1;
+      margin-left: 0.35rem;
+    }
+
+    .eq-box {
+      background: #f8fafc;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      padding: 0.65rem 0.9rem;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: var(--primary);
+      margin-top: 0.55rem;
+    }
+
+    footer {
+      text-align: center;
+      padding: 2rem 1rem;
+      color: var(--muted);
+      font-size: 0.85rem;
+    }
+  </style>
+</head>
+<body>
+
+  <header>
+    <div class="header-inner">
+      <div>
+        <div class="inst">Universidad Nacional del Este · Facultad Politécnica · Circuitos Eléctricos 2</div>
+        <h1>Experiencia N° 5 (04.CRT.05): Cuadripolos – Red de dos puertos</h1>
+        <div class="sub-meta">Laboratorio de Ingeniería Eléctrica · Simulador Interactivo de Parámetros de Impedancia ($Z$)</div>
+      </div>
+      <a href="index.html" class="back-btn">← Volver al Inicio</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="note-box">
+      <strong>Principio de la práctica:</strong> Un cuadripolo lineal recíproco sin fuentes internas se caracteriza por sus parámetros de impedancia $Z_{11}$, $Z_{12} = Z_{21}$ y $Z_{22}$:
+      $$V_1 = Z_{11} I_1 + Z_{12} I_2, \qquad V_2 = Z_{21} I_1 + Z_{22} I_2$$
+      Con puerto 2 abierto ($I_2 = 0$): $Z_{11} = \left.\frac{V_1}{I_1}\right|_{I_2=0}$ y $Z_{21} = \left.\frac{V_2}{I_1}\right|_{I_2=0}$. Con puerto 1 abierto ($I_1 = 0$): $Z_{12} = \left.\frac{V_1}{I_2}\right|_{I_1=0}$ y $Z_{22} = \left.\frac{V_2}{I_2}\right|_{I_1=0}$.
+    </div>
+
+    <div class="grid-2">
+      <!-- Panel de Circuito y Control -->
+      <section class="card">
+        <h2>1. Banco de Ensayo Virtual (Caja Negra y Medición)</h2>
+
+        <div class="circuit-box">
+          <svg width="100%" height="185" viewBox="0 0 460 185" aria-label="Red de dos puertos o caja negra">
+            <!-- Puerto 1 (Izquierda) -->
+            <line x1="88" y1="45" x2="145" y2="45" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="88" y1="145" x2="145" y2="145" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="88" cy="45" r="4" fill="#1d5d9b"/>
+            <circle cx="88" cy="145" r="4" fill="#1d5d9b"/>
+
+            <!-- Flecha I1 -->
+            <line x1="102" y1="33" x2="132" y2="33" stroke="#b91c1c" stroke-width="2"/>
+            <polyline points="126,29 133,33 126,37" fill="none" stroke="#b91c1c" stroke-width="2"/>
+            <text x="112" y="25" font-size="12" font-weight="bold" fill="#b91c1c">I₁</text>
+
+            <!-- Flecha V1 -->
+            <line x1="56" y1="132" x2="56" y2="58" stroke="#0f2c59" stroke-width="2"/>
+            <polyline points="51,65 56,57 61,65" fill="none" stroke="#0f2c59" stroke-width="2"/>
+            <text x="12" y="99" font-size="12" font-weight="bold" fill="#0f2c59">V₁ = <tspan id="svg-v1">10.0</tspan>V</text>
+
+            <!-- Caja Negra -->
+            <rect x="145" y="28" width="170" height="134" rx="8" fill="#0f172a" stroke="#1d5d9b" stroke-width="2.5"/>
+            <text x="230" y="62" text-anchor="middle" font-size="13" font-weight="bold" fill="#38bdf8">CIRCUITO LINEAL</text>
+            <text x="230" y="84" text-anchor="middle" font-size="14" font-weight="bold" fill="#fbbf24">CAJA NEGRA</text>
+            <text id="svg-box-status" x="230" y="112" text-anchor="middle" font-size="11.5" fill="#cbd5e1">Modo: Puerto 2 abierto (I₂ = 0)</text>
+            <text id="svg-box-detail" x="230" y="134" text-anchor="middle" font-size="11" fill="#4ade80">T interna oculta hasta abrir</text>
+
+            <!-- Puerto 2 (Derecha) -->
+            <line x1="315" y1="45" x2="372" y2="45" stroke="#1e293b" stroke-width="2.5"/>
+            <line x1="315" y1="145" x2="372" y2="145" stroke="#1e293b" stroke-width="2.5"/>
+            <circle cx="372" cy="45" r="4" fill="#15803d"/>
+            <circle cx="372" cy="145" r="4" fill="#15803d"/>
+
+            <!-- Flecha I2 -->
+            <line x1="328" y1="33" x2="358" y2="33" stroke="#b91c1c" stroke-width="2"/>
+            <polyline points="352,29 359,33 352,37" fill="none" stroke="#b91c1c" stroke-width="2"/>
+            <text x="338" y="25" font-size="12" font-weight="bold" fill="#b91c1c">I₂</text>
+
+            <!-- Flecha V2 -->
+            <line x1="404" y1="132" x2="404" y2="58" stroke="#15803d" stroke-width="2"/>
+            <polyline points="399,65 404,57 409,65" fill="none" stroke="#15803d" stroke-width="2"/>
+            <text x="412" y="99" font-size="12" font-weight="bold" fill="#15803d">V₂ = <tspan id="svg-v2">5.0</tspan>V</text>
+          </svg>
+        </div>
+
+        <div class="controls-grid">
+          <div class="control-group">
+            <label for="box-select">Caja Negra (Circuito)</label>
+            <select id="box-select">
+              <option value="box1" selected>Caja A (Red T resistiva)</option>
+              <option value="box2">Caja B (Red T simétrica)</option>
+              <option value="box3">Caja C (Red T asimétrica)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="test-mode">Ensayo de Puerto</label>
+            <select id="test-mode">
+              <option value="p1" selected>Alimentar Pto. 1 (I₂ = 0)</option>
+              <option value="p2">Alimentar Pto. 2 (I₁ = 0)</option>
+            </select>
+          </div>
+          <div class="control-group">
+            <label for="src-input">Fuente CC Aplicada [V]</label>
+            <input type="number" id="src-input" value="10" min="1" max="30" step="0.5" />
+          </div>
+          <div class="control-group">
+            <label for="box-open">Estado de la Caja</label>
+            <select id="box-open">
+              <option value="closed" selected>Cerrada (Experimental)</option>
+              <option value="open">Abierta (Revelar T interna)</option>
+            </select>
+          </div>
+        </div>
+
+        <div class="note-box" style="margin-bottom:0.8rem; background:#f0f9ff; border-color:#1d5d9b;">
+          <div>
+            Estado: <span id="open-badge" class="regime-badge">Caja Cerrada</span>
+          </div>
+          <div id="internal-desc" style="font-size:0.84rem; margin-top:0.25rem; color:#0f2c59;">
+            Componentes internos ocultos. Medí $V_1, V_2$ e $I_1$ (o $I_2$) y completá la tabla para hallar $Z_{11}, Z_{12}, Z_{21}, Z_{22}$.
+          </div>
+        </div>
+
+        <div class="btn-row">
+          <button id="btn-play" class="btn-primary">▶ Barrido de Tensión</button>
+          <button id="btn-reset" class="btn-danger">↺ Reiniciar (10 V)</button>
+          <button id="btn-toggle-box" class="btn-outline">Abrir / Cerrar Caja Negra</button>
+        </div>
+
+        <div class="slider-wrap">
+          <label for="v-slider" style="font-size:0.85rem; font-weight:600; color:var(--primary);">
+            Ajustar tensión de excitación: <span id="slider-v-label">10.0 V</span>
+          </label>
+          <input type="range" id="v-slider" min="1" max="30" step="0.5" value="10" />
+        </div>
+
+        <div class="meters">
+          <div class="meter time">
+            <span id="meter-i-label">Corriente I₁</span>
+            <strong id="meter-i">2.00 mA</strong>
+          </div>
+          <div class="meter">
+            <span>Tensión V₁</span>
+            <strong id="meter-v1">10.00 V</strong>
+          </div>
+          <div class="meter vc">
+            <span>Tensión V₂</span>
+            <strong id="meter-v2">6.00 V</strong>
+          </div>
+          <div class="meter phase">
+            <span id="meter-z-label">Z₂₁ = V₂/I₁</span>
+            <strong id="meter-z">3.00 kΩ</strong>
+          </div>
+        </div>
+      </section>
+
+      <!-- Panel de Curvas Lineales y Equivalente T -->
+      <section class="card">
+        <h2>2. Característica Lineal V–I y Circuito Equivalente T</h2>
+
+        <div class="canvas-label">Relación Lineal de Tensiones de Puerto vs. Tensión Aplicada ($1\,\text{V}$ a $30\,\text{V}$)</div>
+        <canvas id="chart-vi" width="520" height="205"></canvas>
+
+        <div class="legend">
+          <span><i class="dot" style="background:#1d5d9b;"></i>Tensión $V_1$ [V]</span>
+          <span><i class="dot" style="background:#15803d;"></i>Tensión $V_2$ [V]</span>
+          <span><i class="dot" style="background:#f4a261;"></i>Puntos de ensayo de tabla</span>
+        </div>
+
+        <div class="btn-row" style="margin-top:0.8rem;">
+          <button id="btn-curve-mode" class="btn-outline">Curva: Progresiva (Barrido)</button>
+        </div>
+
+        <div class="eq-box" id="t-network-box">
+          Equivalente T: Za = Z11 − Z12 | Zb = Z22 − Z12 | Zc = Z12
+        </div>
+
+        <div style="margin-top:0.65rem; font-size:0.88rem; color:var(--muted);">
+          <strong>Atajos rápidos de tensión aplicada:</strong>
+          <div class="btn-row" style="margin-top:0.45rem;">
+            <button class="btn-outline jump-v" data-v="5">5 V</button>
+            <button class="btn-outline jump-v" data-v="10">10 V</button>
+            <button class="btn-outline jump-v" data-v="15">15 V</button>
+            <button class="btn-outline jump-v" data-v="20">20 V</button>
+            <button id="btn-fill-sim" class="btn-primary">Capturar Lecturas Simuladas</button>
+          </div>
+        </div>
+      </section>
+    </div>
+
+    <!-- Tabla de Registro de Datos -->
+    <section class="card">
+      <h2>3. Tabla de Registro: Parámetros de Impedancia Experimentales vs. Teóricos (04.CRT.05)</h2>
+      <p style="font-size:0.9rem; color:var(--muted);">
+        Registrá las tensiones $V_1$ y $V_2$ y la corriente alimentada ($I_1$ con puerto 2 abierto, o $I_2$ con puerto 1 abierto) en cada ensayo (o usá <em>"Capturar Lecturas Simuladas"</em>). Al abrir la caja negra, se muestran los valores teóricos calculados desde los componentes internos.
+      </p>
+
+      <div style="overflow-x:auto;">
+        <table id="lab-table">
+          <thead>
+            <tr>
+              <th>Ensayo / Parámetro</th>
+              <th>Condición</th>
+              <th>Fuente $V$ [V]</th>
+              <th>$V_1$ [V]</th>
+              <th>$V_2$ [V]</th>
+              <th>Corriente [mA]</th>
+              <th>$Z$ Experimental [kΩ]</th>
+              <th>$Z$ Teórica [kΩ]</th>
+            </tr>
+          </thead>
+          <tbody id="table-body"></tbody>
+        </table>
+      </div>
+
+      <div class="btn-row" style="margin-top:1rem;">
+        <button id="btn-clear-table" class="btn-outline">Limpiar Tabla</button>
+      </div>
+    </section>
+  </main>
+
+  <footer>
+    Plataforma Educativa - Facultad Politécnica (FPUNE) · Ciudad del Este, Paraguay
+  </footer>
+
+  <script>
+    const boxes = {
+      box1: {
+        name: 'Caja A',
+        za: 2.0,
+        zb: 1.0,
+        zc: 3.0,
+        desc: 'Red T interna: Serie Pto.1 = 2.0 kΩ, Serie Pto.2 = 1.0 kΩ, Derivación (shunt) = 3.0 kΩ.'
+      },
+      box2: {
+        name: 'Caja B',
+        za: 1.5,
+        zb: 1.5,
+        zc: 4.5,
+        desc: 'Red T simétrica interna: Serie Pto.1 = 1.5 kΩ, Serie Pto.2 = 1.5 kΩ, Derivación (shunt) = 4.5 kΩ.'
+      },
+      box3: {
+        name: 'Caja C',
+        za: 3.3,
+        zb: 2.2,
+        zc: 2.7,
+        desc: 'Red T asimétrica interna: Serie Pto.1 = 3.3 kΩ, Serie Pto.2 = 2.2 kΩ, Derivación (shunt) = 2.7 kΩ.'
+      }
+    };
+
+    const tableRowsSpec = [
+      { id: 'z11', param: 'Z₁₁ = V₁ / I₁', cond: 'Puerto 2 abierto (I₂ = 0)', port: 'p1', v: 10 },
+      { id: 'z21', param: 'Z₂₁ = V₂ / I₁', cond: 'Puerto 2 abierto (I₂ = 0)', port: 'p1', v: 10 },
+      { id: 'z12', param: 'Z₁₂ = V₁ / I₂', cond: 'Puerto 1 abierto (I₁ = 0)', port: 'p2', v: 10 },
+      { id: 'z22', param: 'Z₂₂ = V₂ / I₂', cond: 'Puerto 1 abierto (I₁ = 0)', port: 'p2', v: 10 }
+    ];
+
+    let appliedV = 10;
+    let running = false;
+    let lastTimestamp = null;
+    let showFullCurve = false;
+
+    const boxSelect = document.getElementById('box-select');
+    const testModeSelect = document.getElementById('test-mode');
+    const srcInput = document.getElementById('src-input');
+    const boxOpenSelect = document.getElementById('box-open');
+    const openBadge = document.getElementById('open-badge');
+    const internalDesc = document.getElementById('internal-desc');
+    const btnPlay = document.getElementById('btn-play');
+    const btnReset = document.getElementById('btn-reset');
+    const btnToggleBox = document.getElementById('btn-toggle-box');
+    const btnCurveMode = document.getElementById('btn-curve-mode');
+    const vSlider = document.getElementById('v-slider');
+    const sliderVLabel = document.getElementById('slider-v-label');
+    const meterILabel = document.getElementById('meter-i-label');
+    const meterI = document.getElementById('meter-i');
+    const meterV1 = document.getElementById('meter-v1');
+    const meterV2 = document.getElementById('meter-v2');
+    const meterZLabel = document.getElementById('meter-z-label');
+    const meterZ = document.getElementById('meter-z');
+    const svgV1 = document.getElementById('svg-v1');
+    const svgV2 = document.getElementById('svg-v2');
+    const svgBoxStatus = document.getElementById('svg-box-status');
+    const svgBoxDetail = document.getElementById('svg-box-detail');
+    const tNetworkBox = document.getElementById('t-network-box');
+    const canvasVi = document.getElementById('chart-vi');
+    const ctxVi = canvasVi.getContext('2d');
+    const tableBody = document.getElementById('table-body');
+
+    function getZParams(boxKey = boxSelect.value) {
+      const b = boxes[boxKey];
+      const z11 = b.za + b.zc;
+      const z12 = b.zc;
+      const z21 = b.zc;
+      const z22 = b.zb + b.zc;
+      return { ...b, z11, z12, z21, z22 };
+    }
+
+    function evalPortAt(vSrc, mode = testModeSelect.value, z = getZParams()) {
+      if (mode === 'p1') {
+        const i1Ma = vSrc / z.z11;
+        const v1 = vSrc;
+        const v2 = i1Ma * z.z21;
+        return { iMa: i1Ma, v1, v2 };
+      } else {
+        const i2Ma = vSrc / z.z22;
+        const v2 = vSrc;
+        const v1 = i2Ma * z.z12;
+        return { iMa: i2Ma, v1, v2 };
+      }
+    }
+
+    function getTheoZValue(rowId, z = getZParams()) {
+      if (rowId === 'z11') return z.z11;
+      if (rowId === 'z21') return z.z21;
+      if (rowId === 'z12') return z.z12;
+      return z.z22;
+    }
+
+    function buildTable() {
+      tableBody.innerHTML = '';
+      tableRowsSpec.forEach((r, idx) => {
+        const tr = document.createElement('tr');
+        tr.innerHTML = `
+          <td><strong>${r.param}</strong></td>
+          <td>${r.cond}</td>
+          <td>${r.v.toFixed(1)}</td>
+          <td><input type="number" step="0.01" data-idx="${idx}" data-col="v1" class="z-input" placeholder="0.00"></td>
+          <td><input type="number" step="0.01" data-idx="${idx}" data-col="v2" class="z-input" placeholder="0.00"></td>
+          <td><input type="number" step="0.001" data-idx="${idx}" data-col="i" class="z-input" placeholder="0.000"></td>
+          <td class="calc-cell" id="z-exp-${idx}">-</td>
+          <td class="theo-cell" id="z-theo-${idx}">Oculta</td>
+        `;
+        tableBody.appendChild(tr);
+      });
+
+      document.querySelectorAll('.z-input').forEach(inp => {
+        inp.addEventListener('input', recalculateTable);
+      });
+    }
+
+    function recalculateTable() {
+      const z = getZParams();
+      const isOpen = boxOpenSelect.value === 'open';
+
+      tableRowsSpec.forEach((r, idx) => {
+        const v1Inp = document.querySelector(`.z-input[data-idx="${idx}"][data-col="v1"]`);
+        const v2Inp = document.querySelector(`.z-input[data-idx="${idx}"][data-col="v2"]`);
+        const iInp = document.querySelector(`.z-input[data-idx="${idx}"][data-col="i"]`);
+        const expCell = document.getElementById(`z-exp-${idx}`);
+        const theoCell = document.getElementById(`z-theo-${idx}`);
+
+        const v1 = parseFloat(v1Inp.value);
+        const v2 = parseFloat(v2Inp.value);
+        const iMa = parseFloat(iInp.value);
+
+        if (Number.isFinite(iMa) && Math.abs(iMa) > 1e-9) {
+          let zExp = null;
+          if (r.id === 'z11' && Number.isFinite(v1)) zExp = v1 / iMa;
+          if (r.id === 'z21' && Number.isFinite(v2)) zExp = v2 / iMa;
+          if (r.id === 'z12' && Number.isFinite(v1)) zExp = v1 / iMa;
+          if (r.id === 'z22' && Number.isFinite(v2)) zExp = v2 / iMa;
+
+          expCell.textContent = zExp !== null ? zExp.toFixed(2) : '-';
+        } else {
+          expCell.textContent = '-';
+        }
+
+        if (isOpen) {
+          theoCell.textContent = getTheoZValue(r.id, z).toFixed(2);
+        } else {
+          theoCell.textContent = 'Oculta';
+        }
+      });
+    }
+
+    function drawViChart() {
+      const z = getZParams();
+      const mode = testModeSelect.value;
+      const w = canvasVi.width;
+      const h = canvasVi.height;
+      const padL = 46, padR = 18, padT = 16, padB = 30;
+      const plotW = w - padL - padR;
+      const plotH = h - padT - padB;
+
+      const vMaxScale = 30;
+      const yFromV = val => padT + plotH - (Math.max(0, Math.min(vMaxScale, val)) / vMaxScale) * plotH;
+
+      ctxVi.clearRect(0, 0, w, h);
+
+      for (let i = 0; i <= 6; i++) {
+        const valV = i * 5;
+        const y = yFromV(valV);
+        ctxVi.strokeStyle = '#e2e8f0';
+        ctxVi.lineWidth = 1;
+        ctxVi.beginPath();
+        ctxVi.moveTo(padL, y);
+        ctxVi.lineTo(padL + plotW, y);
+        ctxVi.stroke();
+
+        ctxVi.fillStyle = '#64748b';
+        ctxVi.font = '11px Segoe UI';
+        ctxVi.textAlign = 'right';
+        ctxVi.fillText(valV + 'V', padL - 6, y + 4);
+      }
+
+      for (let k = 0; k <= 6; k++) {
+        const valSrc = k * 5;
+        const x = padL + (valSrc / vMaxScale) * plotW;
+        ctxVi.strokeStyle = '#e2e8f0';
+        ctxVi.lineWidth = 1;
+        ctxVi.beginPath();
+        ctxVi.moveTo(x, padT);
+        ctxVi.lineTo(x, padT + plotH);
+        ctxVi.stroke();
+
+        ctxVi.fillStyle = '#64748b';
+        ctxVi.font = '11px Segoe UI';
+        ctxVi.textAlign = 'center';
+        ctxVi.fillText(valSrc + 'V', x, padT + plotH + 18);
+      }
+
+      const endPx = showFullCurve
+        ? plotW
+        : Math.round((Math.max(0, Math.min(vMaxScale, appliedV)) / vMaxScale) * plotW);
+
+      [5, 10, 15, 20].forEach(vPt => {
+        const x = padL + (vPt / vMaxScale) * plotW;
+        const st = evalPortAt(vPt, mode, z);
+        const reached = showFullCurve || (appliedV >= vPt);
+
+        ctxVi.fillStyle = reached ? '#f4a261' : 'rgba(244, 162, 97, 0.28)';
+        ctxVi.beginPath();
+        ctxVi.arc(x, yFromV(st.v1), 4, 0, Math.PI * 2);
+        ctxVi.arc(x, yFromV(st.v2), 4, 0, Math.PI * 2);
+        ctxVi.fill();
+      });
+
+      if (endPx > 0) {
+        ctxVi.strokeStyle = '#1d5d9b';
+        ctxVi.lineWidth = 2.5;
+        ctxVi.beginPath();
+        for (let px = 0; px <= endPx; px++) {
+          const vSrc = (px / plotW) * vMaxScale;
+          const y = yFromV(evalPortAt(vSrc, mode, z).v1);
+          if (px === 0) ctxVi.moveTo(padL + px, y);
+          else ctxVi.lineTo(padL + px, y);
+        }
+        ctxVi.stroke();
+
+        ctxVi.strokeStyle = '#15803d';
+        ctxVi.lineWidth = 2.5;
+        ctxVi.beginPath();
+        for (let px = 0; px <= endPx; px++) {
+          const vSrc = (px / plotW) * vMaxScale;
+          const y = yFromV(evalPortAt(vSrc, mode, z).v2);
+          if (px === 0) ctxVi.moveTo(padL + px, y);
+          else ctxVi.lineTo(padL + px, y);
+        }
+        ctxVi.stroke();
+      }
+
+      const xCurr = padL + (Math.max(0, Math.min(vMaxScale, appliedV)) / vMaxScale) * plotW;
+      ctxVi.strokeStyle = '#b91c1c';
+      ctxVi.setLineDash([4, 4]);
+      ctxVi.beginPath();
+      ctxVi.moveTo(xCurr, padT);
+      ctxVi.lineTo(xCurr, padT + plotH);
+      ctxVi.stroke();
+      ctxVi.setLineDash([]);
+    }
+
+    function updateUI() {
+      const z = getZParams();
+      const mode = testModeSelect.value;
+      const isOpen = boxOpenSelect.value === 'open';
+      const st = evalPortAt(appliedV, mode, z);
+
+      svgV1.textContent = st.v1.toFixed(1);
+      svgV2.textContent = st.v2.toFixed(1);
+      svgBoxStatus.textContent = mode === 'p1'
+        ? 'Ensayo: Fuente en Pto. 1 · Pto. 2 abierto (I₂ = 0)'
+        : 'Ensayo: Fuente en Pto. 2 · Pto. 1 abierto (I₁ = 0)';
+
+      if (isOpen) {
+        openBadge.textContent = 'Caja Abierta (Valores Revelados)';
+        svgBoxDetail.textContent = `Za=${z.za}kΩ | Zb=${z.zb}kΩ | Zc=${z.zc}kΩ`;
+        internalDesc.textContent =
+          `${z.desc} Matriz Z: Z₁₁=${z.z11.toFixed(2)} kΩ, Z₁₂=Z₂₁=${z.z12.toFixed(2)} kΩ, Z₂₂=${z.z22.toFixed(2)} kΩ.`;
+        tNetworkBox.textContent =
+          `Equivalente T (${z.name}): Za = ${z.za.toFixed(2)} kΩ · Zb = ${z.zb.toFixed(2)} kΩ · Zc = ${z.zc.toFixed(2)} kΩ`;
+      } else {
+        openBadge.textContent = 'Caja Cerrada (Desconocida)';
+        svgBoxDetail.textContent = 'Componentes internos ocultos';
+        internalDesc.textContent =
+          'Componentes internos ocultos. Medí V₁, V₂ e I₁ (o I₂) con la caja cerrada y luego abrila para comparar con la teoría.';
+        tNetworkBox.textContent =
+          'Equivalente T: Za = Z₁₁ − Z₁₂ | Zb = Z₂₂ − Z₁₂ | Zc = Z₁₂ (Abrí la caja para verificar)';
+      }
+
+      meterILabel.textContent = mode === 'p1' ? 'Corriente I₁' : 'Corriente I₂';
+      meterI.textContent = st.iMa.toFixed(2) + ' mA';
+      meterV1.textContent = st.v1.toFixed(2) + ' V';
+      meterV2.textContent = st.v2.toFixed(2) + ' V';
+
+      if (mode === 'p1') {
+        meterZLabel.textContent = 'Z₂₁ = V₂/I₁';
+        meterZ.textContent = (st.v2 / st.iMa).toFixed(2) + ' kΩ';
+      } else {
+        meterZLabel.textContent = 'Z₁₂ = V₁/I₂';
+        meterZ.textContent = (st.v1 / st.iMa).toFixed(2) + ' kΩ';
+      }
+
+      vSlider.value = appliedV;
+      srcInput.value = appliedV;
+      sliderVLabel.textContent = appliedV.toFixed(1) + ' V';
+
+      recalculateTable();
+      drawViChart();
+    }
+
+    function sweepV(timestamp) {
+      if (!running) return;
+      if (lastTimestamp !== null) {
+        const dt = (timestamp - lastTimestamp) / 1000;
+        appliedV += dt * 7;
+        if (appliedV >= 30) {
+          appliedV = 30;
+          running = false;
+          btnPlay.textContent = '▶ Barrido de Tensión';
+        }
+        updateUI();
+      }
+      lastTimestamp = timestamp;
+      if (running) requestAnimationFrame(sweepV);
+    }
+
+    btnPlay.addEventListener('click', () => {
+      if (appliedV >= 30) appliedV = 1;
+      running = !running;
+      lastTimestamp = null;
+      btnPlay.textContent = running ? '⏸ Pausar Barrido' : '▶ Barrido de Tensión';
+      if (running) requestAnimationFrame(sweepV);
+    });
+
+    btnReset.addEventListener('click', () => {
+      running = false;
+      btnPlay.textContent = '▶ Barrido de Tensión';
+      appliedV = 10;
+      updateUI();
+    });
+
+    btnToggleBox.addEventListener('click', () => {
+      boxOpenSelect.value = boxOpenSelect.value === 'open' ? 'closed' : 'open';
+      updateUI();
+    });
+
+    btnCurveMode.addEventListener('click', () => {
+      showFullCurve = !showFullCurve;
+      btnCurveMode.textContent = showFullCurve
+        ? 'Curva: Completa (0–30 V)'
+        : 'Curva: Progresiva (Barrido)';
+      btnCurveMode.className = showFullCurve ? 'btn-primary' : 'btn-outline';
+      drawViChart();
+    });
+
+    vSlider.addEventListener('input', () => {
+      running = false;
+      btnPlay.textContent = '▶ Barrido de Tensión';
+      appliedV = parseFloat(vSlider.value);
+      updateUI();
+    });
+
+    srcInput.addEventListener('change', () => {
+      running = false;
+      btnPlay.textContent = '▶ Barrido de Tensión';
+      appliedV = Math.max(1, Math.min(30, parseFloat(srcInput.value) || 10));
+      updateUI();
+    });
+
+    document.querySelectorAll('.jump-v').forEach(btn => {
+      btn.addEventListener('click', () => {
+        running = false;
+        btnPlay.textContent = '▶ Barrido de Tensión';
+        appliedV = parseFloat(btn.dataset.v);
+        updateUI();
+      });
+    });
+
+    document.getElementById('btn-fill-sim').addEventListener('click', () => {
+      const z = getZParams();
+      tableRowsSpec.forEach((r, idx) => {
+        const st = evalPortAt(r.v, r.port, z);
+        const jitterV = (Math.random() - 0.5) * 0.08;
+        const jitterI = (Math.random() - 0.5) * 0.03;
+
+        const v1Inp = document.querySelector(`.z-input[data-idx="${idx}"][data-col="v1"]`);
+        const v2Inp = document.querySelector(`.z-input[data-idx="${idx}"][data-col="v2"]`);
+        const iInp = document.querySelector(`.z-input[data-idx="${idx}"][data-col="i"]`);
+
+        v1Inp.value = Math.max(0, st.v1 + jitterV).toFixed(2);
+        v2Inp.value = Math.max(0, st.v2 + jitterV).toFixed(2);
+        iInp.value = Math.max(0.01, st.iMa + jitterI).toFixed(3);
+      });
+      recalculateTable();
+    });
+
+    document.getElementById('btn-clear-table').addEventListener('click', () => {
+      document.querySelectorAll('.z-input').forEach(inp => inp.value = '');
+      recalculateTable();
+    });
+
+    [boxSelect, testModeSelect, boxOpenSelect].forEach(el => {
+      el.addEventListener('change', updateUI);
+    });
+
+    buildTable();
+    updateUI();
+  </script>
+</body>
+</html>
