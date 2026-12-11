@@ -4,6 +4,16 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Circuitos Eléctricos II (8316) - FPUNE</title>
+  <script>
+    window.MathJax = {
+      tex: {
+        inlineMath: [['$', '$'], ['\\(', '\\)']],
+        displayMath: [['$$', '$$'], ['\\[', '\\]']]
+      },
+      svg: { fontCache: 'global' }
+    };
+  </script>
+  <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <style>
     :root {
       --primary: #0f2c59;
@@ -17,7 +27,7 @@
       --success: #15803d;
     }
 
-    * {
+    *, *::before, *::after {
       box-sizing: border-box;
       margin: 0;
       padding: 0;
@@ -42,7 +52,7 @@
       font-size: 0.9rem;
       letter-spacing: 1px;
       text-transform: uppercase;
-      opacity: 0.9;
+      opacity: 0.92;
     }
 
     header h1 {
@@ -53,21 +63,21 @@
     header .meta {
       margin-top: 0.8rem;
       font-size: 0.95rem;
-      background: rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.14);
       display: inline-block;
       padding: 0.4rem 1.2rem;
       border-radius: 999px;
     }
 
     .container {
-      max-width: 1100px;
+      max-width: 1120px;
       margin: 2rem auto;
       padding: 0 1.2rem;
     }
 
     .info-bar {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+      grid-template-columns: repeat(auto-fit, minmax(210px, 1fr));
       gap: 1rem;
       background: var(--card-bg);
       padding: 1.2rem;
@@ -79,9 +89,10 @@
 
     .info-item strong {
       display: block;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--muted);
       text-transform: uppercase;
+      margin-bottom: 0.15rem;
     }
 
     .section-title {
@@ -131,11 +142,6 @@
       color: var(--success);
     }
 
-    .badge-soon {
-      background: #f1f5f9;
-      color: var(--muted);
-    }
-
     .card h3 {
       color: var(--primary);
       font-size: 1.15rem;
@@ -148,10 +154,16 @@
       margin-bottom: 1.2rem;
     }
 
+    .btn-group {
+      display: flex;
+      flex-direction: column;
+      gap: 0.5rem;
+    }
+
     .btn {
       display: inline-block;
       text-align: center;
-      padding: 0.65rem 1rem;
+      padding: 0.62rem 1rem;
       border-radius: 6px;
       text-decoration: none;
       font-weight: 600;
@@ -168,10 +180,20 @@
       background: var(--primary);
     }
 
-    .btn-disabled {
+    .btn-outline {
+      background: #f8fafc;
+      color: var(--primary);
+      border: 1px solid #cbd5e1;
+      padding: 0.35rem 0.7rem;
+      font-size: 0.82rem;
+      border-radius: 6px;
+      text-decoration: none;
+      font-weight: 600;
+      white-space: nowrap;
+    }
+
+    .btn-outline:hover {
       background: #e2e8f0;
-      color: #94a3b8;
-      pointer-events: none;
     }
 
     .lab-list {
@@ -179,6 +201,7 @@
       border: 1px solid var(--border);
       border-radius: 10px;
       padding: 1.4rem;
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.03);
     }
 
     .lab-list ul {
@@ -186,17 +209,46 @@
     }
 
     .lab-list li {
-      padding: 0.65rem 0;
+      padding: 0.75rem 0;
       border-bottom: 1px solid var(--border);
       display: flex;
       justify-content: space-between;
       align-items: center;
-      font-size: 0.95rem;
+      font-size: 0.94rem;
       gap: 1rem;
+    }
+
+    @media (max-width: 720px) {
+      .lab-list li {
+        flex-direction: column;
+        align-items: flex-start;
+      }
     }
 
     .lab-list li:last-child {
       border-bottom: none;
+    }
+
+    .lab-desc {
+      flex: 1 1 auto;
+      min-width: 0;
+    }
+
+    .lab-meta {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+      flex-shrink: 0;
+    }
+
+    .lab-tag {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--secondary);
+      background: #f0f9ff;
+      padding: 0.2rem 0.55rem;
+      border-radius: 5px;
+      white-space: nowrap;
     }
 
     footer {
@@ -232,7 +284,9 @@
           <h3>Unidad I: Funciones Singulares</h3>
           <p>Escalón unitario, rampa unitaria e impulso unitario (variación de amplitud y desplazamiento temporal), propiedad de muestreo del impulso y representación de funciones como suma de funciones singulares.</p>
         </div>
-        <a href="unidad1-singulares.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        <div class="btn-group">
+          <a href="unidad1-singulares.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        </div>
       </article>
 
       <!-- Unidad II -->
@@ -242,7 +296,9 @@
           <h3>Unidad II: Solución Clásica de Circuitos</h3>
           <p>Respuesta libre y constante de tiempo en circuitos RL y RC, respuesta a funciones singulares, equivalentes de Thévenin/Norton para elementos almacenadores, condiciones iniciales/finales (CC), ecuaciones diferenciales, conservación del momento eléctrico y simulación por computadora.</p>
         </div>
-        <a href="unidad2-clasica.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        <div class="btn-group">
+          <a href="unidad2-clasica.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        </div>
       </article>
 
       <!-- Unidad III -->
@@ -252,7 +308,9 @@
           <h3>Unidad III: Solución de Circuitos por Laplace</h3>
           <p>Transformada de Laplace y sus teoremas, solución de ecuaciones diferenciales, análisis de circuitos en el dominio de Laplace, funciones de transferencia y significado de la ecuación de 2° grado en el denominador.</p>
         </div>
-        <a href="unidad3-laplace.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        <div class="btn-group">
+          <a href="unidad3-laplace.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        </div>
       </article>
 
       <!-- Unidad IV -->
@@ -262,9 +320,10 @@
           <h3>Unidad IV: Respuestas en Frecuencia</h3>
           <p>Funciones de transferencia (F.T.), polos y ceros, gráficos de módulo y fase, y diagramas de Bode (decibeles, diagramas logarítmicos de módulo y fase, diagramas completos y análisis del comportamiento de circuitos).</p>
         </div>
-        <a href="unidad4-frecuencia-1.html" class="btn btn-primary">Abrir Simulador Interactivo A →</a>
-        <a href="unidad4-frecuencia.html" class="btn btn-primary">Abrir Simulador Interactivo B→</a>
-     
+        <div class="btn-group">
+          <a href="unidad4-frecuencia-1.html" class="btn btn-primary">Abrir Simulador Interactivo A →</a>
+          <a href="unidad4-frecuencia.html" class="btn btn-primary">Abrir Simulador Interactivo B →</a>
+        </div>
       </article>
 
       <!-- Unidad V -->
@@ -274,7 +333,9 @@
           <h3>Unidad V: Aplicación de la Serie de Fourier a Circuitos Eléctricos</h3>
           <p>Serie de Fourier de funciones periódicas, valor eficaz, espectro de frecuencias, influencia de armónicas de alta orden, simplificación para ondas simétricas, respuesta de circuitos a entradas periódicas, serie compleja (exponencial) y forma numérica.</p>
         </div>
-        <a href="unidad5-fourier.html" class="btn btn-primary">Abrir Simulador Interactivo→</a>
+        <div class="btn-group">
+          <a href="unidad5-fourier.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        </div>
       </article>
 
       <!-- Unidad VI -->
@@ -284,18 +345,50 @@
           <h3>Unidad VI: Cuadripolos. Red de dos Puertos</h3>
           <p>Red de dos puertos, parámetros de admitancia (Y), impedancia (Z) e híbridos (h), y modelado de circuitos equivalentes con los diferentes parámetros.</p>
         </div>
-          <a href="unidad6-cuadripolos.html" class="btn btn-primary">Abrir Simulador Interactivo→</a>
+        <div class="btn-group">
+          <a href="unidad6-cuadripolos.html" class="btn btn-primary">Abrir Simulador Interactivo →</a>
+        </div>
       </article>
     </section>
 
     <h2 class="section-title">Experiencias de Laboratorio (15 Horas)</h2>
     <section class="lab-list">
       <ul>
-        <li><span><strong>Experiencia N° 1:</strong> Constante de tiempo de un capacitor y de un inductor</span> <span>Unidad II</span></li>
-        <li><span><strong>Experiencia N° 2:</strong> Solución clásica de circuitos</span> <span>Unidad II</span></li>
-        <li><span><strong>Experiencia N° 3:</strong> Diagramas de Bode</span> <span>Unidad IV</span></li>
-        <li><span><strong>Experiencia N° 4:</strong> Series de Fourier en circuitos eléctricos</span> <span>Unidad V</span></li>
-        <li><span><strong>Experiencia N° 5:</strong> Cuadripolos</span> <span>Unidad VI</span></li>
+        <li>
+          <span class="lab-desc"><strong>Experiencia N° 1 (04.CRT.01):</strong> Constante de tiempo de un capacitor ($30\text{ V}$, interruptores $S_1, S_2$, ensayos en múltiplos de $RC$)</span>
+          <span class="lab-meta">
+            <span class="lab-tag">Unidad II</span>
+            <a href="unidad2-clasica.html" class="btn-outline">Ir a Unidad II →</a>
+          </span>
+        </li>
+        <li>
+          <span class="lab-desc"><strong>Experiencia N° 2 (04.CRT.02):</strong> Solución clásica de circuitos $RLC$ serie (respuesta escalón / onda cuadrada de $10\text{ V}$)</span>
+          <span class="lab-meta">
+            <span class="lab-tag">Unidad II</span>
+            <a href="unidad2-clasica.html" class="btn-outline">Ir a Unidad II →</a>
+          </span>
+        </li>
+        <li>
+          <span class="lab-desc"><strong>Experiencia N° 3 (04.CRT.03):</strong> Diagramas de Bode de módulo y fase ($100\text{ Hz}$ a $100\text{ kHz}$, $R=10\,\Omega$, $C=100\,\text{nF}$, $L$)</span>
+          <span class="lab-meta">
+            <span class="lab-tag">Unidad IV</span>
+            <a href="unidad4-frecuencia.html" class="btn-outline">Ir a Unidad IV →</a>
+          </span>
+        </li>
+        <li>
+          <span class="lab-desc"><strong>Experiencia N° 4 (04.CRT.04):</strong> Series de Fourier (onda cuadrada $0\text{–}10\text{ V}$, $T_0=1\text{ ms}$, filtro $RC$ con $R=10\,\text{k}\Omega$)</span>
+          <span class="lab-meta">
+            <span class="lab-tag">Unidad V</span>
+            <a href="unidad5-fourier.html" class="btn-outline">Ir a Unidad V →</a>
+          </span>
+        </li>
+        <li>
+          <span class="lab-desc"><strong>Experiencia N° 5 (04.CRT.05):</strong> Cuadripolos – Red de dos puertos (parámetros $Z$ en caja negra y circuitos equivalentes)</span>
+          <span class="lab-meta">
+            <span class="lab-tag">Unidad VI</span>
+            <a href="unidad6-cuadripolos.html" class="btn-outline">Ir a Unidad VI →</a>
+          </span>
+        </li>
       </ul>
     </section>
   </main>
