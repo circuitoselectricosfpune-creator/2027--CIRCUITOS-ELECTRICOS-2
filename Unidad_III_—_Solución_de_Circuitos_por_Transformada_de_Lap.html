@@ -1,0 +1,2780 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Unidad III — Solución de Circuitos por Transformada de Laplace</title>
+
+  <!-- Typography: Figure (Schibsted Grotesk + Newsreader + Roboto Mono) -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&display=swap" rel="stylesheet">
+
+  <!-- KaTeX for exact mathematical notation -->
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces — Figure style */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+
+      /* Semantic */
+      --positive: #1b8a6b;
+      --warning: #b43c0b;
+      --focus: #1f5fa8;
+
+      /* Narrative Type Scale */
+      --display-size: clamp(2.25rem, 1.35rem + 3.4vw, 3.85rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.55vw, 1.45rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing Scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 5.5rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Page layout: flush-left reading column with wider breakout figures */
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1080px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    .figure-breakout {
+      width: 100%;
+      margin: var(--space-lg) 0 var(--space-xl);
+    }
+
+    /* Typography helpers */
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-xs);
+    }
+
+    h1.doc-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.06;
+      margin: 0 0 var(--space-md);
+      color: var(--on-surface);
+      max-width: 22ch;
+    }
+
+    .doc-deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: clamp(1.15rem, 1.05rem + 0.45vw, 1.35rem);
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0 0 var(--space-lg);
+    }
+
+    .doc-meta-bar {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm) var(--space-lg);
+      padding: var(--space-sm) 0;
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+
+    /* Navigation index strip inside flow (no sticky header, no page-level tabs) */
+    .unit-index {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm) var(--space-md);
+      padding: var(--space-md) 0;
+      border-bottom: var(--ink-rule);
+      margin-bottom: var(--space-md);
+    }
+    .unit-index a {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: 0.96rem;
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .unit-index a:hover {
+      color: var(--secondary);
+      border-bottom-color: var(--secondary);
+    }
+    .unit-index .idx-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      font-weight: 500;
+      flex-shrink: 0;
+    }
+
+    /* Section structure */
+    section.unit-section {
+      padding-top: var(--space-xl);
+      border-top: var(--ink-rule);
+    }
+
+    section.unit-section h2 {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.025em;
+      line-height: 1.12;
+      margin: 0 0 var(--space-md);
+      max-width: 34ch;
+    }
+
+    section.unit-section h3 {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin: var(--space-lg) 0 var(--space-sm);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+
+    ul.clean-list, ol.clean-list {
+      margin: 0 0 var(--space-md);
+      padding-left: var(--space-lg);
+      max-width: 65ch;
+    }
+    ul.clean-list li, ol.clean-list li {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Color-keyed text highlights matching plotted series */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+
+    /* Equation display block */
+    .eq-block {
+      max-width: 66ch;
+      margin: var(--space-md) 0 var(--space-lg);
+      padding: var(--space-md) var(--space-lg);
+      border-left: 3px solid var(--on-surface);
+      background: var(--surface-container-low);
+      overflow-x: auto;
+    }
+    .eq-block .eq-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Figure styling for charts & interactive anchors */
+    .chart-figure {
+      padding: var(--space-md) 0;
+    }
+    .chart-header {
+      margin-bottom: var(--space-sm);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+      margin: 0 0 var(--space-xs);
+    }
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+    .chart-source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Controls panel: surface-container-low only for tool controls */
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      margin-bottom: var(--space-md);
+    }
+
+    .controls-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md) var(--space-lg);
+      align-items: end;
+    }
+
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+      min-width: 170px;
+      flex: 1 1 190px;
+    }
+
+    .control-group label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-val {
+      font-family: var(--font-label);
+      font-weight: 500;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+      text-transform: none;
+      letter-spacing: 0;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      height: 32px;
+      accent-color: var(--primary);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    input[type="number"], select {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      font-variant-numeric: tabular-nums;
+    }
+    select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    /* Buttons & preset tabs */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+      margin-top: var(--space-sm);
+    }
+
+    button.btn-primary, button.btn-secondary, button.chip-btn {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      border-radius: var(--rounded);
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-md);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border: 1px solid var(--primary);
+    }
+    button.btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 82%, var(--background));
+    }
+
+    button.btn-secondary {
+      background: var(--background);
+      color: var(--on-surface);
+      border: 1px solid var(--outline);
+    }
+    button.btn-secondary:hover {
+      border-color: var(--on-surface);
+      background: var(--surface-container-low);
+    }
+
+    button.chip-btn {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: 1px solid transparent;
+      border-radius: var(--rounded-full);
+      min-height: 38px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+    button.chip-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+    button.chip-btn.is-active {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    /* Ink-ruled stat blocks (Figure treatment #4) */
+    .stat-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-md) var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-size: clamp(1.15rem, 1rem + 0.5vw, 1.45rem);
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      line-height: 1.25;
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.is-blue {
+      color: var(--secondary);
+    }
+    .stat-delta.is-ok {
+      color: var(--positive);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    /* Two-column plot layouts */
+    .split-viz {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .equal-viz {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .viz-box {
+      width: 100%;
+      min-height: 290px;
+    }
+    .viz-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    /* SVG chart classes matching Figure treatments */
+    .series-context { stroke: var(--data-context); stroke-width: var(--context-stroke); fill: none; }
+    .series-context-dash { stroke: var(--data-context); stroke-width: var(--context-stroke); stroke-dasharray: 4 4; fill: none; }
+    .series-compare { stroke: var(--data-2); stroke-width: var(--compare-stroke); fill: none; stroke-linejoin: round; }
+    .series-story   { stroke: var(--data-1); stroke-width: var(--story-stroke); fill: none; stroke-linejoin: round; stroke-linecap: round; }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .label-story   { fill: var(--tertiary); font-family: var(--font-label); font-size: 11px; font-weight: 500; }
+    .label-compare { fill: var(--secondary); font-family: var(--font-label); font-size: 11px; font-weight: 500; }
+    .label-axis    { fill: var(--on-surface-variant); font-family: var(--font-label); font-size: 10.5px; }
+    .gridline      { stroke: var(--outline-variant); stroke-width: 1; stroke-dasharray: var(--grid-dash); }
+    .baseline      { stroke: var(--on-surface); stroke-width: 1; }
+    .leader-line   { stroke: var(--on-surface); stroke-width: 1; }
+
+    /* Tables — Figure style: no vertical lines, no zebra fills */
+    .table-wrap {
+      overflow-x: auto;
+      margin: var(--space-md) 0 var(--space-lg);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    table.data-table thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--ink-rule);
+    }
+    table.data-table thead th.num,
+    table.data-table tbody td.num {
+      text-align: right;
+    }
+    table.data-table tbody td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    table.data-table tbody td.mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      font-variant-numeric: tabular-nums;
+    }
+    table.data-table tbody tr:hover {
+      background: var(--surface-container-low);
+    }
+
+    /* Interactive Stepper for 3.4 */
+    .stepper-list {
+      display: grid;
+      grid-template-columns: repeat(4, minmax(0, 1fr));
+      gap: var(--space-sm);
+      margin-bottom: var(--space-md);
+    }
+    .step-btn {
+      text-align: left;
+      background: var(--surface-container-low);
+      border: none;
+      border-top: 2px solid var(--outline-variant);
+      padding: var(--space-sm);
+      cursor: pointer;
+      min-height: 44px;
+      transition: border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .step-btn:hover {
+      background: var(--surface-container);
+    }
+    .step-btn.is-active {
+      border-top: 3px solid var(--data-1);
+      background: var(--surface-container);
+    }
+    .step-btn .step-num {
+      display: block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .step-btn .step-title {
+      display: block;
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      font-weight: 600;
+      color: var(--on-surface);
+      margin-top: 2px;
+    }
+
+    .step-detail-box {
+      padding: var(--space-md);
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      background: var(--background);
+    }
+
+    /* Element comparison grid in 3.5/3.6 */
+    .element-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(270px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin: var(--space-md) 0;
+    }
+    .element-card {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+    }
+    .element-card h4 {
+      font-family: var(--font-headline);
+      font-size: 1.05rem;
+      font-weight: 700;
+      margin: 0 0 var(--space-xs);
+    }
+    .element-card svg {
+      width: 100%;
+      max-width: 300px;
+      height: auto;
+      display: block;
+      margin: var(--space-sm) 0;
+    }
+
+    /* Method Flow Strip (3.1) */
+    .flow-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(200px, 100%), 1fr));
+      gap: var(--space-md);
+      margin: var(--space-lg) 0;
+    }
+    .flow-node {
+      border-top: 2px solid var(--on-surface);
+      padding-top: var(--space-sm);
+    }
+    .flow-node.is-laplace {
+      border-top-color: var(--data-1);
+    }
+    .flow-node .flow-tag {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .flow-node.is-laplace .flow-tag {
+      color: var(--tertiary);
+    }
+    .flow-node h4 {
+      font-family: var(--font-headline);
+      font-size: 1rem;
+      font-weight: 600;
+      margin: var(--space-xs) 0;
+    }
+    .flow-node p {
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    /* Inline collapsible notes */
+    details.aside-note {
+      max-width: 66ch;
+      margin: var(--space-md) 0;
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+    }
+    details.aside-note summary {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      color: var(--secondary);
+      list-style: none;
+      padding: var(--space-xs) 0;
+    }
+    details.aside-note summary::-webkit-details-marker { display: none; }
+    details.aside-note summary::before {
+      content: '+ ';
+      font-family: var(--font-label);
+    }
+    details.aside-note[open] summary::before {
+      content: '− ';
+    }
+    details.aside-note .note-body {
+      padding-top: var(--space-sm);
+      font-size: 0.96rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Sources footer */
+    footer.sources-footer {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: var(--ink-rule);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      max-width: 72ch;
+      line-height: 1.65;
+    }
+
+    /* Responsive adjustments */
+    @media (max-width: 760px) {
+      .split-viz, .equal-viz {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .stepper-list {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+      }
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .stepper-list {
+        grid-template-columns: minmax(0, 1fr);
+      }
+      .eq-block {
+        padding: var(--space-sm) var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="page-grid">
+
+    <!-- OPENING HEADER -->
+    <header>
+      <p class="kicker">Unidad III · Análisis de Circuitos Eléctricos</p>
+      <h1 class="doc-title">Solución de Circuitos por Transformada de Laplace</h1>
+      <p class="doc-deck">
+        Del dominio del tiempo al plano complejo $s$: cómo convertir ecuaciones integro-diferenciales con condiciones iniciales en álgebra lineal, predecir la respuesta transitoria y leer la dinámica completa de un circuito en los polos de su función de transferencia.
+      </p>
+      <div class="doc-meta-bar">
+        <span>Temario: 3.1 – 3.8</span>
+        <span>Dominio: $s = \sigma + j\omega$</span>
+        <span>Modelos: $R$, $L$, $C$, $H(s)$ y 2.º orden</span>
+      </div>
+    </header>
+
+    <!-- IN-FLOW CURRICULUM INDEX -->
+    <nav class="unit-index" aria-label="Contenido de la Unidad III">
+      <a href="#sec-3-1"><span class="idx-num">3.1</span><span>Introducción al método operacional</span></a>
+      <a href="#sec-3-2"><span class="idx-num">3.2</span><span>Interpretación de la transformada</span></a>
+      <a href="#sec-3-3"><span class="idx-num">3.3</span><span>Teoremas fundamentales y pares</span></a>
+      <a href="#sec-3-4"><span class="idx-num">3.4</span><span>Solución de ecuaciones diferenciales</span></a>
+      <a href="#sec-3-5"><span class="idx-num">3.5</span><span>Circuitos básicos con Laplace</span></a>
+      <a href="#sec-3-6"><span class="idx-num">3.6</span><span>Análisis directo en el dominio $s$</span></a>
+      <a href="#sec-3-7"><span class="idx-num">3.7</span><span>Funciones de transferencia, polos y ceros</span></a>
+      <a href="#sec-3-8"><span class="idx-num">3.8</span><span>Denominador de 2.º grado y amortiguamiento</span></a>
+    </nav>
+
+    <!-- =================================================================== -->
+    <!-- 3.1 INTRODUCCIÓN                                                    -->
+    <!-- =================================================================== -->
+    <section class="unit-section" id="sec-3-1">
+      <div class="prose-col">
+        <p class="kicker">3.1 · Introducción</p>
+        <h2>Por qué el dominio $s$ reemplaza el cálculo diferencial por álgebra pura</h2>
+        <p>
+          En el estudio clásico de circuitos con interruptores y elementos almacenadores de energía, las leyes de Kirchhoff generan ecuaciones integro-diferenciales en función del tiempo $t$. Resolverlas directamente exige hallar primero la respuesta natural (solución homogénea), luego la respuesta forzada (solución particular) y finalmente ajustar constantes arbitrarias usando las condiciones iniciales. En redes de dos o más mallas o nodos, ese procedimiento se vuelve extenso y propenso a errores.
+        </p>
+        <p>
+          Por otra parte, el análisis fasorial tradicional ($j\omega$) simplifica los circuitos mediante números complejos, pero está restringido al <strong>régimen permanente senoidal</strong> de frecuencia fija y descarta los transitorios de encendido o conmutación. La <strong>transformada de Laplace</strong> supera ambas limitaciones: transforma ecuaciones integro-diferenciales lineales con coeficientes constantes en <strong>ecuaciones algebraicas</strong> en el dominio de la frecuencia compleja $s$, admite excitaciones de todo tipo (escalones, impulsos, rampas, exponenciales y senoides) e <strong>incorpora automáticamente las condiciones iniciales</strong> del circuito para entregar la respuesta completa en un solo proceso.
+        </p>
+      </div>
+
+      <div class="figure-breakout">
+        <div class="flow-strip" aria-label="Comparación entre el método clásico y el método de Laplace">
+          <div class="flow-node">
+            <span class="flow-tag">1. Dominio del tiempo $t$</span>
+            <h4>Red física y conmutación</h4>
+            <p>Excitación $x(t)$, resistencias, bobinas con $i_L(0^-)$ y condensadores con $v_C(0^-)$.</p>
+          </div>
+          <div class="flow-node is-laplace">
+            <span class="flow-tag">2. Transformada $\mathcal{L}$</span>
+            <h4>Salto al dominio $s$</h4>
+            <p>Derivadas e integrales se convierten en multiplicaciones y divisiones por $s$, integrando las condiciones iniciales.</p>
+          </div>
+          <div class="flow-node is-laplace">
+            <span class="flow-tag">3. Álgebra en el plano $s$</span>
+            <h4>Mallas, nodos y divisores</h4>
+            <p>Se resuelve $V(s)$ o $I(s)$ como si fuera un circuito resistivo usando impedancias operacionales.</p>
+          </div>
+          <div class="flow-node">
+            <span class="flow-tag">4. Inversa $\mathcal{L}^{-1}$</span>
+            <h4>Respuesta completa $f(t)$</h4>
+            <p>Mediante fracciones parciales y tablas se obtiene a la vez la respuesta transitoria y la permanente.</p>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3.2 INTERPRETACIÓN DE LA TRANSFORMADA DE LAPLACE                    -->
+    <!-- =================================================================== -->
+    <section class="unit-section" id="sec-3-2">
+      <div class="prose-col">
+        <p class="kicker">3.2 · Interpretación matemática y física</p>
+        <h2>La frecuencia compleja $s = \sigma + j\omega$ unifica atenuación y oscilación</h2>
+        <p>
+          Para una función del tiempo $f(t)$ definida para $t \ge 0$, la <strong>transformada unilateral de Laplace</strong> se define mediante la integral impropia:
+        </p>
+        <div class="eq-block">
+          $$\mathcal{L}[f(t)] = F(s) = \int_{0^-}^{\infty} f(t)\,e^{-st}\,dt$$
+          <div class="eq-caption">Definición unilateral con límite inferior en $t = 0^-$ y variable compleja $s = \sigma + j\omega$ ($\text{s}^{-1}$).</div>
+        </div>
+        <p>
+          Elegir el límite inferior en <span class="mono-inline">$0^-$</span> (el instante inmediatamente anterior a $t = 0$) en lugar de $0^+$ resulta decisivo en ingeniería eléctrica: permite capturar funciones impulsivas $\delta(t)$ y discontinuidades bruscas producidas por la apertura o cierre de interruptores en $t = 0$.
+        </p>
+        <p>
+          La variable compleja $s = \sigma + j\omega$ representa una <strong>frecuencia generalizada</strong>. Al evaluar una señal exponencial compleja $e^{s_0 t}$ con $s_0 = \sigma_0 + j\omega_0$, la parte real $\sigma_0$ controla la tasa de decaimiento ($\sigma_0 &lt; 0$) o crecimiento ($\sigma_0 &gt; 0$), mientras que la parte imaginaria $\omega_0$ fija la frecuencia angular de oscilación. Así, la corriente directa ($\sigma_0 = 0, \omega_0 = 0$), las exponenciales puras ($\omega_0 = 0$) y las senoides permanentes ($\sigma_0 = 0$) son casos particulares de una misma representación.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE ANCHOR #1: Explorador de s = sigma + j*omega -->
+      <div class="figure-breakout chart-figure">
+        <div class="chart-header">
+          <h3 class="chart-title">Explorador interactivo de la frecuencia compleja $s_0 = \sigma_0 + j\omega_0$</h3>
+          <p class="chart-sub">Señal temporal $f(t) = e^{\sigma_0 t}\cos(\omega_0 t)\,u(t)$ ($\text{V}$) y posición de sus polos en el plano $s$, $t \in [0, 5]\text{ s}$</p>
+        </div>
+
+        <div class="controls-panel">
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="s-sigma">Parte real $\sigma_0$ ($\text{Np/s}$) <span class="control-val" id="val-sigma">-0.80</span></label>
+              <input type="range" id="s-sigma" min="-2.5" max="0.6" step="0.05" value="-0.8" oninput="updateSExplorer()">
+            </div>
+            <div class="control-group">
+              <label for="s-omega">Frecuencia $\omega_0$ ($\text{rad/s}$) <span class="control-val" id="val-omega">5.0</span></label>
+              <input type="range" id="s-omega" min="0" max="12" step="0.25" value="5.0" oninput="updateSExplorer()">
+            </div>
+          </div>
+          <div class="btn-row" role="group" aria-label="Señales canónicas de frecuencia compleja">
+            <button type="button" class="chip-btn" onclick="setSPreset(0, 0, this)">CD pura ($s_0 = 0$)</button>
+            <button type="button" class="chip-btn" onclick="setSPreset(-1.2, 0, this)">Exponencial ($s_0 = -1.2$)</button>
+            <button type="button" class="chip-btn" onclick="setSPreset(0, 6.0, this)">Senoide pura ($s_0 = \pm j6$)</button>
+            <button type="button" class="chip-btn is-active" onclick="setSPreset(-0.8, 5.0, this)">Amortiguada ($-0.8 \pm j5$)</button>
+            <button type="button" class="chip-btn" onclick="setSPreset(0.25, 4.5, this)">Creciente ($+0.25 \pm j4.5$)</button>
+          </div>
+        </div>
+
+        <div class="prose-col">
+          <p>
+            En el gráfico de la derecha, la <span class="hl-1">forma de onda real $f(t)$</span> oscila dentro de la <span class="hl-2">envolvente exponencial $\pm e^{\sigma_0 t}$</span>. Cuando $\sigma_0 &lt; 0$, los polos residen en el semiplano izquierdo y la señal converge; cuando $\sigma_0 &gt; 0$, cruzan al semiplano derecho y la amplitud crece sin límite.
+          </p>
+        </div>
+
+        <div class="split-viz">
+          <div class="viz-box" id="splane-3-2"></div>
+          <div class="viz-box" id="wave-3-2"></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Polos de $F(s)$</div>
+            <div class="figure-value" id="stat-s-poles">$-0.80 \pm j5.00$</div>
+            <div class="stat-delta" id="stat-s-region">Semiplano izquierdo (amortiguada)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Transformada $F(s)$</div>
+            <div class="figure-value" id="stat-s-laplace">$\frac{s+0.8}{(s+0.8)^2+25}$</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Envolvente en $t = 3\text{ s}$</div>
+            <div class="figure-value" id="stat-s-env">0.091</div>
+            <div class="stat-bar"><span id="bar-s-env" style="width: 9.1%"></span></div>
+          </div>
+        </div>
+        <p class="chart-source">Fuente: Definición de frecuencia compleja según Hayt, Kemmerly &amp; Durbin (Cap. 12/14) y Nilsson (Cap. 12).</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3.3 TEOREMAS DE LA TRANSFORMADA DE LAPLACE                          -->
+    <!-- =================================================================== -->
+    <section class="unit-section" id="sec-3-3">
+      <div class="prose-col">
+        <p class="kicker">3.3 · Teoremas fundamentales y pares de transformadas</p>
+        <h2>Propiedades operativas que convierten el cálculo en manipulación algebraica</h2>
+        <p>
+          En la práctica diaria del análisis de circuitos casi nunca se evalúa directamente la integral impropia ni la integral de inversión compleja. Como cada par $f(t) \leftrightarrow F(s)$ es único en la transformada unilateral, basta combinar una tabla breve de <strong>transformadas funcionales</strong> con los <strong>teoremas operacionales</strong> que traducen derivadas, integrales y desplazamientos.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE ANCHOR #2: Selector de Teoremas y Pares -->
+      <div class="figure-breakout chart-figure">
+        <div class="chart-header">
+          <h3 class="chart-title">Inspector de pares y teoremas de Laplace aplicados a circuitos</h3>
+          <p class="chart-sub">Seleccione una categoría o un par específico para inspeccionar su teorema de valor inicial/final y su comportamiento temporal</p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Filtro de tabla de Laplace" style="margin-bottom: var(--space-md);">
+          <button type="button" class="chip-btn is-active" onclick="filterLaplaceTable('all', this)">Todos (12)</button>
+          <button type="button" class="chip-btn" onclick="filterLaplaceTable('func', this)">Señales básicas</button>
+          <button type="button" class="chip-btn" onclick="filterLaplaceTable('op', this)">Teoremas operativos</button>
+        </div>
+
+        <div class="table-wrap">
+          <table class="data-table" id="laplace-table">
+            <thead>
+              <tr>
+                <th>Nombre / Operación</th>
+                <th>Dominio del tiempo $f(t)$ ($t \ge 0$)</th>
+                <th>Dominio $s$: $F(s) = \mathcal{L}\{f(t)\}$</th>
+                <th class="num">Polos / Condición</th>
+              </tr>
+            </thead>
+            <tbody id="laplace-tbody"></tbody>
+          </table>
+        </div>
+
+        <details class="aside-note">
+          <summary>Teoremas del Valor Inicial y Valor Final: verificación rápida de resultados</summary>
+          <div class="note-body">
+            <p>
+              Antes de antitransformar o después de obtener $F(s)$, se puede comprobar el comportamiento en los extremos temporales directamente desde el dominio $s$:
+            </p>
+            <div class="eq-block">
+              $$f(0^+) = \lim_{s \to \infty} s\,F(s) \qquad\text{y}\qquad f(\infty) = \lim_{s \to 0} s\,F(s)$$
+              <div class="eq-caption">El teorema del valor final es válido únicamente si todos los polos de $s\,F(s)$ se encuentran estrictamente en el semiplano izquierdo ($\operatorname{Re}(p_i) &lt; 0$). No aplica para señales senoidales puras ni respuestas inestables.</div>
+            </div>
+          </div>
+        </details>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3.4 SOLUCIÓN DE ECUACIONES DIFERENCIALES CON LAPLACE                -->
+    <!-- =================================================================== -->
+    <section class="unit-section" id="sec-3-4">
+      <div class="prose-col">
+        <p class="kicker">3.4 · Ecuaciones diferenciales con condiciones iniciales</p>
+        <h2>Resolución completa en cuatro pasos: del modelo diferencial a $i(t)$</h2>
+        <p>
+          El teorema de diferenciación en el tiempo ($\mathcal{L}\{df/dt\} = sF(s) - f(0^-)$) es la razón de ser de Laplace en circuitos: inserta la energía almacenada al instante previo a la conmutación directamente dentro de la ecuación algebraica. Examinemos el problema clásico de primer orden de Hayt, Kemmerly &amp; Durbin: un lazo $RL$ gobernado por la ecuación diferencial:
+        </p>
+        <div class="eq-block">
+          $$2\frac{di}{dt} + 4i = 3u(t), \qquad \text{con corriente inicial } i(0^-) = i_0$$
+          <div class="eq-caption">Ecuación de mallas para un inductor $L = 2\text{ H}$ en serie con $R = 4\,\Omega$ alimentado por una fuente escalón de $3\text{ V}$.</div>
+        </div>
+      </div>
+
+      <!-- INTERACTIVE ANCHOR #3: Stepper + Descomposición Natural/Forzada -->
+      <div class="figure-breakout chart-figure">
+        <div class="chart-header">
+          <h3 class="chart-title">Descomposición de la respuesta completa $i(t)$ según la corriente inicial $i(0^-)$</h3>
+          <p class="chart-sub">Corriente en amperios ($\text{A}$) para $t \in [0, 3]\text{ s}$; valor de estado estable forzado: $I_f = 0.75\text{ A}$</p>
+        </div>
+
+        <div class="controls-panel">
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="ode-i0">Corriente inicial $i(0^-)$ ($\text{A}$) <span class="control-val" id="val-ode-i0">5.00 A</span></label>
+              <input type="range" id="ode-i0" min="0" max="8" step="0.25" value="5" oninput="updateOdeLab()">
+            </div>
+            <div class="btn-row" role="group" aria-label="Valores notables de corriente inicial">
+              <button type="button" class="chip-btn" onclick="setOdeI0(0, this)">Reposo ($0\text{ A}$)</button>
+              <button type="button" class="chip-btn" onclick="setOdeI0(0.75, this)">Sin transitorio ($0.75\text{ A}$)</button>
+              <button type="button" class="chip-btn is-active" onclick="setOdeI0(5.0, this)">Caso clásico ($5.0\text{ A}$)</button>
+            </div>
+          </div>
+        </div>
+
+        <div class="stepper-list" role="tablist" aria-label="Pasos del método de Laplace">
+          <button type="button" class="step-btn is-active" onclick="selectOdeStep(0, this)">
+            <span class="step-num">Paso 1</span>
+            <span class="step-title">Plantear en tiempo</span>
+          </button>
+          <button type="button" class="step-btn" onclick="selectOdeStep(1, this)">
+            <span class="step-num">Paso 2</span>
+            <span class="step-title">Transformar a $s$</span>
+          </button>
+          <button type="button" class="step-btn" onclick="selectOdeStep(2, this)">
+            <span class="step-num">Paso 3</span>
+            <span class="step-title">Fracciones parciales</span>
+          </button>
+          <button type="button" class="step-btn" onclick="selectOdeStep(3, this)">
+            <span class="step-num">Paso 4</span>
+            <span class="step-title">Antitransformar $\mathcal{L}^{-1}$</span>
+          </button>
+        </div>
+
+        <div class="split-viz">
+          <div class="step-detail-box" id="ode-step-content"></div>
+          <div class="viz-box" id="ode-chart"></div>
+        </div>
+
+        <div class="prose-col" style="margin-top: var(--space-md);">
+          <p id="ode-prose-summary">
+            La <span class="hl-1">corriente total $i(t)$</span> parte de $5.00\text{ A}$ en $t=0^+$ y decae exponencialmente con constante de tiempo $\tau = 0.5\text{ s}$ hasta acoplarse a la <span class="hl-2">respuesta forzada constante de $0.75\text{ A}$</span>.
+          </p>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Valor inicial $i(0^+)$</div>
+            <div class="figure-value" id="stat-ode-init">5.00 A</div>
+            <div class="stat-delta">$\lim_{s\to\infty} sI(s)$</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Estado estable $i(\infty)$</div>
+            <div class="figure-value">0.75 A</div>
+            <div class="stat-delta is-blue">$\lim_{s\to 0} sI(s)$ (forzada)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Amplitud transitoria</div>
+            <div class="figure-value" id="stat-ode-trans">+4.25 A</div>
+            <div class="stat-delta" id="stat-ode-tau">Constante $\tau = 0.50\text{ s}$</div>
+          </div>
+        </div>
+        <p class="chart-source">Fuente: Problema resuelto de ecuación diferencial RL en Hayt, Kemmerly &amp; Durbin (Cap. 14 / 19).</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3.5 Y 3.6 TRANSFORMACIÓN Y ANÁLISIS DIRECTO DE CIRCUITOS EN DOMINIO s -->
+    <!-- =================================================================== -->
+    <section class="unit-section" id="sec-3-5">
+      <div class="prose-col">
+        <p class="kicker">3.5 y 3.6 · Modelos operacionales y análisis directo</p>
+        <h2>Cómo transformar el circuito completo al dominio $s$ sin pasar por ecuaciones diferenciales</h2>
+        <p>
+          Aunque transformar ecuaciones diferenciales siempre funciona, existe un atajo mucho más poderoso: reemplazar directamente cada resistencia, bobina y condensador por su <strong>circuito equivalente en el dominio $s$</strong>. De ese modo, las condiciones iniciales se modelan como fuentes independientes ideales y el circuito transformado se resuelve mediante análisis de mallas, nodos, Thévenin o divisores de tensión, exactamente igual que un circuito resistivo de corriente continua.
+        </p>
+      </div>
+
+      <!-- Toggle Time vs S-domain element models -->
+      <div class="figure-breakout chart-figure" id="sec-3-6">
+        <div class="chart-header">
+          <h3 class="chart-title">Modelos equivalentes de elementos pasivos con condiciones iniciales</h3>
+          <p class="chart-sub">Alterne entre la representación temporal y las dos formas operacionales equivalentes en el dominio $s$ (serie o paralelo)</p>
+        </div>
+
+        <div class="btn-row" role="group" aria-label="Vista de modelos de elementos" style="margin-bottom: var(--space-md);">
+          <button type="button" class="chip-btn" onclick="setElementMode('time', this)">Dominio del tiempo ($t$)</button>
+          <button type="button" class="chip-btn is-active" onclick="setElementMode('s-series', this)">Dominio $s$ — Equivalente Thévenin (fuente de tensión)</button>
+          <button type="button" class="chip-btn" onclick="setElementMode('s-parallel', this)">Dominio $s$ — Equivalente Norton (fuente de corriente)</button>
+        </div>
+
+        <div class="element-grid" id="element-cards"></div>
+      </div>
+
+      <!-- INTERACTIVE ANCHOR #4: Circuitos resueltos en el dominio s -->
+      <div class="figure-breakout chart-figure">
+        <div class="chart-header">
+          <h3 class="chart-title">Laboratorio interactivo: análisis directo en el dominio de Laplace</h3>
+          <p class="chart-sub">Compare la red transformada en $s$ con la respuesta temporal completa al modificar parámetros y condiciones iniciales</p>
+        </div>
+
+        <div class="controls-panel">
+          <div class="btn-row" role="group" aria-label="Seleccionar circuito de estudio" style="margin-bottom: var(--space-md); margin-top: 0;">
+            <button type="button" class="chip-btn is-active" onclick="selectCircuitPreset('rl-schaum', this)">Circuito A · Serie RL con $i(0^-)$ (Schaum Ej. 16.1)</button>
+            <button type="button" class="chip-btn" onclick="selectCircuitPreset('rlc-series', this)">Circuito B · Serie RLC con $i_L(0^-)$ y $v_C(0^-)$</button>
+          </div>
+
+          <div class="controls-row" id="circuit-controls-rl">
+            <div class="control-group">
+              <label for="rl-vs">Fuente escalón $V_s$ ($\text{V}$) <span class="control-val" id="val-rl-vs">50 V</span></label>
+              <input type="range" id="rl-vs" min="10" max="100" step="5" value="50" oninput="updateCircuitLab()">
+            </div>
+            <div class="control-group">
+              <label for="rl-r">Resistencia $R$ ($\Omega$) <span class="control-val" id="val-rl-r">5.0 Ω</span></label>
+              <input type="range" id="rl-r" min="1" max="15" step="0.5" value="5" oninput="updateCircuitLab()">
+            </div>
+            <div class="control-group">
+              <label for="rl-l">Inductancia $L$ ($\text{mH}$) <span class="control-val" id="val-rl-l">2.5 mH</span></label>
+              <input type="range" id="rl-l" min="0.5" max="10" step="0.5" value="2.5" oninput="updateCircuitLab()">
+            </div>
+            <div class="control-group">
+              <label for="rl-i0">Corriente inicial $i_L(0^-)$ ($\text{A}$) <span class="control-val" id="val-rl-i0">2.0 A</span></label>
+              <input type="range" id="rl-i0" min="-4" max="12" step="0.5" value="2" oninput="updateCircuitLab()">
+            </div>
+          </div>
+
+          <div class="controls-row" id="circuit-controls-rlc" style="display: none;">
+            <div class="control-group">
+              <label for="rlc-vs">Fuente escalón $V_s$ ($\text{V}$) <span class="control-val" id="val-rlc-vs">12 V</span></label>
+              <input type="range" id="rlc-vs" min="0" max="24" step="1" value="12" oninput="updateCircuitLab()">
+            </div>
+            <div class="control-group">
+              <label for="rlc-r">Resistencia $R$ ($\Omega$) <span class="control-val" id="val-rlc-r">2.0 Ω</span></label>
+              <input type="range" id="rlc-r" min="0.5" max="10" step="0.5" value="2" oninput="updateCircuitLab()">
+            </div>
+            <div class="control-group">
+              <label for="rlc-v0">Tensión inicial $v_C(0^-)$ ($\text{V}$) <span class="control-val" id="val-rlc-v0">4.0 V</span></label>
+              <input type="range" id="rlc-v0" min="-6" max="18" step="1" value="4" oninput="updateCircuitLab()">
+            </div>
+            <div class="control-group">
+              <label for="rlc-i0">Corriente inicial $i_L(0^-)$ ($\text{A}$) <span class="control-val" id="val-rlc-i0">0.0 A</span></label>
+              <input type="range" id="rlc-i0" min="-5" max="5" step="0.5" value="0" oninput="updateCircuitLab()">
+            </div>
+          </div>
+        </div>
+
+        <div class="split-viz">
+          <div class="viz-box" id="circuit-s-schematic"></div>
+          <div class="viz-box" id="circuit-time-plot"></div>
+        </div>
+
+        <div class="eq-block" id="circuit-algebra-box" style="max-width: 100%; margin-top: var(--space-md);"></div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Polo(s) del circuito</div>
+            <div class="figure-value" id="stat-circ-poles">$s = -2000$</div>
+            <div class="stat-delta" id="stat-circ-regime">Respuesta de 1.er orden</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Condición inicial en $t=0^+$</div>
+            <div class="figure-value" id="stat-circ-init">2.00 A</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Valor final en $t\to\infty$</div>
+            <div class="figure-value" id="stat-circ-final">10.00 A</div>
+          </div>
+        </div>
+        <p class="chart-source">Fuente: Schaum Circuitos Eléctricos (Ej. 16.1) y modelos en dominio $s$ de Nilsson (Cap. 13) y Dorf (Cap. 14).</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3.7 FUNCIONES DE TRANSFERENCIA                                      -->
+    <!-- =================================================================== -->
+    <section class="unit-section" id="sec-3-7">
+      <div class="prose-col">
+        <p class="kicker">3.7 · Funciones de transferencia, polos y ceros</p>
+        <h2>$H(s)$ describe el circuito entero a partir de su relación entrada-salida</h2>
+        <p>
+          Cuando todas las condiciones iniciales de una red lineal invariante en el tiempo son <strong>nulas</strong> (circuito en estado cero), la relación entre la transformada de Laplace de la señal de salida $Y(s)$ y la de la señal de entrada $X(s)$ define la <strong>función de transferencia</strong> o función de red:
+        </p>
+        <div class="eq-block">
+          $$H(s) = \frac{Y(s)}{X(s)}\Bigg|_{\text{CI}=0} = \frac{N(s)}{D(s)} = K\,\frac{(s - z_1)(s - z_2)\cdots(s - z_m)}{(s - p_1)(s - p_2)\cdots(s - p_n)}$$
+          <div class="eq-caption">Forma factorizada en frecuencias críticas: ceros $z_i$ (raíces del numerador $N(s)$) y polos $p_i$ (raíces del denominador $D(s)$).</div>
+        </div>
+        <p>
+          La función $H(s)$ puede representar una ganancia adimensional de tensión ($V_o/V_i$) o corriente ($I_o/I_i$), una transimpedancia ($V_o/I_i$, en $\Omega$) o una transadmitancia ($I_o/V_i$, en $\text{S}$). Sus <strong>ceros ($z_i$)</strong> señalan las frecuencias complejas que el circuito bloquea o anula en la salida, mientras que sus <strong>polos ($p_i$)</strong> corresponden a las <strong>frecuencias naturales propias del sistema</strong>: determinan la forma de la respuesta transitoria y garantizan estabilidad cuando permanecen en el semiplano izquierdo.
+        </p>
+        <p>
+          Además, si la entrada es un impulso unitario $x(t) = \delta(t)$ cuya transformada es $X(s) = 1$, entonces $Y(s) = H(s)$ y la antitransformada $\mathcal{L}^{-1}[H(s)] = h(t)$ constituye la <strong>respuesta al impulso</strong>. Para cualquier entrada senoidal de frecuencia $\omega$, basta evaluar $s = j\omega$ en $H(j\omega)$ para obtener directamente la ganancia $|H(j\omega)|$ y el desfase $\angle H(j\omega)$.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE ANCHOR #5: Constructor de Funciones de Transferencia -->
+      <div class="figure-breakout chart-figure">
+        <div class="chart-header">
+          <h3 class="chart-title">Constructor de funciones de transferencia por topología</h3>
+          <p class="chart-sub">Seleccione un circuito pasivo para deducir $H(s)$ por divisor de impedancias y comparar su respuesta al impulso $h(t)$ y respuesta en frecuencia $|H(j\omega)|$</p>
+        </div>
+
+        <div class="controls-panel">
+          <div class="btn-row" role="group" aria-label="Seleccionar topología de filtro" style="margin-top: 0;">
+            <button type="button" class="chip-btn is-active" onclick="selectTfTopology('rc-lp', this)">1. Pasabajas RC ($V_C / V_i$)</button>
+            <button type="button" class="chip-btn" onclick="selectTfTopology('rl-hp', this)">2. Pasaaltas RL ($V_L / V_i$)</button>
+            <button type="button" class="chip-btn" onclick="selectTfTopology('rlc-bp', this)">3. Pasabanda RLC ($V_R / V_i$)</button>
+          </div>
+          <div class="controls-row" style="margin-top: var(--space-md);">
+            <div class="control-group">
+              <label for="tf-param">Frecuencia característica / corte $\omega_0$ ($\text{rad/s}$) <span class="control-val" id="val-tf-param">4.0 rad/s</span></label>
+              <input type="range" id="tf-param" min="1" max="10" step="0.5" value="4" oninput="updateTfLab()">
+            </div>
+            <div class="control-group" id="tf-q-wrap" style="display: none;">
+              <label for="tf-q">Factor de calidad $Q$ <span class="control-val" id="val-tf-q">2.0</span></label>
+              <input type="range" id="tf-q" min="0.5" max="6" step="0.25" value="2" oninput="updateTfLab()">
+            </div>
+          </div>
+        </div>
+
+        <div class="eq-block" id="tf-formula-box" style="max-width: 100%;"></div>
+
+        <div class="equal-viz">
+          <div class="viz-box" id="tf-impulse-plot"></div>
+          <div class="viz-box" id="tf-freq-plot"></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Ceros de $H(s)$</div>
+            <div class="figure-value" id="stat-tf-zeros">Ninguno (finito)</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Polos de $H(s)$</div>
+            <div class="figure-value" id="stat-tf-poles">$p_1 = -4.0$</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Comportamiento selectivo</div>
+            <div class="figure-value" id="stat-tf-role">Atenúa alta frecuencia</div>
+          </div>
+        </div>
+        <p class="chart-source">Fuente: Construcción de $H(s)$ y respuesta en frecuencia según Irwin (Cap. 13), Nilsson (Cap. 13-14) y Dorf (Cap. 16).</p>
+      </div>
+    </section>
+
+    <!-- =================================================================== -->
+    <!-- 3.8 ECUACIÓN DE 2º GRADO EN EL DENOMINADOR DE H(s)                  -->
+    <!-- =================================================================== -->
+    <section class="unit-section" id="sec-3-8">
+      <div class="prose-col">
+        <p class="kicker">3.8 · Dinámica de segundo orden</p>
+        <h2>Qué significa la ecuación cuadrática $s^2 + 2\zeta\omega_0 s + \omega_0^2 = 0$ en el denominador</h2>
+        <p>
+          Cuando un circuito contiene dos elementos almacenadores de energía independientes (por ejemplo, una red $RLC$), el denominador $D(s)$ de su función de transferencia es un polinomio de segundo grado cuya ecuación característica adopta la forma canónica:
+        </p>
+        <div class="eq-block">
+          $$D(s) = s^2 + 2\zeta\omega_0\,s + \omega_0^2 = 0 \quad\implies\quad s_{1,2} = -\zeta\omega_0 \pm \omega_0\sqrt{\zeta^2 - 1}$$
+          <div class="eq-caption">Donde $\omega_0 = \frac{1}{\sqrt{LC}}$ es la frecuencia natural no amortiguada ($\text{rad/s}$) y $\zeta = \frac{\alpha}{\omega_0}$ es el coeficiente o razón de amortiguamiento (adimensional).</div>
+        </div>
+        <p>
+          La magnitud de $\zeta$ —y por consiguiente el discriminante $\zeta^2 - 1$— decide dónde caen las raíces $s_1$ y $s_2$ en el plano $s$, gobernando por completo si el circuito oscila, responde de forma suave sin rebasar el valor final o se vuelve inestable.
+        </p>
+      </div>
+
+      <!-- INTERACTIVE ANCHOR #6: Explorador de 2do Orden -->
+      <div class="figure-breakout chart-figure">
+        <div class="chart-header">
+          <h3 class="chart-title">Mapa de polos $s_{1,2}$ y respuesta al escalón de segundo orden $H(s) = \frac{\omega_0^2}{s^2 + 2\zeta\omega_0 s + \omega_0^2}$</h3>
+          <p class="chart-sub">Trayectoria de raíces en el plano $s$ y evolución temporal $y(t)$ ($\text{V}$) comparada contra la referencia críticamente amortiguada ($\zeta = 1$)</p>
+        </div>
+
+        <div class="controls-panel">
+          <div class="controls-row">
+            <div class="control-group">
+              <label for="sec-zeta">Amortiguamiento $\zeta$ <span class="control-val" id="val-sec-zeta">0.35</span></label>
+              <input type="range" id="sec-zeta" min="-0.2" max="2.0" step="0.05" value="0.35" oninput="updateSecondOrderLab()">
+            </div>
+            <div class="control-group">
+              <label for="sec-wn">Frecuencia natural $\omega_0$ ($\text{rad/s}$) <span class="control-val" id="val-sec-wn">4.0 rad/s</span></label>
+              <input type="range" id="sec-wn" min="1" max="8" step="0.5" value="4" oninput="updateSecondOrderLab()">
+            </div>
+          </div>
+          <div class="btn-row" role="group" aria-label="Regímenes de segundo orden">
+            <button type="button" class="chip-btn" onclick="setSecondPreset(1.6, 4, this)">Sobreamortiguado ($\zeta = 1.6$)</button>
+            <button type="button" class="chip-btn" onclick="setSecondPreset(1.0, 4, this)">Crítico ($\zeta = 1.0$)</button>
+            <button type="button" class="chip-btn is-active" onclick="setSecondPreset(0.35, 4, this)">Subamortiguado ($\zeta = 0.35$)</button>
+            <button type="button" class="chip-btn" onclick="setSecondPreset(0, 4, this)">Sin amortiguamiento ($\zeta = 0$)</button>
+            <button type="button" class="chip-btn" onclick="setSecondPreset(-0.15, 4, this)">Inestable ($\zeta = -0.15$)</button>
+          </div>
+        </div>
+
+        <div class="prose-col">
+          <p id="sec-prose-note">
+            Para $\zeta = 0.35$, los polos forman un par complejo conjugado en el semiplano izquierdo: la <span class="hl-1">respuesta al escalón $y(t)$</span> oscila a la frecuencia amortiguada $\omega_d$ antes de estabilizarse en $1.00\text{ V}$, superando con rapidez a la <span class="hl-2">curva crítica de referencia ($\zeta = 1$)</span>.
+          </p>
+        </div>
+
+        <div class="split-viz">
+          <div class="viz-box" id="sec-splane"></div>
+          <div class="viz-box" id="sec-step-plot"></div>
+        </div>
+
+        <div class="stat-row">
+          <div class="stat">
+            <div class="stat-label">Régimen transitorio</div>
+            <div class="figure-value" id="stat-sec-regime">Subamortiguado</div>
+            <div class="stat-delta" id="stat-sec-cond">$0 &lt; \zeta &lt; 1$</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Polos $s_1, s_2$</div>
+            <div class="figure-value" id="stat-sec-poles">$-1.40 \pm j3.75$</div>
+            <div class="stat-delta" id="stat-sec-wd">$\omega_d = 3.75\text{ rad/s}$</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Sobreimpulso máximo $M_p$</div>
+            <div class="figure-value" id="stat-sec-mp">30.9 %</div>
+            <div class="stat-bar"><span id="bar-sec-mp" style="width: 30.9%"></span></div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Establecimiento $t_s$ ($2\%$)</div>
+            <div class="figure-value" id="stat-sec-ts">2.86 s</div>
+            <div class="stat-delta is-blue">$\approx 4 / (\zeta\omega_0)$</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Summary Regime Comparison Table -->
+      <div class="figure-breakout">
+        <div class="table-wrap">
+          <table class="data-table">
+            <thead>
+              <tr>
+                <th>Régimen</th>
+                <th>Condición en $\zeta$</th>
+                <th>Raíces $s_1, s_2$ de $D(s)$</th>
+                <th>Forma de la respuesta natural $y_n(t)$</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Sobreamortiguado</strong></td>
+                <td class="mono-cell">$\zeta &gt; 1$ ($\alpha &gt; \omega_0$)</td>
+                <td>Reales, negativas y distintas ($s_1 \ne s_2 &lt; 0$)</td>
+                <td class="mono-cell">$A_1 e^{s_1 t} + A_2 e^{s_2 t}$ (sin oscilación, lento)</td>
+              </tr>
+              <tr>
+                <td><strong>Críticamente amortiguado</strong></td>
+                <td class="mono-cell">$\zeta = 1$ ($\alpha = \omega_0$)</td>
+                <td>Real doble negativa ($s_1 = s_2 = -\omega_0$)</td>
+                <td class="mono-cell">$(B_1 + B_2 t)e^{-\omega_0 t}$ (más rápido sin sobreimpulso)</td>
+              </tr>
+              <tr>
+                <td><strong>Subamortiguado</strong></td>
+                <td class="mono-cell">$0 &lt; \zeta &lt; 1$ ($\alpha &lt; \omega_0$)</td>
+                <td>Complejas conjugadas en semiplano izquierdo ($-\alpha \pm j\omega_d$)</td>
+                <td class="mono-cell">$e^{-\alpha t}(B_1\cos\omega_d t + B_2\operatorname{sen}\omega_d t)$ (oscilatoria amortiguada)</td>
+              </tr>
+              <tr>
+                <td><strong>Sin amortiguamiento</strong></td>
+                <td class="mono-cell">$\zeta = 0$ ($\alpha = 0$)</td>
+                <td>Imaginarias puras ($\pm j\omega_0$)</td>
+                <td class="mono-cell">$B_1\cos\omega_0 t + B_2\operatorname{sen}\omega_0 t$ (oscilación sostenida)</td>
+              </tr>
+              <tr>
+                <td><strong>Inestable</strong></td>
+                <td class="mono-cell">$\zeta &lt; 0$ ($\alpha &lt; 0$)</td>
+                <td>En semiplano derecho ($\operatorname{Re}(s) &gt; 0$)</td>
+                <td class="mono-cell">Exponencial creciente sin cota (circuitos activos)</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- SOURCES FOOTER -->
+    <footer class="sources-footer">
+      <strong>Fuentes bibliográficas base:</strong> J. A. Edminister, <em>Circuitos Eléctricos</em> (Serie Schaum, Cap. 16); J. D. Irwin, <em>Análisis Básico de Circuitos en Ingeniería</em> (Caps. 13, 15 y 16); W. H. Hayt, J. E. Kemmerly y S. M. Durbin, <em>Análisis de Circuitos en Ingeniería</em> (Caps. 12–15 y 19); J. W. Nilsson y S. A. Riedel, <em>Circuitos Eléctricos</em> (Caps. 8, 12, 13 y 14); R. C. Dorf y J. A. Svoboda, <em>Circuitos Eléctricos</em> (Cap. 14 y 16); J. Fraile Mora, <em>Circuitos Eléctricos</em> (Cap. 4 y Apéndice 2); C. M. Close, <em>Análisis de Circuitos Lineales</em> (Caps. 6 y 10).
+    </footer>
+
+  </main>
+
+  <script>
+    /* ======================================================================
+       HELPERS (Defensive JS: backticks, null guards, hoisted functions)
+    ====================================================================== */
+    function renderTex(el, tex, displayMode) {
+      if (!el) return;
+      if (window.katex && typeof window.katex.render === 'function') {
+        try {
+          window.katex.render(tex, el, { throwOnError: false, displayMode: !!displayMode });
+          return;
+        } catch (e) {
+          /* fallback below */
+        }
+      }
+      el.textContent = tex;
+    }
+
+    function fmtNum(val, dec) {
+      var d = typeof dec === 'number' ? dec : 2;
+      var num = Number(val);
+      if (Math.abs(num) < Math.pow(10, -d - 1)) num = 0;
+      return num.toFixed(d);
+    }
+
+    /* ======================================================================
+       SECTION 3.2: COMPLEX FREQUENCY EXPLORER
+    ====================================================================== */
+    function setSPreset(sigma, omega, btn) {
+      var sEl = document.getElementById('s-sigma');
+      var wEl = document.getElementById('s-omega');
+      if (sEl) sEl.value = sigma;
+      if (wEl) wEl.value = omega;
+      if (btn && btn.parentElement) {
+        var siblings = btn.parentElement.querySelectorAll('.chip-btn');
+        for (var i = 0; i < siblings.length; i++) siblings[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      updateSExplorer();
+    }
+
+    function updateSExplorer() {
+      var sEl = document.getElementById('s-sigma');
+      var wEl = document.getElementById('s-omega');
+      if (!sEl || !wEl) return;
+
+      var sigma = parseFloat(sEl.value);
+      var omega = parseFloat(wEl.value);
+
+      var valS = document.getElementById('val-sigma');
+      var valW = document.getElementById('val-omega');
+      if (valS) valS.textContent = fmtNum(sigma, 2);
+      if (valW) valW.textContent = fmtNum(omega, 2);
+
+      drawSPlane32(sigma, omega);
+      drawWave32(sigma, omega);
+
+      var polesEl = document.getElementById('stat-s-poles');
+      var regEl = document.getElementById('stat-s-region');
+      var lapEl = document.getElementById('stat-s-laplace');
+      var envEl = document.getElementById('stat-s-env');
+      var barEl = document.getElementById('bar-s-env');
+
+      if (polesEl) {
+        if (omega === 0) {
+          renderTex(polesEl, `s_0 = ${fmtNum(sigma, 2)}`);
+        } else {
+          renderTex(polesEl, `${fmtNum(sigma, 2)} \\pm j${fmtNum(omega, 2)}`);
+        }
+      }
+
+      if (regEl) {
+        if (sigma < -0.02) {
+          regEl.textContent = `Semiplano izquierdo (amortiguada)`;
+          regEl.className = `stat-delta is-ok`;
+        } else if (sigma > 0.02) {
+          regEl.textContent = `Semiplano derecho (inestable)`;
+          regEl.className = `stat-delta`;
+        } else {
+          regEl.textContent = `Eje imaginario jω (sostenida)`;
+          regEl.className = `stat-delta is-blue`;
+        }
+      }
+
+      if (lapEl) {
+        var sShift = sigma === 0 ? `s` : (sigma < 0 ? `s + ${fmtNum(-sigma, 2)}` : `s - ${fmtNum(sigma, 2)}`);
+        if (omega === 0) {
+          renderTex(lapEl, `\\frac{1}{${sShift}}`);
+        } else {
+          var w2 = fmtNum(omega * omega, 1);
+          renderTex(lapEl, `\\frac{${sShift}}{(${sShift})^2 + ${w2}}`);
+        }
+      }
+
+      var env3 = Math.exp(sigma * 3);
+      if (envEl) envEl.textContent = env3 > 99 ? `> 99` : fmtNum(env3, 3);
+      if (barEl) {
+        var pct = Math.min(100, Math.max(0, env3 * 100));
+        barEl.style.width = `${pct.toFixed(1)}%`;
+      }
+    }
+
+    function drawSPlane32(sigma, omega) {
+      var box = document.getElementById('splane-3-2');
+      if (!box) return;
+
+      var W = 340, H = 280;
+      var pad = { l: 38, r: 22, t: 28, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var sMin = -3.0, sMax = 1.2;
+      var wMin = -13, wMax = 13;
+
+      function xOf(s) { return pad.l + ((s - sMin) / (sMax - sMin)) * pw; }
+      function yOf(w) { return pad.t + ((wMax - w) / (wMax - wMin)) * ph; }
+
+      var xZero = xOf(0);
+      var yZero = yOf(0);
+      var px = xOf(sigma);
+      var py1 = yOf(omega);
+      var py2 = yOf(-omega);
+
+      var svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plano complejo s mostrando ubicación del polo">
+        <rect x="${xZero.toFixed(1)}" y="${pad.t}" width="${(xOf(sMax) - xZero).toFixed(1)}" height="${ph}" fill="var(--surface-container-low)"/>
+        <line x1="${pad.l}" y1="${yOf(10).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(10).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(5).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(5).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(-5).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(-5).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(-10).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(-10).toFixed(1)}" class="gridline"/>
+        <line x1="${xOf(-2).toFixed(1)}" y1="${pad.t}" x2="${xOf(-2).toFixed(1)}" y2="${H - pad.b}" class="gridline"/>
+        <line x1="${xOf(-1).toFixed(1)}" y1="${pad.t}" x2="${xOf(-1).toFixed(1)}" y2="${H - pad.b}" class="gridline"/>
+
+        <line x1="${pad.l}" y1="${yZero.toFixed(1)}" x2="${W - pad.r}" y2="${yZero.toFixed(1)}" class="baseline"/>
+        <line x1="${xZero.toFixed(1)}" y1="${pad.t}" x2="${xZero.toFixed(1)}" y2="${H - pad.b}" class="baseline"/>
+
+        <text x="${W - pad.r}" y="${(yZero - 6).toFixed(1)}" text-anchor="end" class="label-axis">σ (Np/s)</text>
+        <text x="${(xZero + 6).toFixed(1)}" y="${pad.t + 10}" class="label-axis">jω (rad/s)</text>
+        <text x="${xOf(-2.9).toFixed(1)}" y="${pad.t + 14}" class="label-axis">Semiplano izq. (estable)</text>
+        <text x="${(xZero + 6).toFixed(1)}" y="${H - pad.b - 6}" class="label-axis">Inestable</text>
+        <text x="${xOf(-2).toFixed(1)}" y="${(yZero + 14).toFixed(1)}" text-anchor="middle" class="label-axis">-2</text>
+        <text x="${xOf(-1).toFixed(1)}" y="${(yZero + 14).toFixed(1)}" text-anchor="middle" class="label-axis">-1</text>
+        <text x="${(xZero - 6).toFixed(1)}" y="${(yOf(10) + 4).toFixed(1)}" text-anchor="end" class="label-axis">+j10</text>
+        <text x="${(xZero - 6).toFixed(1)}" y="${(yOf(-10) + 4).toFixed(1)}" text-anchor="end" class="label-axis">-j10</text>
+
+        <line x1="${px.toFixed(1)}" y1="${py1.toFixed(1)}" x2="${px.toFixed(1)}" y2="${py2.toFixed(1)}" stroke="var(--data-2)" stroke-width="1.2" stroke-dasharray="3 3"/>
+        <g transform="translate(${px.toFixed(1)}, ${py1.toFixed(1)})">
+          <line x1="-6" y1="-6" x2="6" y2="6" stroke="var(--data-1)" stroke-width="2.6"/>
+          <line x1="-6" y1="6" x2="6" y2="-6" stroke="var(--data-1)" stroke-width="2.6"/>
+        </g>`;
+
+      if (omega > 0) {
+        svg += `<g transform="translate(${px.toFixed(1)}, ${py2.toFixed(1)})">
+          <line x1="-6" y1="-6" x2="6" y2="6" stroke="var(--data-1)" stroke-width="2.6"/>
+          <line x1="-6" y1="6" x2="6" y2="-6" stroke="var(--data-1)" stroke-width="2.6"/>
+        </g>`;
+      }
+
+      var lblX = sigma > -0.6 ? px - 10 : px + 10;
+      var anchor = sigma > -0.6 ? `end` : `start`;
+      var lblTxt = omega === 0 ? `s=${fmtNum(sigma,1)}` : `${fmtNum(sigma,1)}+j${fmtNum(omega,1)}`;
+      svg += `<text x="${lblX.toFixed(1)}" y="${(py1 - 10).toFixed(1)}" text-anchor="${anchor}" class="label-story">${lblTxt}</text>`;
+      svg += `</svg>`;
+      box.innerHTML = svg;
+    }
+
+    function drawWave32(sigma, omega) {
+      var box = document.getElementById('wave-3-2');
+      if (!box) return;
+
+      var W = 500, H = 280;
+      var pad = { l: 42, r: 78, t: 26, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var tMax = 5.0;
+      var yMin = -2.2, yMax = 2.2;
+
+      function xOf(t) { return pad.l + (t / tMax) * pw; }
+      function yOf(y) { return pad.t + ((yMax - y) / (yMax - yMin)) * ph; }
+
+      var ptsWave = [];
+      var ptsEnvTop = [];
+      var ptsEnvBot = [];
+      var N = 220;
+      var lastY = 0;
+
+      for (var i = 0; i <= N; i++) {
+        var t = (i / N) * tMax;
+        var env = Math.exp(sigma * t);
+        var val = env * Math.cos(omega * t);
+        ptsWave.push(`${xOf(t).toFixed(1)},${yOf(val).toFixed(1)}`);
+        ptsEnvTop.push(`${xOf(t).toFixed(1)},${yOf(env).toFixed(1)}`);
+        ptsEnvBot.push(`${xOf(t).toFixed(1)},${yOf(-env).toFixed(1)}`);
+        if (i === N) lastY = val;
+      }
+
+      var clampedEndY = Math.max(yMin + 0.15, Math.min(yMax - 0.15, lastY));
+      var endX = xOf(tMax);
+      var endY = yOf(clampedEndY);
+
+      var svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Gráfica temporal de f(t) = e^(σt) cos(ωt)">
+        <defs>
+          <clipPath id="clip-wave-32">
+            <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}"/>
+          </clipPath>
+        </defs>
+        <line x1="${pad.l}" y1="${yOf(2).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(2).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(1).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(1).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(-1).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(-1).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(-2).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(-2).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(0).toFixed(1)}" class="baseline"/>
+
+        <text x="${pad.l - 6}" y="${(yOf(2) + 4).toFixed(1)}" text-anchor="end" class="label-axis">+2</text>
+        <text x="${pad.l - 6}" y="${(yOf(1) + 4).toFixed(1)}" text-anchor="end" class="label-axis">+1</text>
+        <text x="${pad.l - 6}" y="${(yOf(0) + 4).toFixed(1)}" text-anchor="end" class="label-axis">0</text>
+        <text x="${pad.l - 6}" y="${(yOf(-1) + 4).toFixed(1)}" text-anchor="end" class="label-axis">-1</text>
+        <text x="${pad.l - 6}" y="${(yOf(-2) + 4).toFixed(1)}" text-anchor="end" class="label-axis">-2</text>
+
+        <text x="${xOf(0).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">0 s</text>
+        <text x="${xOf(2.5).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">2.5 s</text>
+        <text x="${xOf(5).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">5.0 s</text>
+
+        <g clip-path="url(#clip-wave-32)">
+          <polyline points="${ptsEnvTop.join(' ')}" class="series-compare" stroke-dasharray="4 3"/>
+          <polyline points="${ptsEnvBot.join(' ')}" class="series-compare" stroke-dasharray="4 3"/>
+          <polyline points="${ptsWave.join(' ')}" class="series-story"/>
+        </g>
+
+        <circle cx="${endX.toFixed(1)}" cy="${endY.toFixed(1)}" r="4" class="series-story-end"/>
+        <text x="${(endX + 8).toFixed(1)}" y="${(endY + 4).toFixed(1)}" class="label-story">f(t)</text>
+        <text x="${(endX + 8).toFixed(1)}" y="${(yOf(Math.min(2.0, Math.exp(sigma * tMax))) + 4).toFixed(1)}" class="label-compare">±e^(σt)</text>
+      </svg>`;
+      box.innerHTML = svg;
+    }
+
+    /* ======================================================================
+       SECTION 3.3: LAPLACE PAIRS & THEOREMS TABLE
+    ====================================================================== */
+    var laplaceRows = [
+      { cat: `func`, name: `Impulso unitario`, ft: `\\delta(t)`, fs: `1`, note: `Sin polos finitos; energía instantánea en t = 0` },
+      { cat: `func`, name: `Escalón unitario`, ft: `u(t)`, fs: `\\frac{1}{s}`, note: `Polo simple en s = 0` },
+      { cat: `func`, name: `Rampa unitaria`, ft: `t\\,u(t)`, fs: `\\frac{1}{s^2}`, note: `Polo doble en s = 0` },
+      { cat: `func`, name: `Exponencial decreciente`, ft: `e^{-at}u(t)`, fs: `\\frac{1}{s+a}`, note: `Polo real en s = -a` },
+      { cat: `func`, name: `Exponencial por tiempo`, ft: `t\\,e^{-at}u(t)`, fs: `\\frac{1}{(s+a)^2}`, note: `Polo real doble en s = -a (amort. crítico)` },
+      { cat: `func`, name: `Senoide / Cosenoide`, ft: `\\cos(\\omega t)\\,u(t)`, fs: `\\frac{s}{s^2+\\omega^2}`, note: `Cero en s = 0; polos en \\pm j\\omega` },
+      { cat: `func`, name: `Coseno amortiguado`, ft: `e^{-at}\\cos(\\omega t)\\,u(t)`, fs: `\\frac{s+a}{(s+a)^2+\\omega^2}`, note: `Polos conjugados -a \\pm j\\omega` },
+      { cat: `op`, name: `Linealidad`, ft: `k_1 f_1(t) + k_2 f_2(t)`, fs: `k_1 F_1(s) + k_2 F_2(s)`, note: `Base del principio de superposición` },
+      { cat: `op`, name: `Primera derivada`, ft: `\\frac{df(t)}{dt}`, fs: `sF(s) - f(0^-)`, note: `Introduce la condición inicial en bobina/capacitor` },
+      { cat: `op`, name: `Segunda derivada`, ft: `\\frac{d^2 f(t)}{dt^2}`, fs: `s^2 F(s) - s f(0^-) - f'(0^-)`, note: `Circuitos RLC de 2.º orden` },
+      { cat: `op`, name: `Integración`, ft: `\\int_{0^-}^{t} f(\\tau)\\,d\\tau`, fs: `\\frac{F(s)}{s}`, note: `Tensión en condensador o flujo` },
+      { cat: `op`, name: `Desplazamiento en tiempo`, ft: `f(t-a)u(t-a),\\;a\\ge 0`, fs: `e^{-as}F(s)`, note: `Modelado de pulsos y retardos` }
+    ];
+
+    function filterLaplaceTable(cat, btn) {
+      if (btn && btn.parentElement) {
+        var btns = btn.parentElement.querySelectorAll('.chip-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      renderLaplaceTable(cat);
+    }
+
+    function renderLaplaceTable(cat) {
+      var tbody = document.getElementById('laplace-tbody');
+      if (!tbody) return;
+      var html = ``;
+      for (var i = 0; i < laplaceRows.length; i++) {
+        var r = laplaceRows[i];
+        if (cat !== `all` && r.cat !== cat) continue;
+        html += `<tr>
+          <td><strong>${r.name}</strong></td>
+          <td class="k-cell" data-tex="${r.ft}">$${r.ft}$</td>
+          <td class="k-cell" data-tex="${r.fs}">$${r.fs}$</td>
+          <td class="num" style="color: var(--on-surface-variant);">${r.note}</td>
+        </tr>`;
+      }
+      tbody.innerHTML = html;
+      var cells = tbody.querySelectorAll('.k-cell');
+      for (var j = 0; j < cells.length; j++) {
+        renderTex(cells[j], cells[j].getAttribute('data-tex'), false);
+      }
+    }
+
+    /* ======================================================================
+       SECTION 3.4: DIFFERENTIAL EQUATION STEPPER & PLOT
+    ====================================================================== */
+    var currentOdeStep = 0;
+
+    function setOdeI0(val, btn) {
+      var slider = document.getElementById('ode-i0');
+      if (slider) slider.value = val;
+      if (btn && btn.parentElement) {
+        var btns = btn.parentElement.querySelectorAll('.chip-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      updateOdeLab();
+    }
+
+    function selectOdeStep(stepIdx, btn) {
+      currentOdeStep = stepIdx;
+      if (btn && btn.parentElement) {
+        var btns = btn.parentElement.querySelectorAll('.step-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      renderOdeStepText();
+    }
+
+    function updateOdeLab() {
+      var slider = document.getElementById('ode-i0');
+      if (!slider) return;
+      var i0 = parseFloat(slider.value);
+      var lbl = document.getElementById('val-ode-i0');
+      if (lbl) lbl.textContent = `${fmtNum(i0, 2)} A`;
+
+      renderOdeStepText();
+      drawOdeChart(i0);
+
+      var diff = i0 - 0.75;
+      var initEl = document.getElementById('stat-ode-init');
+      var transEl = document.getElementById('stat-ode-trans');
+      var proseEl = document.getElementById('ode-prose-summary');
+
+      if (initEl) initEl.textContent = `${fmtNum(i0, 2)} A`;
+      if (transEl) {
+        var sign = diff >= 0 ? `+` : ``;
+        transEl.textContent = `${sign}${fmtNum(diff, 2)} A`;
+      }
+      if (proseEl) {
+        if (Math.abs(diff) < 0.01) {
+          proseEl.innerHTML = `Con $i(0^-) = 0.75\\text{ A}$, la corriente inicial coincide exactamente con la <span class="hl-2">respuesta forzada ($0.75\\text{ A}$)</span>: el término transitorio se anula y la <span class="hl-1">corriente total $i(t)$</span> permanece constante sin sobresaltos.`;
+        } else {
+          var dir = diff > 0 ? `decae` : `crece`;
+          proseEl.innerHTML = `La <span class="hl-1">corriente total $i(t)$</span> parte de $${fmtNum(i0, 2)}\\text{ A}$ en $t=0^+$ y ${dir} exponencialmente con constante de tiempo $\\tau = 0.5\\text{ s}$ hasta acoplarse a la <span class="hl-2">respuesta forzada constante de $0.75\\text{ A}$</span>.`;
+        }
+        if (window.renderMathInElement) {
+          window.renderMathInElement(proseEl, { delimiters: [{left: `$`, right: `$`, display: false}] });
+        }
+      }
+    }
+
+    function renderOdeStepText() {
+      var box = document.getElementById('ode-step-content');
+      var slider = document.getElementById('ode-i0');
+      if (!box || !slider) return;
+      var i0 = parseFloat(slider.value);
+      var rhsConst = fmtNum(2 * i0, 2);
+      var resB = fmtNum(i0 - 0.75, 2);
+      var signB = (i0 - 0.75) >= 0 ? `+` : `-`;
+      var absB = fmtNum(Math.abs(i0 - 0.75), 2);
+
+      var steps = [
+        {
+          title: `1. Ecuación diferencial e información inicial`,
+          desc: `Aplicando la Ley de Tensiones de Kirchhoff al lazo para $t > 0$, se parte de la ecuación de primer orden junto con la corriente previa a la conmutación:`,
+          tex: `2\\frac{di(t)}{dt} + 4i(t) = 3u(t), \\qquad i(0^-) = ${fmtNum(i0, 2)}\\text{ A}`
+        },
+        {
+          title: `2. Transformación término a término al dominio $s$`,
+          desc: `Se aplica $\\mathcal{L}\\{di/dt\\} = sI(s) - i(0^-)$ y $\\mathcal{L}\\{3u(t)\\} = 3/s$. La condición inicial ingresa multiplicada por $L = 2\\text{ H}$:`,
+          tex: `2[sI(s) - ${fmtNum(i0, 2)}] + 4I(s) = \\frac{3}{s} \\implies (2s + 4)I(s) = \\frac{3}{s} + ${rhsConst}`
+        },
+        {
+          title: `3. Despeje algebraico y expansión en fracciones parciales`,
+          desc: `Dividiendo entre $(2s+4)$ y separando el polo de excitación ($s=0$) del polo natural del circuito ($s=-2$):`,
+          tex: `I(s) = \\frac{1.5}{s(s+2)} + \\frac{${fmtNum(i0, 2)}}{s+2} = \\frac{0.75}{s} ${signB} \\frac{${absB}}{s+2}`
+        },
+        {
+          title: `4. Antitransformada $\\mathcal{L}^{-1}$: respuesta completa`,
+          desc: `Usando la tabla de pares ($1/s \\leftrightarrow u(t)$ y $1/(s+2) \\leftrightarrow e^{-2t}u(t)$), obtenemos de un solo paso las componentes forzada y natural:`,
+          tex: `i(t) = \\left(0.75 ${signB} ${absB}\\,e^{-2t}\\right)u(t)\\text{ A}`
+        }
+      ];
+
+      var s = steps[currentOdeStep];
+      box.innerHTML = `<h4 style="font-family: var(--font-headline); margin: 0 0 var(--space-xs); font-size: 1.05rem;">${s.title}</h4>
+        <p style="font-size: 0.96rem; margin-bottom: var(--space-sm);">${s.desc}</p>
+        <div class="ode-tex-slot" style="overflow-x: auto; padding: var(--space-xs) 0;"></div>`;
+      renderTex(box.querySelector('.ode-tex-slot'), s.tex, true);
+      if (window.renderMathInElement) {
+        window.renderMathInElement(box, { delimiters: [{left: `$`, right: `$`, display: false}] });
+      }
+    }
+
+    function drawOdeChart(i0) {
+      var box = document.getElementById('ode-chart');
+      if (!box) return;
+      var W = 500, H = 260;
+      var pad = { l: 42, r: 84, t: 24, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var tMax = 3.0;
+      var yMin = -0.5, yMax = 8.5;
+      function xOf(t) { return pad.l + (t / tMax) * pw; }
+      function yOf(y) { return pad.t + ((yMax - y) / (yMax - yMin)) * ph; }
+
+      var ptsTotal = [], ptsTrans = [];
+      var N = 120;
+      for (var i = 0; i <= N; i++) {
+        var t = (i / N) * tMax;
+        var trans = (i0 - 0.75) * Math.exp(-2 * t);
+        var tot = 0.75 + trans;
+        ptsTotal.push(`${xOf(t).toFixed(1)},${yOf(tot).toFixed(1)}`);
+        ptsTrans.push(`${xOf(t).toFixed(1)},${yOf(trans).toFixed(1)}`);
+      }
+      var endTot = 0.75 + (i0 - 0.75) * Math.exp(-6);
+
+      var svg = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Respuesta completa i(t) comparada con la respuesta forzada">
+        <line x1="${pad.l}" y1="${yOf(8).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(8).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(6).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(6).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(4).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(4).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(2).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(2).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(0).toFixed(1)}" class="baseline"/>
+
+        <text x="${pad.l - 6}" y="${(yOf(8)+4).toFixed(1)}" text-anchor="end" class="label-axis">8 A</text>
+        <text x="${pad.l - 6}" y="${(yOf(4)+4).toFixed(1)}" text-anchor="end" class="label-axis">4 A</text>
+        <text x="${pad.l - 6}" y="${(yOf(2)+4).toFixed(1)}" text-anchor="end" class="label-axis">2 A</text>
+        <text x="${pad.l - 6}" y="${(yOf(0)+4).toFixed(1)}" text-anchor="end" class="label-axis">0</text>
+        <text x="${xOf(0).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">0 s</text>
+        <text x="${xOf(1.5).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">1.5 s</text>
+        <text x="${xOf(3).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">3.0 s</text>
+
+        <line x1="${pad.l}" y1="${yOf(0.75).toFixed(1)}" x2="${(W - pad.r).toFixed(1)}" y2="${yOf(0.75).toFixed(1)}" class="series-compare" stroke-dasharray="5 3"/>
+        <polyline points="${ptsTrans.join(' ')}" class="series-context-dash"/>
+        <polyline points="${ptsTotal.join(' ')}" class="series-story"/>
+
+        <circle cx="${xOf(tMax).toFixed(1)}" cy="${yOf(endTot).toFixed(1)}" r="4" class="series-story-end"/>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(endTot) - 6).toFixed(1)}" class="label-story">i(t) total</text>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(0.75) + 10).toFixed(1)}" class="label-compare">Forzada 0.75 A</text>
+        <text x="${xOf(0.45).toFixed(1)}" y="${(yOf((i0 - 0.75)*Math.exp(-0.9)) + 14).toFixed(1)}" class="label-axis">Natural</text>
+      </svg>`;
+      box.innerHTML = svg;
+    }
+
+    /* ======================================================================
+       SECTION 3.5 & 3.6: ELEMENT MODELS + S-DOMAIN CIRCUIT LAB
+    ====================================================================== */
+    function setElementMode(mode, btn) {
+      if (btn && btn.parentElement) {
+        var btns = btn.parentElement.querySelectorAll('.chip-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      renderElementCards(mode);
+    }
+
+    function renderElementCards(mode) {
+      var grid = document.getElementById('element-cards');
+      if (!grid) return;
+
+      var cards = [];
+      if (mode === `time`) {
+        cards = [
+          {
+            title: `Resistencia ($R$)`,
+            eq: `v(t) = R\\,i(t)`,
+            desc: `No almacena energía ni presenta condiciones iniciales.`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="20" y1="55" x2="75" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <polyline points="75,55 85,38 100,72 115,38 130,72 145,38 160,72 170,55" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="170" y1="55" x2="235" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="20" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="235" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="122" y="25" text-anchor="middle" class="label-axis">R (Ω)</text>
+              <text x="45" y="45" class="label-story">i(t) →</text>
+              <text x="122" y="96" text-anchor="middle" class="label-axis">+ v(t) −</text>
+            </svg>`
+          },
+          {
+            title: `Bobina / Inductor ($L$)`,
+            eq: `v(t) = L\\frac{di}{dt}, \\quad i(0^-) = I_0`,
+            desc: `Almacena energía en campo magnético; la corriente no cambia instantáneamente.`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="20" y1="55" x2="75" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <path d="M75,55 Q85,28 95,55 Q105,28 115,55 Q125,28 135,55 Q145,28 155,55" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="155" y1="55" x2="235" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="20" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="235" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="115" y="22" text-anchor="middle" class="label-axis">L (H)</text>
+              <text x="45" y="45" class="label-story">i(t) →</text>
+              <text x="115" y="92" text-anchor="middle" class="label-axis">+ v(t) −</text>
+            </svg>`
+          },
+          {
+            title: `Condensador / Capacitor ($C$)`,
+            eq: `i(t) = C\\frac{dv}{dt}, \\quad v(0^-) = V_0`,
+            desc: `Almacena energía en campo eléctrico; la tensión es continua en $t=0$.`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="20" y1="55" x2="112" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="112" y1="32" x2="112" y2="78" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="128" y1="32" x2="128" y2="78" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="128" y1="55" x2="235" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="20" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="235" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="120" y="22" text-anchor="middle" class="label-axis">C (F)</text>
+              <text x="45" y="45" class="label-story">i(t) →</text>
+              <text x="120" y="98" text-anchor="middle" class="label-axis">+ v(t) −</text>
+            </svg>`
+          }
+        ];
+      } else if (mode === `s-series`) {
+        cards = [
+          {
+            title: `Resistencia en dominio $s$`,
+            eq: `V(s) = R\\,I(s), \\quad Z_R(s) = R`,
+            desc: `Conserva su valor puramente real e independiente de $s$.`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="20" y1="55" x2="75" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <polyline points="75,55 85,38 100,72 115,38 130,72 145,38 160,72 170,55" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="170" y1="55" x2="235" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="20" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="235" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="122" y="25" text-anchor="middle" class="label-compare">Z = R</text>
+              <text x="45" y="45" class="label-story">I(s) →</text>
+            </svg>`
+          },
+          {
+            title: `Bobina — Modelo serie`,
+            eq: `V(s) = sL\\,I(s) - L\\,i_L(0^-)`,
+            desc: `Impedancia $sL$ en serie con una fuente $L i_L(0^-)$ (polaridad $-\\to +$ en sentido de $I$).`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="15" y1="55" x2="48" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <path d="M48,55 Q58,28 68,55 Q78,28 88,55 Q98,28 108,55 Q118,28 128,55" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="128" y1="55" x2="158" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="176" cy="55" r="18" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="2"/>
+              <text x="166" y="59" class="label-story">−</text>
+              <text x="180" y="59" class="label-story">+</text>
+              <line x1="194" y1="55" x2="240" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="15" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="240" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="88" y="24" text-anchor="middle" class="label-compare">sL</text>
+              <text x="176" y="92" text-anchor="middle" class="label-story">L·i₀</text>
+            </svg>`
+          },
+          {
+            title: `Condensador — Modelo serie`,
+            eq: `V(s) = \\frac{1}{sC}I(s) + \\frac{v_C(0^-)}{s}`,
+            desc: `Impedancia $1/(sC)$ en serie con fuente $v_C(0^-)/s$ (polaridad $+\\to -$).`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="15" y1="55" x2="72" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="72" y1="34" x2="72" y2="76" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="86" y1="34" x2="86" y2="76" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="86" y1="55" x2="152" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="170" cy="55" r="18" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="2"/>
+              <text x="159" y="59" class="label-story">+</text>
+              <text x="174" y="59" class="label-story">−</text>
+              <line x1="188" y1="55" x2="240" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="15" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="240" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="79" y="24" text-anchor="middle" class="label-compare">1/(sC)</text>
+              <text x="170" y="92" text-anchor="middle" class="label-story">v₀/s</text>
+            </svg>`
+          }
+        ];
+      } else {
+        cards = [
+          {
+            title: `Conductancia en dominio $s$`,
+            eq: `I(s) = \\frac{V(s)}{R} = G\\,V(s)`,
+            desc: `Ideal para análisis nodal en el dominio de la frecuencia compleja.`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="20" y1="55" x2="75" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <polyline points="75,55 85,38 100,72 115,38 130,72 145,38 160,72 170,55" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/>
+              <line x1="170" y1="55" x2="235" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="20" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="235" cy="55" r="3" fill="var(--background)" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="122" y="25" text-anchor="middle" class="label-compare">Y = 1/R</text>
+            </svg>`
+          },
+          {
+            title: `Bobina — Modelo paralelo`,
+            eq: `I(s) = \\frac{V(s)}{sL} + \\frac{i_L(0^-)}{s}`,
+            desc: `Impedancia $sL$ en paralelo con una fuente de corriente $i_L(0^-)/s$.`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="25" y1="22" x2="230" y2="22" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="25" y1="88" x2="230" y2="88" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="80" y1="22" x2="80" y2="34" stroke="var(--on-surface)" stroke-width="2"/>
+              <path d="M80,34 Q96,41 80,48 Q96,55 80,62 Q96,69 80,76" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="80" y1="76" x2="80" y2="88" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="168" y1="22" x2="168" y2="38" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="168" cy="55" r="17" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="2"/>
+              <line x1="168" y1="45" x2="168" y2="65" stroke="var(--data-1)" stroke-width="2"/>
+              <polyline points="163,60 168,66 173,60" fill="none" stroke="var(--data-1)" stroke-width="2"/>
+              <line x1="168" y1="72" x2="168" y2="88" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="64" y="59" text-anchor="end" class="label-compare">sL</text>
+              <text x="192" y="59" class="label-story">i₀/s</text>
+            </svg>`
+          },
+          {
+            title: `Condensador — Modelo paralelo`,
+            eq: `I(s) = sC\\,V(s) - C\\,v_C(0^-)`,
+            desc: `Impedancia $1/(sC)$ en paralelo con fuente de corriente $C v_C(0^-)$.`,
+            svg: `<svg viewBox="0 0 260 110" aria-hidden="true">
+              <line x1="25" y1="22" x2="230" y2="22" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="25" y1="88" x2="230" y2="88" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="80" y1="22" x2="80" y2="49" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="65" y1="49" x2="95" y2="49" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="65" y1="61" x2="95" y2="61" stroke="var(--on-surface)" stroke-width="2.5"/>
+              <line x1="80" y1="61" x2="80" y2="88" stroke="var(--on-surface)" stroke-width="2"/>
+              <line x1="168" y1="22" x2="168" y2="38" stroke="var(--on-surface)" stroke-width="2"/>
+              <circle cx="168" cy="55" r="17" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="2"/>
+              <line x1="168" y1="45" x2="168" y2="65" stroke="var(--data-1)" stroke-width="2"/>
+              <polyline points="163,50 168,44 173,50" fill="none" stroke="var(--data-1)" stroke-width="2"/>
+              <line x1="168" y1="72" x2="168" y2="88" stroke="var(--on-surface)" stroke-width="2"/>
+              <text x="58" y="59" text-anchor="end" class="label-compare">1/(sC)</text>
+              <text x="192" y="59" class="label-story">C·v₀</text>
+            </svg>`
+          }
+        ];
+      }
+
+      var html = ``;
+      for (var i = 0; i < cards.length; i++) {
+        var c = cards[i];
+        html += `<div class="element-card">
+          <h4 class="el-title" data-raw="${c.title}">${c.title}</h4>
+          ${c.svg}
+          <div class="el-eq" data-tex="${c.eq}" style="margin: var(--space-xs) 0;">$${c.eq}$</div>
+          <p class="el-desc" style="font-size: 0.92rem; color: var(--on-surface-variant); margin: 0;">${c.desc}</p>
+        </div>`;
+      }
+      grid.innerHTML = html;
+
+      var eqs = grid.querySelectorAll('.el-eq');
+      for (var j = 0; j < eqs.length; j++) {
+        renderTex(eqs[j], eqs[j].getAttribute('data-tex'), false);
+      }
+      if (window.renderMathInElement) {
+        window.renderMathInElement(grid, { delimiters: [{left: `$`, right: `$`, display: false}] });
+      }
+    }
+
+    /* Interactive Circuit Lab in 3.6 */
+    var activeCircuitPreset = `rl-schaum`;
+
+    function selectCircuitPreset(preset, btn) {
+      activeCircuitPreset = preset;
+      if (btn && btn.parentElement) {
+        var btns = btn.parentElement.querySelectorAll('.chip-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      var rlCtrl = document.getElementById('circuit-controls-rl');
+      var rlcCtrl = document.getElementById('circuit-controls-rlc');
+      if (rlCtrl) rlCtrl.style.display = preset === `rl-schaum` ? `flex` : `none`;
+      if (rlcCtrl) rlcCtrl.style.display = preset === `rlc-series` ? `flex` : `none`;
+      updateCircuitLab();
+    }
+
+    function updateCircuitLab() {
+      if (activeCircuitPreset === `rl-schaum`) {
+        var vs = parseFloat(document.getElementById('rl-vs').value);
+        var r = parseFloat(document.getElementById('rl-r').value);
+        var l_mH = parseFloat(document.getElementById('rl-l').value);
+        var i0 = parseFloat(document.getElementById('rl-i0').value);
+
+        document.getElementById('val-rl-vs').textContent = `${fmtNum(vs, 0)} V`;
+        document.getElementById('val-rl-r').textContent = `${fmtNum(r, 1)} Ω`;
+        document.getElementById('val-rl-l').textContent = `${fmtNum(l_mH, 1)} mH`;
+        document.getElementById('val-rl-i0').textContent = `${fmtNum(i0, 1)} A`;
+
+        var L = l_mH * 1e-3;
+        var pole = r / L;
+        var iInf = vs / r;
+        var amp = i0 - iInf;
+
+        drawCircuitRLSchematic(vs, r, l_mH, i0);
+        drawCircuitRLPlot(iInf, amp, pole, L);
+
+        var algBox = document.getElementById('circuit-algebra-box');
+        var signA = amp >= 0 ? `+` : `-`;
+        var tex = `I(s) = \\frac{${fmtNum(vs,0)}/s + (${fmtNum(L,4)})(${fmtNum(i0,1)})}{${fmtNum(r,1)} + ${fmtNum(L,4)}s} = \\frac{${fmtNum(iInf,2)}}{s} ${signA} \\frac{${fmtNum(Math.abs(amp),2)}}{s + ${fmtNum(pole,0)}} \\implies i(t) = \\left(${fmtNum(iInf,2)} ${signA} ${fmtNum(Math.abs(amp),2)}\\,e^{-${fmtNum(pole,0)}t}\\right)u(t)\\text{ A}`;
+        if (algBox) {
+          algBox.innerHTML = `<div class="circ-tex"></div><div class="eq-caption">Ecuación de malla única en el dominio $s$ con fuente equivalente de condición inicial $L\\,i_L(0^-)$.</div>`;
+          renderTex(algBox.querySelector('.circ-tex'), tex, true);
+          if (window.renderMathInElement) window.renderMathInElement(algBox, { delimiters: [{left: `$`, right: `$`, display: false}] });
+        }
+
+        renderTex(document.getElementById('stat-circ-poles'), `s_1 = -${fmtNum(pole, 0)}\\text{ s}^{-1}`, false);
+        document.getElementById('stat-circ-regime').textContent = `Constante τ = ${fmtNum(1000 / pole, 2)} ms`;
+        document.getElementById('stat-circ-init').textContent = `${fmtNum(i0, 2)} A`;
+        document.getElementById('stat-circ-final').textContent = `${fmtNum(iInf, 2)} A`;
+      } else {
+        var vs2 = parseFloat(document.getElementById('rlc-vs').value);
+        var r2 = parseFloat(document.getElementById('rlc-r').value);
+        var v0 = parseFloat(document.getElementById('rlc-v0').value);
+        var i02 = parseFloat(document.getElementById('rlc-i0').value);
+        var L2 = 1.0, C2 = 0.25; /* wn = 2 rad/s */
+
+        document.getElementById('val-rlc-vs').textContent = `${fmtNum(vs2, 0)} V`;
+        document.getElementById('val-rlc-r').textContent = `${fmtNum(r2, 1)} Ω`;
+        document.getElementById('val-rlc-v0').textContent = `${fmtNum(v0, 1)} V`;
+        document.getElementById('val-rlc-i0').textContent = `${fmtNum(i02, 1)} A`;
+
+        var alpha = r2 / (2 * L2);
+        var w0 = 1 / Math.sqrt(L2 * C2); /* 2.0 */
+        var dv0 = i02 / C2;
+
+        drawCircuitRLCSchematic(vs2, r2, v0, i02);
+        drawCircuitRLCPlot(vs2, v0, dv0, alpha, w0);
+
+        var numStr = `${fmtNum(4 * vs2, 0)} + s(${fmtNum(v0,1)})(s+${fmtNum(r2,1)}) + s(${fmtNum(4*i02,1)})`;
+        var algBox2 = document.getElementById('circuit-algebra-box');
+        var tex2 = `V_C(s) = \\frac{1}{sC}I(s) + \\frac{v_C(0^-)}{s} = \\frac{v_C(0^-)\\,s^2 + \\left(\\frac{R}{L}v_C(0^-) + \\frac{i_L(0^-)}{C}\\right)s + \\frac{V_s}{LC}}{s\\left(s^2 + ${fmtNum(r2,1)}s + 4\\right)}`;
+        if (algBox2) {
+          algBox2.innerHTML = `<div class="circ-tex"></div><div class="eq-caption">Circuito serie con $L = 1\\text{ H}$, $C = 0.25\\text{ F}$ ($\\omega_0 = 2\\text{ rad/s}$); incluye simultáneamente $L\\,i_L(0^-)$ y $v_C(0^-)/s$.</div>`;
+          renderTex(algBox2.querySelector('.circ-tex'), tex2, true);
+          if (window.renderMathInElement) window.renderMathInElement(algBox2, { delimiters: [{left: `$`, right: `$`, display: false}] });
+        }
+
+        var disc = alpha * alpha - w0 * w0;
+        var pEl = document.getElementById('stat-circ-poles');
+        var rEl = document.getElementById('stat-circ-regime');
+        if (Math.abs(disc) < 0.02) {
+          renderTex(pEl, `s_{1,2} = -${fmtNum(alpha, 2)}`, false);
+          rEl.textContent = `Críticamente amortiguado`;
+        } else if (disc > 0) {
+          var s1 = -alpha + Math.sqrt(disc), s2 = -alpha - Math.sqrt(disc);
+          renderTex(pEl, `${fmtNum(s1, 2)},\\;${fmtNum(s2, 2)}`, false);
+          rEl.textContent = `Sobreamortiguado (2 polos reales)`;
+        } else {
+          var wd = Math.sqrt(-disc);
+          renderTex(pEl, `-${fmtNum(alpha, 2)} \\pm j${fmtNum(wd, 2)}`, false);
+          rEl.textContent = `Subamortiguado (ωd = ${fmtNum(wd, 2)} rad/s)`;
+        }
+        document.getElementById('stat-circ-init').textContent = `${fmtNum(v0, 2)} V`;
+        document.getElementById('stat-circ-final').textContent = `${fmtNum(vs2, 2)} V`;
+      }
+    }
+
+    function drawCircuitRLSchematic(vs, r, l_mH, i0) {
+      var box = document.getElementById('circuit-s-schematic');
+      if (!box) return;
+      var li0 = (l_mH * 1e-3 * i0).toFixed(4);
+      box.innerHTML = `<svg viewBox="0 0 340 240" role="img" aria-label="Esquema en dominio s del circuito serie RL">
+        <text x="14" y="20" class="label-axis">CIRCUITO EQUIVALENTE EN DOMINIO s</text>
+        <!-- Loop wire -->
+        <polyline points="55,155 55,55 110,55" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+        <!-- Resistor R -->
+        <polyline points="110,55 118,43 128,67 138,43 148,67 158,43 166,55" fill="none" stroke="var(--on-surface)" stroke-width="2" stroke-linejoin="round"/>
+        <line x1="166" y1="55" x2="215" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+        <!-- Inductor sL -->
+        <path d="M215,55 Q223,35 231,55 Q239,35 247,55 Q255,35 263,55 Q271,35 279,55" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+        <polyline points="279,55 300,55 300,115" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+        <!-- Initial condition source L*i0 on right branch -->
+        <circle cx="300" cy="135" r="18" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="2"/>
+        <text x="300" y="128" text-anchor="middle" class="label-story">−</text>
+        <text x="300" y="147" text-anchor="middle" class="label-story">+</text>
+        <polyline points="300,153 300,195 55,195 55,155" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+
+        <!-- Input voltage source Vs/s on left branch -->
+        <circle cx="55" cy="125" r="20" fill="var(--background)" stroke="var(--data-2)" stroke-width="2"/>
+        <text x="55" y="118" text-anchor="middle" class="label-compare">+</text>
+        <text x="55" y="138" text-anchor="middle" class="label-compare">−</text>
+
+        <!-- Labels -->
+        <text x="55" y="162" text-anchor="middle" class="label-compare">${fmtNum(vs,0)}/s V</text>
+        <text x="138" y="34" text-anchor="middle" class="label-axis">R = ${fmtNum(r,1)} Ω</text>
+        <text x="247" y="34" text-anchor="middle" class="label-axis">${fmtNum(l_mH*1e-3,4)}·s</text>
+        <text x="275" y="138" text-anchor="end" class="label-story">L·i₀=${li0}</text>
+        <text x="178" y="175" text-anchor="middle" class="label-story">I(s) ↻</text>
+      </svg>`;
+    }
+
+    function drawCircuitRLPlot(iInf, amp, pole, L) {
+      var box = document.getElementById('circuit-time-plot');
+      if (!box) return;
+      var W = 480, H = 240;
+      var pad = { l: 42, r: 78, t: 22, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var tMax = Math.max(0.002, 5 / pole); /* 5 time constants */
+      var tMsMax = tMax * 1000;
+      var vals = [];
+      var yMin = 0, yMax = Math.max(12, iInf * 1.2, (iInf + amp) * 1.15);
+      if (iInf + amp < 0) yMin = (iInf + amp) * 1.2;
+
+      function xOf(t) { return pad.l + (t / tMax) * pw; }
+      function yOf(y) { return pad.t + ((yMax - y) / (yMax - yMin)) * ph; }
+
+      var pts = [];
+      var N = 120;
+      var endVal = 0;
+      for (var i = 0; i <= N; i++) {
+        var t = (i / N) * tMax;
+        var val = iInf + amp * Math.exp(-pole * t);
+        pts.push(`${xOf(t).toFixed(1)},${yOf(val).toFixed(1)}`);
+        if (i === N) endVal = val;
+      }
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Corriente i(t) en el circuito serie RL">
+        <line x1="${pad.l}" y1="${yOf(yMax*0.75).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(yMax*0.75).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(yMax*0.5).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(yMax*0.5).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(0).toFixed(1)}" class="baseline"/>
+
+        <text x="${pad.l - 6}" y="${(yOf(yMax*0.75)+4).toFixed(1)}" text-anchor="end" class="label-axis">${fmtNum(yMax*0.75,0)} A</text>
+        <text x="${pad.l - 6}" y="${(yOf(0)+4).toFixed(1)}" text-anchor="end" class="label-axis">0</text>
+        <text x="${xOf(0).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">0 ms</text>
+        <text x="${xOf(tMax*0.5).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">${fmtNum(tMsMax*0.5,2)} ms</text>
+        <text x="${xOf(tMax).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">${fmtNum(tMsMax,2)} ms</text>
+
+        <line x1="${pad.l}" y1="${yOf(iInf).toFixed(1)}" x2="${(W - pad.r).toFixed(1)}" y2="${yOf(iInf).toFixed(1)}" class="series-compare" stroke-dasharray="5 3"/>
+        <polyline points="${pts.join(' ')}" class="series-story"/>
+        <circle cx="${xOf(tMax).toFixed(1)}" cy="${yOf(endVal).toFixed(1)}" r="4" class="series-story-end"/>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(endVal) - 4).toFixed(1)}" class="label-story">i(t)</text>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(iInf) + 11).toFixed(1)}" class="label-compare">Vs/R=${fmtNum(iInf,1)}A</text>
+      </svg>`;
+    }
+
+    function drawCircuitRLCSchematic(vs, r, v0, i0) {
+      var box = document.getElementById('circuit-s-schematic');
+      if (!box) return;
+      box.innerHTML = `<svg viewBox="0 0 340 240" role="img" aria-label="Esquema en dominio s del circuito serie RLC">
+        <text x="14" y="20" class="label-axis">CIRCUITO RLC EN DOMINIO s (L=1H, C=0.25F)</text>
+        <polyline points="48,145 48,55 92,55" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+        <!-- R -->
+        <polyline points="92,55 100,43 110,67 120,43 130,67 140,55" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+        <line x1="140" y1="55" x2="170" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+        <!-- sL -->
+        <path d="M170,55 Q178,35 186,55 Q194,35 202,55 Q210,35 218,55" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+        <line x1="218" y1="55" x2="245" y2="55" stroke="var(--on-surface)" stroke-width="2"/>
+        <!-- Li0 -->
+        <circle cx="262" cy="55" r="15" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="2"/>
+        <text x="254" y="59" class="label-story">−</text>
+        <text x="266" y="59" class="label-story">+</text>
+        <polyline points="277,55 304,55 304,95" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+
+        <!-- Capacitor 4/s -->
+        <line x1="290" y1="95" x2="318" y2="95" stroke="var(--on-surface)" stroke-width="2.5"/>
+        <line x1="290" y1="107" x2="318" y2="107" stroke="var(--on-surface)" stroke-width="2.5"/>
+        <line x1="304" y1="107" x2="304" y2="132" stroke="var(--on-surface)" stroke-width="2"/>
+
+        <!-- Source v0/s -->
+        <circle cx="304" cy="148" r="15" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="2"/>
+        <text x="304" y="143" text-anchor="middle" class="label-story">+</text>
+        <text x="304" y="159" text-anchor="middle" class="label-story">−</text>
+        <polyline points="304,163 304,195 48,195 48,145" fill="none" stroke="var(--on-surface)" stroke-width="2"/>
+
+        <!-- Input source Vs/s -->
+        <circle cx="48" cy="120" r="18" fill="var(--background)" stroke="var(--data-2)" stroke-width="2"/>
+        <text x="48" y="114" text-anchor="middle" class="label-compare">+</text>
+        <text x="48" y="132" text-anchor="middle" class="label-compare">−</text>
+
+        <text x="48" y="154" text-anchor="middle" class="label-compare">${fmtNum(vs,0)}/s</text>
+        <text x="116" y="34" text-anchor="middle" class="label-axis">${fmtNum(r,1)} Ω</text>
+        <text x="194" y="34" text-anchor="middle" class="label-axis">s</text>
+        <text x="262" y="32" text-anchor="middle" class="label-story">i₀=${fmtNum(i0,1)}</text>
+        <text x="282" y="104" text-anchor="end" class="label-axis">4/s</text>
+        <text x="282" y="152" text-anchor="end" class="label-story">v₀/s=${fmtNum(v0,0)}/s</text>
+        <text x="175" y="176" text-anchor="middle" class="label-axis">Vc(s) salida derecha</text>
+      </svg>`;
+    }
+
+    function drawCircuitRLCPlot(vs, v0, dv0, alpha, w0) {
+      var box = document.getElementById('circuit-time-plot');
+      if (!box) return;
+      var W = 480, H = 240;
+      var pad = { l: 42, r: 78, t: 22, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var tMax = 6.0;
+      var disc = alpha * alpha - w0 * w0;
+
+      function evalVc(t) {
+        if (Math.abs(disc) < 0.02) {
+          var B1 = v0 - vs;
+          var B2 = dv0 + alpha * B1;
+          return vs + (B1 + B2 * t) * Math.exp(-alpha * t);
+        } else if (disc > 0) {
+          var s1 = -alpha + Math.sqrt(disc);
+          var s2 = -alpha - Math.sqrt(disc);
+          var A1 = (dv0 - s2 * (v0 - vs)) / (s1 - s2);
+          var A2 = (v0 - vs) - A1;
+          return vs + A1 * Math.exp(s1 * t) + A2 * Math.exp(s2 * t);
+        } else {
+          var wd = Math.sqrt(-disc);
+          var C1 = v0 - vs;
+          var C2 = (dv0 + alpha * C1) / wd;
+          return vs + Math.exp(-alpha * t) * (C1 * Math.cos(wd * t) + C2 * Math.sin(wd * t));
+        }
+      }
+
+      var vals = [];
+      var minV = Math.min(0, vs, v0), maxV = Math.max(20, vs * 1.4, v0 * 1.2);
+      var N = 160;
+      for (var i = 0; i <= N; i++) {
+        var t = (i / N) * tMax;
+        var y = evalVc(t);
+        vals.push({ t: t, y: y });
+        if (y < minV) minV = y;
+        if (y > maxV) maxV = y;
+      }
+      var span = Math.max(4, maxV - minV);
+      var yMin = minV - span * 0.1;
+      var yMax = maxV + span * 0.1;
+
+      function xOf(t) { return pad.l + (t / tMax) * pw; }
+      function yOf(y) { return pad.t + ((yMax - y) / (yMax - yMin)) * ph; }
+
+      var pts = [];
+      for (var j = 0; j < vals.length; j++) {
+        pts.push(`${xOf(vals[j].t).toFixed(1)},${yOf(vals[j].y).toFixed(1)}`);
+      }
+      var endY = vals[vals.length - 1].y;
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Tensión en el condensador Vc(t)">
+        <line x1="${pad.l}" y1="${yOf(maxV).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(maxV).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(0).toFixed(1)}" class="baseline"/>
+
+        <text x="${pad.l - 6}" y="${(yOf(maxV)+4).toFixed(1)}" text-anchor="end" class="label-axis">${fmtNum(maxV,0)} V</text>
+        <text x="${pad.l - 6}" y="${(yOf(0)+4).toFixed(1)}" text-anchor="end" class="label-axis">0 V</text>
+        <text x="${xOf(0).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">0 s</text>
+        <text x="${xOf(3).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">3 s</text>
+        <text x="${xOf(6).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">6 s</text>
+
+        <line x1="${pad.l}" y1="${yOf(vs).toFixed(1)}" x2="${(W - pad.r).toFixed(1)}" y2="${yOf(vs).toFixed(1)}" class="series-compare" stroke-dasharray="5 3"/>
+        <polyline points="${pts.join(' ')}" class="series-story"/>
+        <circle cx="${xOf(tMax).toFixed(1)}" cy="${yOf(endY).toFixed(1)}" r="4" class="series-story-end"/>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(endY) - 4).toFixed(1)}" class="label-story">vc(t)</text>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(vs) + 12).toFixed(1)}" class="label-compare">Vs=${fmtNum(vs,0)}V</text>
+      </svg>`;
+    }
+
+    /* ======================================================================
+       SECTION 3.7: TRANSFER FUNCTION CONSTRUCTOR
+    ====================================================================== */
+    var activeTfTopo = `rc-lp`;
+
+    function selectTfTopology(topo, btn) {
+      activeTfTopo = topo;
+      if (btn && btn.parentElement) {
+        var btns = btn.parentElement.querySelectorAll('.chip-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      var qWrap = document.getElementById('tf-q-wrap');
+      if (qWrap) qWrap.style.display = topo === `rlc-bp` ? `flex` : `none`;
+      updateTfLab();
+    }
+
+    function updateTfLab() {
+      var w0 = parseFloat(document.getElementById('tf-param').value);
+      var q = parseFloat(document.getElementById('tf-q').value);
+      document.getElementById('val-tf-param').textContent = `${fmtNum(w0, 1)} rad/s`;
+      document.getElementById('val-tf-q').textContent = fmtNum(q, 2);
+
+      var fBox = document.getElementById('tf-formula-box');
+      var zEl = document.getElementById('stat-tf-zeros');
+      var pEl = document.getElementById('stat-tf-poles');
+      var rEl = document.getElementById('stat-tf-role');
+
+      if (activeTfTopo === `rc-lp`) {
+        var tex = `H(s) = \\frac{V_C(s)}{V_i(s)} = \\frac{1/(sC)}{R + 1/(sC)} = \\frac{${fmtNum(w0,1)}}{s + ${fmtNum(w0,1)}} \\quad\\implies\\quad h(t) = ${fmtNum(w0,1)}\\,e^{-${fmtNum(w0,1)}t}u(t)`;
+        if (fBox) {
+          fBox.innerHTML = `<div class="tf-tex"></div><div class="eq-caption">Divisor de tensión RC con $\\omega_c = 1/(RC) = ${fmtNum(w0,1)}\\text{ rad/s}$ y condiciones iniciales nulas.</div>`;
+          renderTex(fBox.querySelector('.tf-tex'), tex, true);
+          if (window.renderMathInElement) window.renderMathInElement(fBox, { delimiters: [{left: `$`, right: `$`, display: false}] });
+        }
+        zEl.textContent = `Ninguno (finito)`;
+        renderTex(pEl, `p_1 = -${fmtNum(w0,1)}`, false);
+        rEl.textContent = `Pasabajas (-20 dB/déc)`;
+      } else if (activeTfTopo === `rl-hp`) {
+        var texHp = `H(s) = \\frac{V_L(s)}{V_i(s)} = \\frac{sL}{R + sL} = \\frac{s}{s + ${fmtNum(w0,1)}} \\quad\\implies\\quad h(t) = \\delta(t) - ${fmtNum(w0,1)}\\,e^{-${fmtNum(w0,1)}t}u(t)`;
+        if (fBox) {
+          fBox.innerHTML = `<div class="tf-tex"></div><div class="eq-caption">Divisor RL tomando la tensión en la bobina; frecuencia de corte $\\omega_c = R/L = ${fmtNum(w0,1)}\\text{ rad/s}$. Bloquea CD ($s=0$).</div>`;
+          renderTex(fBox.querySelector('.tf-tex'), texHp, true);
+          if (window.renderMathInElement) window.renderMathInElement(fBox, { delimiters: [{left: `$`, right: `$`, display: false}] });
+        }
+        renderTex(zEl, `z_1 = 0`, false);
+        renderTex(pEl, `p_1 = -${fmtNum(w0,1)}`, false);
+        rEl.textContent = `Pasaaltas (+20 dB/déc)`;
+      } else {
+        var bw = w0 / q;
+        var w02 = w0 * w0;
+        var texBp = `H(s) = \\frac{V_R(s)}{V_i(s)} = \\frac{(R/L)s}{s^2 + (R/L)s + 1/(LC)} = \\frac{${fmtNum(bw,2)}s}{s^2 + ${fmtNum(bw,2)}s + ${fmtNum(w02,2)}}`;
+        if (fBox) {
+          fBox.innerHTML = `<div class="tf-tex"></div><div class="eq-caption">Filtro pasabanda RLC serie con resonancia en $\\omega_0 = ${fmtNum(w0,1)}\\text{ rad/s}$ y ancho de banda $B = \\omega_0/Q = ${fmtNum(bw,2)}\\text{ rad/s}$.</div>`;
+          renderTex(fBox.querySelector('.tf-tex'), texBp, true);
+          if (window.renderMathInElement) window.renderMathInElement(fBox, { delimiters: [{left: `$`, right: `$`, display: false}] });
+        }
+        renderTex(zEl, `z_1 = 0`, false);
+        var alpha = bw / 2;
+        if (q > 0.5) {
+          var wd = Math.sqrt(w02 - alpha * alpha);
+          renderTex(pEl, `-${fmtNum(alpha,2)} \\pm j${fmtNum(wd,2)}`, false);
+        } else {
+          var sq = Math.sqrt(Math.max(0, alpha * alpha - w02));
+          renderTex(pEl, `${fmtNum(-alpha + sq,2)},\\;${fmtNum(-alpha - sq,2)}`, false);
+        }
+        rEl.textContent = `Pasabanda (pico en ω₀)`;
+      }
+
+      drawTfImpulsePlot(activeTfTopo, w0, q);
+      drawTfFreqPlot(activeTfTopo, w0, q);
+    }
+
+    function drawTfImpulsePlot(topo, w0, q) {
+      var box = document.getElementById('tf-impulse-plot');
+      if (!box) return;
+      var W = 440, H = 240;
+      var pad = { l: 42, r: 58, t: 28, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var tMax = 2.5;
+      var N = 160;
+      var pts = [];
+      var yMin = -w0 * 0.6, yMax = w0 * 1.1;
+      if (topo === `rc-lp`) { yMin = -0.5; yMax = Math.max(4, w0 * 1.15); }
+      else if (topo === `rl-hp`) { yMin = -Math.max(4, w0 * 1.15); yMax = Math.max(4, w0 * 0.5); }
+      else {
+        var bw = w0 / q;
+        yMin = -bw * 0.7; yMax = Math.max(2, bw * 1.15);
+      }
+
+      function xOf(t) { return pad.l + (t / tMax) * pw; }
+      function yOf(y) { return pad.t + ((yMax - y) / (yMax - yMin)) * ph; }
+
+      var lastY = 0;
+      for (var i = 0; i <= N; i++) {
+        var t = (i / N) * tMax;
+        var val = 0;
+        if (topo === `rc-lp`) {
+          val = w0 * Math.exp(-w0 * t);
+        } else if (topo === `rl-hp`) {
+          val = -w0 * Math.exp(-w0 * t);
+        } else {
+          var alpha = w0 / (2 * q);
+          var disc = alpha * alpha - w0 * w0;
+          var k = w0 / q;
+          if (Math.abs(disc) < 0.01) {
+            val = k * (1 - alpha * t) * Math.exp(-alpha * t);
+          } else if (disc < 0) {
+            var wd = Math.sqrt(-disc);
+            val = k * Math.exp(-alpha * t) * (Math.cos(wd * t) - (alpha / wd) * Math.sin(wd * t));
+          } else {
+            var s1 = -alpha + Math.sqrt(disc), s2 = -alpha - Math.sqrt(disc);
+            val = k * ((s1 * Math.exp(s1 * t) - s2 * Math.exp(s2 * t)) / (s1 - s2));
+          }
+        }
+        pts.push(`${xOf(t).toFixed(1)},${yOf(val).toFixed(1)}`);
+        if (i === N) lastY = val;
+      }
+
+      var impulseArrow = ``;
+      if (topo === `rl-hp`) {
+        impulseArrow = `<line x1="${xOf(0).toFixed(1)}" y1="${yOf(0).toFixed(1)}" x2="${xOf(0).toFixed(1)}" y2="${(pad.t + 6).toFixed(1)}" stroke="var(--data-1)" stroke-width="2.5"/>
+          <polyline points="${(xOf(0)-4).toFixed(1)},${(pad.t+13).toFixed(1)} ${xOf(0).toFixed(1)},${(pad.t+6).toFixed(1)} ${(xOf(0)+4).toFixed(1)},${(pad.t+13).toFixed(1)}" fill="none" stroke="var(--data-1)" stroke-width="2"/>
+          <text x="${(xOf(0)+7).toFixed(1)}" y="${(pad.t+15).toFixed(1)}" class="label-story">δ(t)</text>`;
+      }
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Respuesta al impulso h(t)">
+        <text x="${pad.l}" y="14" class="label-axis">RESPUESTA AL IMPULSO h(t) = L⁻¹[H(s)]</text>
+        <line x1="${pad.l}" y1="${yOf(yMax*0.6).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(yMax*0.6).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(0).toFixed(1)}" class="baseline"/>
+
+        <text x="${pad.l - 6}" y="${(yOf(0)+4).toFixed(1)}" text-anchor="end" class="label-axis">0</text>
+        <text x="${xOf(0).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">0 s</text>
+        <text x="${xOf(tMax).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">${tMax} s</text>
+
+        ${impulseArrow}
+        <polyline points="${pts.join(' ')}" class="series-story"/>
+        <circle cx="${xOf(tMax).toFixed(1)}" cy="${yOf(lastY).toFixed(1)}" r="4" class="series-story-end"/>
+        <text x="${(xOf(tMax)+7).toFixed(1)}" y="${(yOf(lastY)+4).toFixed(1)}" class="label-story">h(t)</text>
+      </svg>`;
+    }
+
+    function drawTfFreqPlot(topo, w0, q) {
+      var box = document.getElementById('tf-freq-plot');
+      if (!box) return;
+      var W = 440, H = 240;
+      var pad = { l: 42, r: 58, t: 28, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var wMax = 15.0;
+      var N = 160;
+      var pts = [];
+
+      function magAt(w) {
+        if (topo === `rc-lp`) {
+          return w0 / Math.sqrt(w * w + w0 * w0);
+        } else if (topo === `rl-hp`) {
+          return w / Math.sqrt(w * w + w0 * w0);
+        } else {
+          var bw = w0 / q;
+          var re = w0 * w0 - w * w;
+          var im = bw * w;
+          return (bw * w) / Math.sqrt(re * re + im * im);
+        }
+      }
+
+      function xOf(w) { return pad.l + (w / wMax) * pw; }
+      function yOf(m) { return pad.t + ((1.15 - m) / 1.15) * ph; }
+
+      var endM = 0;
+      for (var i = 0; i <= N; i++) {
+        var w = (i / N) * wMax;
+        var m = magAt(w);
+        pts.push(`${xOf(w).toFixed(1)},${yOf(m).toFixed(1)}`);
+        if (i === N) endM = m;
+      }
+
+      var cutY = yOf(0.707);
+      var cutX = xOf(w0);
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Magnitud de respuesta en frecuencia |H(jω)|">
+        <text x="${pad.l}" y="14" class="label-axis">RESPUESTA EN FRECUENCIA |H(jω)|</text>
+        <line x1="${pad.l}" y1="${yOf(1.0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(1.0).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${cutY.toFixed(1)}" x2="${W - pad.r}" y2="${cutY.toFixed(1)}" class="gridline"/>
+        <line x1="${cutX.toFixed(1)}" y1="${pad.t}" x2="${cutX.toFixed(1)}" y2="${yOf(0).toFixed(1)}" class="series-context-dash"/>
+        <line x1="${pad.l}" y1="${yOf(0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(0).toFixed(1)}" class="baseline"/>
+
+        <text x="${pad.l - 6}" y="${(yOf(1.0)+4).toFixed(1)}" text-anchor="end" class="label-axis">1.0</text>
+        <text x="${pad.l - 6}" y="${(cutY+4).toFixed(1)}" text-anchor="end" class="label-axis">0.707</text>
+        <text x="${pad.l - 6}" y="${(yOf(0)+4).toFixed(1)}" text-anchor="end" class="label-axis">0</text>
+        <text x="${xOf(0).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">0</text>
+        <text x="${cutX.toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-compare">ω₀=${fmtNum(w0,1)}</text>
+        <text x="${xOf(wMax).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">15 rad/s</text>
+
+        <polyline points="${pts.join(' ')}" class="series-compare"/>
+        <circle cx="${xOf(wMax).toFixed(1)}" cy="${yOf(endM).toFixed(1)}" r="4" class="series-compare-end"/>
+        <text x="${(xOf(wMax)+7).toFixed(1)}" y="${(yOf(endM)+4).toFixed(1)}" class="label-compare">|H(jω)|</text>
+      </svg>`;
+    }
+
+    /* ======================================================================
+       SECTION 3.8: SECOND-ORDER DENOMINATOR EXPLORER
+    ====================================================================== */
+    function setSecondPreset(zeta, wn, btn) {
+      var zEl = document.getElementById('sec-zeta');
+      var wEl = document.getElementById('sec-wn');
+      if (zEl) zEl.value = zeta;
+      if (wEl) wEl.value = wn;
+      if (btn && btn.parentElement) {
+        var btns = btn.parentElement.querySelectorAll('.chip-btn');
+        for (var i = 0; i < btns.length; i++) btns[i].classList.remove('is-active');
+        btn.classList.add('is-active');
+      }
+      updateSecondOrderLab();
+    }
+
+    function updateSecondOrderLab() {
+      var zEl = document.getElementById('sec-zeta');
+      var wEl = document.getElementById('sec-wn');
+      if (!zEl || !wEl) return;
+
+      var zeta = parseFloat(zEl.value);
+      var wn = parseFloat(wEl.value);
+
+      document.getElementById('val-sec-zeta').textContent = fmtNum(zeta, 2);
+      document.getElementById('val-sec-wn').textContent = `${fmtNum(wn, 1)} rad/s`;
+
+      drawSecSPlane(zeta, wn);
+      drawSecStepPlot(zeta, wn);
+
+      var regEl = document.getElementById('stat-sec-regime');
+      var condEl = document.getElementById('stat-sec-cond');
+      var polEl = document.getElementById('stat-sec-poles');
+      var wdEl = document.getElementById('stat-sec-wd');
+      var mpEl = document.getElementById('stat-sec-mp');
+      var barMp = document.getElementById('bar-sec-mp');
+      var tsEl = document.getElementById('stat-sec-ts');
+      var proseEl = document.getElementById('sec-prose-note');
+
+      var alpha = zeta * wn;
+      var disc = zeta * zeta - 1;
+
+      if (zeta < -0.005) {
+        var wdU = wn * Math.sqrt(Math.max(0, 1 - zeta * zeta));
+        regEl.textContent = `Inestable`;
+        renderTex(condEl, `\\zeta < 0`, false);
+        condEl.className = `stat-delta`;
+        if (zeta <= -1) {
+          var r1 = wn * (-zeta + Math.sqrt(zeta * zeta - 1));
+          var r2 = wn * (-zeta - Math.sqrt(zeta * zeta - 1));
+          renderTex(polEl, `${fmtNum(r1,2)},\\;${fmtNum(r2,2)}`, false);
+          wdEl.textContent = `Polos reales positivos`;
+        } else {
+          renderTex(polEl, `+${fmtNum(-alpha,2)} \\pm j${fmtNum(wdU,2)}`, false);
+          wdEl.textContent = `Oscilación creciente`;
+        }
+        mpEl.textContent = `∞`;
+        if (barMp) barMp.style.width = `100%`;
+        tsEl.textContent = `No converge`;
+        if (proseEl) {
+          proseEl.innerHTML = `Con $\\zeta = ${fmtNum(zeta,2)} &lt; 0$, los polos invaden el semiplano derecho: la <span class="hl-1">respuesta al escalón $y(t)$</span> crece exponencialmente sin control y diverge de la <span class="hl-2">curva crítica estable ($\\zeta=1$)</span>.`;
+        }
+      } else if (Math.abs(zeta) < 0.005) {
+        regEl.textContent = `Sin amortiguamiento`;
+        renderTex(condEl, `\\zeta = 0`, false);
+        condEl.className = `stat-delta is-blue`;
+        renderTex(polEl, `\\pm j${fmtNum(wn,2)}`, false);
+        wdEl.textContent = `Polos sobre eje jω`;
+        mpEl.textContent = `100.0 %`;
+        if (barMp) barMp.style.width = `100%`;
+        tsEl.textContent = `∞ (sostenida)`;
+        if (proseEl) {
+          proseEl.innerHTML = `Con $\\zeta = 0$, la parte real es nula y los polos descansan sobre el eje imaginario $\\pm j\\omega_0$: la <span class="hl-1">respuesta $y(t)$</span> oscila indefinidamente entre $0$ y $2\\text{ V}$ sin estabilizarse nunca como la <span class="hl-2">referencia crítica</span>.`;
+        }
+      } else if (zeta < 0.995) {
+        var wd = wn * Math.sqrt(1 - zeta * zeta);
+        var mp = Math.exp((-Math.PI * zeta) / Math.sqrt(1 - zeta * zeta)) * 100;
+        var ts = 4 / alpha;
+        regEl.textContent = `Subamortiguado`;
+        renderTex(condEl, `0 < \\zeta < 1`, false);
+        condEl.className = `stat-delta`;
+        renderTex(polEl, `-${fmtNum(alpha,2)} \\pm j${fmtNum(wd,2)}`, false);
+        wdEl.textContent = `ωd = ${fmtNum(wd,2)} rad/s`;
+        mpEl.textContent = `${fmtNum(mp,1)} %`;
+        if (barMp) barMp.style.width = `${Math.min(100, mp).toFixed(1)}%`;
+        tsEl.textContent = `${fmtNum(ts,2)} s`;
+        if (proseEl) {
+          proseEl.innerHTML = `Para $\\zeta = ${fmtNum(zeta,2)}$, los polos forman un par complejo conjugado en el semiplano izquierdo: la <span class="hl-1">respuesta al escalón $y(t)$</span> oscila a la frecuencia amortiguada $\\omega_d = ${fmtNum(wd,2)}\\text{ rad/s}$ con un sobreimpulso del $${fmtNum(mp,1)}\\%$, más veloz al inicio pero menos suave que la <span class="hl-2">curva crítica ($\\zeta=1$)</span>.`;
+        }
+      } else if (zeta <= 1.015) {
+        var tsC = 4.75 / wn;
+        regEl.textContent = `Crítico`;
+        renderTex(condEl, `\\zeta = 1`, false);
+        condEl.className = `stat-delta is-ok`;
+        renderTex(polEl, `s_{1,2} = -${fmtNum(wn,2)}`, false);
+        wdEl.textContent = `Raíz real doble`;
+        mpEl.textContent = `0.0 %`;
+        if (barMp) barMp.style.width = `0%`;
+        tsEl.textContent = `${fmtNum(tsC,2)} s`;
+        if (proseEl) {
+          proseEl.innerHTML = `En el límite $\\zeta = 1$, ambos polos se funden en una raíz doble sobre el eje real ($-${fmtNum(wn,2)}$): la <span class="hl-1">respuesta $y(t)$</span> coincide con la <span class="hl-2">curva crítica óptima</span>, alcanzando el valor final en el menor tiempo posible sin sobreimpulso.`;
+        }
+      } else {
+        var s1 = wn * (-zeta + Math.sqrt(disc));
+        var s2 = wn * (-zeta - Math.sqrt(disc));
+        var tsO = 4 / Math.abs(s1);
+        regEl.textContent = `Sobreamortiguado`;
+        renderTex(condEl, `\\zeta > 1`, false);
+        condEl.className = `stat-delta is-ok`;
+        renderTex(polEl, `${fmtNum(s1,2)},\\;${fmtNum(s2,2)}`, false);
+        wdEl.textContent = `Polo dominante: ${fmtNum(s1,2)}`;
+        mpEl.textContent = `0.0 %`;
+        if (barMp) barMp.style.width = `0%`;
+        tsEl.textContent = `${fmtNum(tsO,2)} s`;
+        if (proseEl) {
+          proseEl.innerHTML = `Con $\\zeta = ${fmtNum(zeta,2)} &gt; 1$, las dos raíces son reales negativas y distintas. El polo más cercano al origen ($s_1 = ${fmtNum(s1,2)}$) domina el decaimiento, volviendo la <span class="hl-1">respuesta $y(t)$</span> más lenta que la <span class="hl-2">curva crítica ($\\zeta=1$)</span>.`;
+        }
+      }
+
+      if (proseEl && window.renderMathInElement) {
+        window.renderMathInElement(proseEl, { delimiters: [{left: `$`, right: `$`, display: false}] });
+      }
+    }
+
+    function drawSecSPlane(zeta, wn) {
+      var box = document.getElementById('sec-splane');
+      if (!box) return;
+      var W = 340, H = 280;
+      var pad = { l: 34, r: 20, t: 24, b: 30 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var sMin = -18, sMax = 4;
+      var wMin = -9.5, wMax = 9.5;
+      function xOf(s) { return pad.l + ((s - sMin) / (sMax - sMin)) * pw; }
+      function yOf(w) { return pad.t + ((wMax - w) / (wMax - wMin)) * ph; }
+
+      var x0 = xOf(0), y0 = yOf(0);
+      /* Circle of radius wn centered at origin */
+      var rx = (wn / (sMax - sMin)) * pw;
+      var ry = (wn / (wMax - wMin)) * ph;
+
+      var p1x, p1y, p2x, p2y;
+      if (Math.abs(zeta) < 1) {
+        var sig = -zeta * wn;
+        var wd = wn * Math.sqrt(1 - zeta * zeta);
+        p1x = xOf(sig); p1y = yOf(wd);
+        p2x = xOf(sig); p2y = yOf(-wd);
+      } else {
+        var sq = Math.sqrt(Math.max(0, zeta * zeta - 1));
+        var r1 = wn * (-zeta + sq);
+        var r2 = wn * (-zeta - sq);
+        p1x = xOf(Math.max(sMin + 0.3, r1)); p1y = y0;
+        p2x = xOf(Math.max(sMin + 0.3, r2)); p2y = y0;
+      }
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Plano complejo s con polos de segundo orden">
+        <rect x="${x0.toFixed(1)}" y="${pad.t}" width="${(xOf(sMax)-x0).toFixed(1)}" height="${ph}" fill="var(--surface-container-low)"/>
+        <line x1="${pad.l}" y1="${yOf(5).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(5).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(-5).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(-5).toFixed(1)}" class="gridline"/>
+        <line x1="${xOf(-10).toFixed(1)}" y1="${pad.t}" x2="${xOf(-10).toFixed(1)}" y2="${H - pad.b}" class="gridline"/>
+        <line x1="${pad.l}" y1="${y0.toFixed(1)}" x2="${W - pad.r}" y2="${y0.toFixed(1)}" class="baseline"/>
+        <line x1="${x0.toFixed(1)}" y1="${pad.t}" x2="${x0.toFixed(1)}" y2="${H - pad.b}" class="baseline"/>
+
+        <ellipse cx="${x0.toFixed(1)}" cy="${y0.toFixed(1)}" rx="${rx.toFixed(1)}" ry="${ry.toFixed(1)}" class="series-context-dash"/>
+
+        <text x="${W - pad.r}" y="${(y0 - 6).toFixed(1)}" text-anchor="end" class="label-axis">σ</text>
+        <text x="${(x0 + 5).toFixed(1)}" y="${pad.t + 10}" class="label-axis">jω</text>
+        <text x="${xOf(-10).toFixed(1)}" y="${(y0 + 14).toFixed(1)}" text-anchor="middle" class="label-axis">-10</text>
+        <text x="${xOf(-5).toFixed(1)}" y="${(y0 + 14).toFixed(1)}" text-anchor="middle" class="label-axis">-5</text>
+
+        <g transform="translate(${p1x.toFixed(1)}, ${p1y.toFixed(1)})">
+          <line x1="-5.5" y1="-5.5" x2="5.5" y2="5.5" stroke="var(--data-1)" stroke-width="2.6"/>
+          <line x1="-5.5" y1="5.5" x2="5.5" y2="-5.5" stroke="var(--data-1)" stroke-width="2.6"/>
+        </g>
+        <g transform="translate(${p2x.toFixed(1)}, ${p2y.toFixed(1)})">
+          <line x1="-5.5" y1="-5.5" x2="5.5" y2="5.5" stroke="var(--data-1)" stroke-width="2.6"/>
+          <line x1="-5.5" y1="5.5" x2="5.5" y2="-5.5" stroke="var(--data-1)" stroke-width="2.6"/>
+        </g>
+        <text x="${(p1x - 4).toFixed(1)}" y="${(p1y - 11).toFixed(1)}" text-anchor="middle" class="label-story">s₁</text>
+        <text x="${(p2x + 4).toFixed(1)}" y="${(p2y + 18).toFixed(1)}" text-anchor="middle" class="label-story">s₂</text>
+      </svg>`;
+    }
+
+    function drawSecStepPlot(zeta, wn) {
+      var box = document.getElementById('sec-step-plot');
+      if (!box) return;
+      var W = 500, H = 280;
+      var pad = { l: 42, r: 84, t: 24, b: 32 };
+      var pw = W - pad.l - pad.r;
+      var ph = H - pad.t - pad.b;
+
+      var tMax = 6.0;
+      var yMin = -0.2, yMax = 2.3;
+      function xOf(t) { return pad.l + (t / tMax) * pw; }
+      function yOf(y) { return pad.t + ((yMax - y) / (yMax - yMin)) * ph; }
+
+      function evalStep(t, z, w) {
+        if (Math.abs(z - 1) < 0.005) {
+          return 1 - (1 + w * t) * Math.exp(-w * t);
+        } else if (z < 1) {
+          var wd = w * Math.sqrt(1 - z * z);
+          return 1 - Math.exp(-z * w * t) * (Math.cos(wd * t) + (z / Math.sqrt(1 - z * z)) * Math.sin(wd * t));
+        } else {
+          var sq = Math.sqrt(z * z - 1);
+          var s1 = w * (-z + sq);
+          var s2 = w * (-z - sq);
+          return 1 + (s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s1 - s2);
+        }
+      }
+
+      var ptsStory = [], ptsRef = [];
+      var N = 200;
+      var endStory = 1, endRef = 1;
+      for (var i = 0; i <= N; i++) {
+        var t = (i / N) * tMax;
+        var yS = evalStep(t, zeta, wn);
+        var yR = evalStep(t, 1.0, wn);
+        ptsStory.push(`${xOf(t).toFixed(1)},${yOf(yS).toFixed(1)}`);
+        ptsRef.push(`${xOf(t).toFixed(1)},${yOf(yR).toFixed(1)}`);
+        if (i === N) { endStory = yS; endRef = yR; }
+      }
+
+      var clampedStoryEnd = Math.max(yMin + 0.1, Math.min(yMax - 0.1, endStory));
+
+      box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" role="img" aria-label="Respuesta al escalón de segundo orden">
+        <defs>
+          <clipPath id="clip-sec-step">
+            <rect x="${pad.l}" y="${pad.t}" width="${pw}" height="${ph}"/>
+          </clipPath>
+        </defs>
+        <line x1="${pad.l}" y1="${yOf(2).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(2).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(1).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(1).toFixed(1)}" class="gridline"/>
+        <line x1="${pad.l}" y1="${yOf(0).toFixed(1)}" x2="${W - pad.r}" y2="${yOf(0).toFixed(1)}" class="baseline"/>
+
+        <text x="${pad.l - 6}" y="${(yOf(2)+4).toFixed(1)}" text-anchor="end" class="label-axis">2.0 V</text>
+        <text x="${pad.l - 6}" y="${(yOf(1)+4).toFixed(1)}" text-anchor="end" class="label-axis">1.0 V</text>
+        <text x="${pad.l - 6}" y="${(yOf(0)+4).toFixed(1)}" text-anchor="end" class="label-axis">0</text>
+        <text x="${xOf(0).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">0 s</text>
+        <text x="${xOf(3).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">3 s</text>
+        <text x="${xOf(6).toFixed(1)}" y="${H - 10}" text-anchor="middle" class="label-axis">6 s</text>
+
+        <g clip-path="url(#clip-sec-step)">
+          <polyline points="${ptsRef.join(' ')}" class="series-compare" stroke-dasharray="5 3"/>
+          <polyline points="${ptsStory.join(' ')}" class="series-story"/>
+        </g>
+
+        <circle cx="${xOf(tMax).toFixed(1)}" cy="${yOf(clampedStoryEnd).toFixed(1)}" r="4" class="series-story-end"/>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(clampedStoryEnd) - 4).toFixed(1)}" class="label-story">ζ=${fmtNum(zeta,2)}</text>
+        <text x="${(xOf(tMax) + 8).toFixed(1)}" y="${(yOf(endRef) + 12).toFixed(1)}" class="label-compare">Crítico ζ=1</text>
+      </svg>`;
+    }
+
+    /* ======================================================================
+       INITIALIZATION ON LOAD
+    ====================================================================== */
+    function initAllModules() {
+      if (window.renderMathInElement) {
+        try {
+          window.renderMathInElement(document.body, {
+            delimiters: [
+              { left: `$$`, right: `$$`, display: true },
+              { left: `$`, right: `$`, display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) { /* keep graceful fallback */ }
+      }
+      renderLaplaceTable(`all`);
+      renderElementCards(`s-series`);
+      updateSExplorer();
+      updateOdeLab();
+      updateCircuitLab();
+      updateTfLab();
+      updateSecondOrderLab();
+    }
+
+    document.addEventListener('DOMContentLoaded', initAllModules);
+  </script>
+</body>
+</html>

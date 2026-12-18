@@ -1,0 +1,3178 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Unidad V — Aplicación de la Serie de Fourier a Circuitos Eléctricos</title>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Style: Figure */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+
+      /* Shared tokens */
+      --positive: #1b8a6b;
+      --warning: #b45309;
+      --focus: #1f5fa8;
+
+      /* Type scale: Narrative */
+      --display-size: clamp(2.35rem, 1.5rem + 3.2vw, 3.85rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.6vw, 2.35rem);
+      --subhead-size: clamp(1.2rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.25vw, 1.1875rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.15vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+      scroll-behavior: smooth;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1140px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+      letter-spacing: -0.025em;
+      line-height: 1.08;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      max-width: 22ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      margin-bottom: var(--space-sm);
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.2;
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+
+    .prose-col {
+      max-width: 65ch;
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1.02rem + 0.45vw, 1.32rem);
+      line-height: 1.48;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin-top: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    /* Highlights matched to plotted series */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 0.15em;
+    }
+
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Title block & Syllabus Index */
+    .hero {
+      border-bottom: var(--ink-rule-heavy);
+      padding-bottom: var(--space-xl);
+    }
+
+    .toc-strip {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(230px, 100%), 1fr));
+      gap: var(--space-sm) var(--space-lg);
+      margin-top: var(--space-lg);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .toc-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface);
+      padding: var(--space-xs) 0;
+      border-bottom: 1px solid transparent;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .toc-link:hover {
+      color: var(--secondary);
+      border-bottom-color: var(--secondary);
+    }
+    .toc-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      flex-shrink: 0;
+    }
+    .toc-title {
+      font-family: var(--font-headline);
+      font-size: 0.92rem;
+      font-weight: 600;
+      line-height: 1.3;
+    }
+
+    /* Sections */
+    .unit-section {
+      padding-top: var(--space-xl);
+      border-top: var(--ink-rule);
+      display: grid;
+      gap: var(--space-lg);
+    }
+
+    /* Reveal animation */
+    .reveal-on-scroll {
+      opacity: 0;
+      transform: translateY(10px);
+      transition: opacity var(--dur-long) var(--ease-out), transform var(--dur-long) var(--ease-out);
+    }
+    .reveal-on-scroll.is-visible {
+      opacity: 1;
+      transform: translateY(0);
+    }
+
+    /* Math blocks */
+    .eq-band {
+      border-left: 2px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-sm) 0 var(--space-md);
+      background: var(--surface-container-low);
+      overflow-x: auto;
+      max-width: 68ch;
+    }
+    .eq-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+
+    /* Note / callout inline */
+    .method-note {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      margin: var(--space-sm) 0;
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+      max-width: 65ch;
+    }
+    .method-note strong {
+      color: var(--on-surface);
+    }
+
+    /* Figure / Chart Container (Newsroom furniture) */
+    .figure-block {
+      margin: var(--space-sm) 0;
+      width: 100%;
+    }
+    .chart-header {
+      margin-bottom: var(--space-sm);
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.2;
+      color: var(--on-surface);
+    }
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+    .chart-sub {
+      display: block;
+    }
+
+    /* Lab grid layout with container queries */
+    .lab-wrapper {
+      container-type: inline-size;
+      width: 100%;
+      margin-top: var(--space-xs);
+    }
+    .lab-grid {
+      display: grid;
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    @container (min-width: 820px) {
+      .lab-grid {
+        grid-template-columns: minmax(260px, 310px) minmax(0, 1fr);
+      }
+    }
+    @container (max-width: 819px) {
+      .lab-grid {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    .controls-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+      border-top: var(--ink-rule);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    label.ctrl-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      font-weight: 500;
+    }
+    .ctrl-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      width: 100%;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      transition: border-color var(--dur-micro) var(--ease-out);
+    }
+    select {
+      padding-right: 2rem;
+    }
+    select:hover, input[type="number"]:hover {
+      border-color: var(--on-surface);
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    .checkbox-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+      font-family: var(--font-headline);
+      font-size: 0.9rem;
+      font-weight: 500;
+    }
+    .checkbox-row input[type="checkbox"] {
+      width: 18px;
+      height: 18px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+
+    /* Buttons & Segmented tabs */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .btn {
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+    }
+    .btn:hover {
+      border-color: var(--on-surface);
+      background: var(--surface-container-low);
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 82%, var(--surface-container));
+      border-color: var(--primary);
+    }
+    .btn[aria-pressed="true"], .chip-btn[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .chip-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+    }
+    .chip-btn {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+    .chip-btn:hover {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Ink-ruled Stat Blocks */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(175px, 100%), 1fr));
+      gap: var(--space-md);
+      margin-top: var(--space-md);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      font-size: clamp(1.35rem, 1.1rem + 0.8vw, 1.85rem);
+      color: var(--on-surface);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      display: block;
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.is-blue {
+      color: var(--secondary);
+    }
+    .stat-delta.is-neutral {
+      color: var(--on-surface-variant);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar.is-blue > span {
+      background: var(--data-2);
+    }
+
+    /* SVG chart containers */
+    .plot-box {
+      width: 100%;
+      min-height: 260px;
+      position: relative;
+    }
+    .plot-box svg {
+      display: block;
+      width: 100%;
+      height: auto;
+      overflow: visible;
+    }
+
+    /* SVG classes per Figure style */
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+      stroke-linecap: round;
+    }
+    .series-story-end {
+      fill: var(--data-1);
+    }
+    .series-compare-end {
+      fill: var(--data-2);
+    }
+    .tick-label {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-label);
+      font-size: 11.5px;
+      font-weight: 500;
+    }
+    .label-muted {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 11px;
+    }
+
+    /* Tables (no vertical lines, no zebra, ink header rule, hairlines) */
+    .table-wrap {
+      width: 100%;
+      overflow-x: auto;
+      margin-top: var(--space-md);
+    }
+    table.data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.875rem;
+    }
+    table.data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      font-weight: 500;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-sm);
+      border-bottom: var(--ink-rule);
+    }
+    table.data-table th.num, table.data-table td.num {
+      text-align: right;
+    }
+    table.data-table td {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      padding: var(--space-xs) var(--space-sm);
+      border-bottom: var(--hairline);
+      color: var(--on-surface);
+    }
+    table.data-table td.prose-cell {
+      font-family: var(--font-body);
+    }
+    table.data-table tr.is-dominant td {
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    /* Equation formula strip generated dynamically */
+    .dynamic-eq {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      line-height: 1.55;
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--data-1);
+      color: var(--on-surface);
+      overflow-x: auto;
+    }
+
+    /* Symmetry status indicators */
+    .sym-badges {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(155px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+    .sym-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-xs);
+    }
+    .sym-item.is-true {
+      border-top-color: var(--positive);
+    }
+    .sym-state {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--on-surface-variant);
+    }
+    .sym-item.is-true .sym-state {
+      color: var(--positive);
+    }
+
+    /* Two-column split for dual charts or circuit + table */
+    .dual-plots {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-lg);
+    }
+
+    /* Collapsible secondary details */
+    details.inline-detail {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      max-width: 68ch;
+    }
+    details.inline-detail summary {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      color: var(--secondary);
+    }
+
+    /* Numerical samples editable grid */
+    .sample-inputs-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(74px, 1fr));
+      gap: var(--space-xs);
+    }
+    .sample-cell {
+      display: grid;
+      gap: 2px;
+    }
+    .sample-cell label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      color: var(--on-surface-variant);
+    }
+    .sample-cell input {
+      min-height: 44px;
+      padding: var(--space-xs);
+      font-size: 0.8rem;
+      text-align: right;
+    }
+
+    /* Interactive sample canvas drag hint */
+    .interactive-svg {
+      cursor: crosshair;
+      touch-action: none;
+    }
+
+    /* Tooltip / inspection readout */
+    .inspect-bar {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container-low);
+      border-left: 2px solid var(--secondary);
+      min-height: 32px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+    }
+
+    /* Footer */
+    footer.sources-footer {
+      border-top: var(--ink-rule-heavy);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+    }
+    footer.sources-footer ul {
+      padding-left: 1.25rem;
+      margin: var(--space-sm) 0 0;
+    }
+    footer.sources-footer li {
+      margin-bottom: var(--space-xs);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .controls-panel {
+        padding: var(--space-sm);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- HEADER / HERO -->
+    <header class="hero">
+      <span class="kicker">Unidad V · Análisis de Circuitos Eléctricos</span>
+      <h1>Aplicación de la serie de Fourier a circuitos eléctricos</h1>
+      <p class="deck">
+        Toda señal periódica no senoidal —desde la salida de un rectificador hasta los pulsos de una fuente conmutada— puede descomponerse en una suma de senoidales armónicas. A través del principio de superposición, esa descomposición convierte un problema temporal complejo en un conjunto de circuitos senoidales resolubles mediante fasores.
+      </p>
+
+      <nav aria-label="Contenido de la Unidad V" class="toc-strip">
+        <a class="toc-link" href="#sec-5-1"><span class="toc-num">5.1</span><span class="toc-title">Introducción y método general</span></a>
+        <a class="toc-link" href="#sec-5-2"><span class="toc-num">5.2</span><span class="toc-title">Construcción de la serie trigonométrica</span></a>
+        <a class="toc-link" href="#sec-5-3"><span class="toc-num">5.3</span><span class="toc-title">Simplificación por simetría</span></a>
+        <a class="toc-link" href="#sec-5-4"><span class="toc-num">5.4</span><span class="toc-title">Valor eficaz (RMS) y espectro</span></a>
+        <a class="toc-link" href="#sec-5-5"><span class="toc-num">5.5</span><span class="toc-title">Armónicas de alto orden y Gibbs</span></a>
+        <a class="toc-link" href="#sec-5-6"><span class="toc-num">5.6</span><span class="toc-title">Respuesta de circuitos a entradas periódicas</span></a>
+        <a class="toc-link" href="#sec-5-7"><span class="toc-num">5.7</span><span class="toc-title">Serie compleja (exponencial) de Fourier</span></a>
+        <a class="toc-link" href="#sec-5-8"><span class="toc-num">5.8</span><span class="toc-title">Serie de Fourier numérica (DFT)</span></a>
+      </nav>
+    </header>
+
+    <!-- ========================================================= -->
+    <!-- 5.1 INTRODUCCIÓN -->
+    <!-- ========================================================= -->
+    <section id="sec-5-1" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.1 · Introducción</span>
+        <h2>Por qué una onda cuadrada se resuelve como suma de senoidales</h2>
+        <p>
+          En el análisis en régimen permanente senoidal, los fasores y las impedancias complejas \(Z(j\omega)\) simplifican las ecuaciones diferenciales en álgebra directa. Sin embargo, en la ingeniería eléctrica real muchas fuentes y cargas no son senoidales: rectificadores de media onda, generadores de pulsos digitales, dientes de sierra de barrido y alimentadores conmutados producen formas de onda <strong>periódicas</strong> pero fuertemente distorsionadas.
+        </p>
+        <p>
+          Una función \(f(t)\) es periódica con periodo \(T\) si se repite indefinidamente cada \(T\) segundos:
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Periodicidad y frecuencia angular fundamental</span>
+          $$f(t) = f(t + T), \qquad \omega_0 = \frac{2\pi}{T} = 2\pi f_0 \;\text{ rad/s}$$
+        </div>
+        <p>
+          En 1807, Jean-Baptiste-Joseph Fourier propuso que cualquier función periódica que satisfaga las condiciones de Dirichlet (finita, con un número finito de máximos, mínimos y discontinuidades por periodo, e integrable en el periodo) puede representarse como la suma de una componente de corriente directa (cd) más infinitas senoidales cuyas frecuencias son múltiplos enteros de \(\omega_0\): \(n\omega_0\) para \(n = 1, 2, 3, \dots\) (armónicas).
+        </p>
+        <p>
+          Si esa fuente excita un <span class="hl-2">circuito lineal e invariante en el tiempo</span>, el principio de superposición permite resolver el sistema frecuencia por frecuencia: se analiza el circuito en cd (\(\omega = 0\)) y con fasores a cada frecuencia armónica \(n\omega_0\), y luego se suman todas las respuestas individuales en el dominio del tiempo para obtener la <span class="hl-1">salida total en estado estacionario</span>.
+        </p>
+      </div>
+
+      <figure class="figure-block">
+        <div class="chart-header">
+          <div class="chart-title">Arquitectura del análisis de circuitos mediante series de Fourier</div>
+          <span class="chart-sub">Flujo del dominio del tiempo al dominio fasorial por armónica y retorno por superposición</span>
+        </div>
+        <div class="plot-box" style="min-height: 210px;">
+          <svg viewBox="0 0 920 205" role="img" aria-label="Diagrama de flujo del análisis de circuitos con series de Fourier">
+            <!-- Step 1 -->
+            <rect x="10" y="36" width="190" height="118" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="1"></rect>
+            <text x="24" y="60" class="label-compare">1. EXCITACIÓN PERIÓDICA</text>
+            <text x="24" y="82" class="tick-label">v_s(t) = v_s(t + T)</text>
+            <path d="M 24 128 L 54 128 L 54 96 L 88 96 L 88 128 L 122 128 L 122 96 L 156 96 L 156 128 L 182 128" fill="none" stroke="var(--data-2)" stroke-width="2"></path>
+            <line x1="22" y1="112" x2="184" y2="112" class="gridline"></line>
+
+            <!-- Arrow 1->2 -->
+            <line x1="200" y1="95" x2="238" y2="95" stroke="var(--on-surface)" stroke-width="1.5"></line>
+            <polygon points="238,91 246,95 238,99" fill="var(--on-surface)"></polygon>
+
+            <!-- Step 2 -->
+            <rect x="248" y="20" width="205" height="150" fill="var(--surface-container-low)" stroke="var(--on-surface)" stroke-width="1"></rect>
+            <text x="262" y="44" class="label-muted">2. DESCOMPOSICIÓN</text>
+            <text x="262" y="68" class="tick-label">ω = 0 (cd): V₀ = a₀</text>
+            <text x="262" y="92" class="tick-label">ω = ω₀: V₁∠θ₁</text>
+            <text x="262" y="114" class="tick-label">ω = 2ω₀: V₂∠θ₂</text>
+            <text x="262" y="136" class="tick-label">ω = nω₀: Vₙ∠θₙ</text>
+            <line x1="262" y1="150" x2="438" y2="150" class="gridline"></line>
+
+            <!-- Arrow 2->3 -->
+            <line x1="453" y1="95" x2="491" y2="95" stroke="var(--on-surface)" stroke-width="1.5"></line>
+            <polygon points="491,91 499,95 491,99" fill="var(--on-surface)"></polygon>
+
+            <!-- Step 3 -->
+            <rect x="501" y="20" width="205" height="150" fill="var(--surface-container-low)" stroke="var(--secondary)" stroke-width="1.5"></rect>
+            <text x="515" y="44" class="label-compare">3. RED LINEAL H(jnω₀)</text>
+            <text x="515" y="72" class="tick-label">V_o,0 = H(0) · V₀</text>
+            <text x="515" y="98" class="tick-label">V_o,1 = H(jω₀) · V₁∠θ₁</text>
+            <text x="515" y="124" class="tick-label">V_o,n = H(jnω₀) · Vₙ∠θₙ</text>
+            <text x="515" y="150" class="tick-label">Impedancias Z(jnω₀)</text>
+
+            <!-- Arrow 3->4 -->
+            <line x1="706" y1="95" x2="734" y2="95" stroke="var(--on-surface)" stroke-width="1.5"></line>
+            <polygon points="734,91 742,95 734,99" fill="var(--on-surface)"></polygon>
+
+            <!-- Step 4 -->
+            <rect x="744" y="36" width="166" height="118" fill="var(--surface-container-low)" stroke="var(--data-1)" stroke-width="1.5"></rect>
+            <text x="756" y="60" class="label-story">4. SUPERPOSICIÓN</text>
+            <text x="756" y="82" class="tick-label">v_o(t) = Σ v_o,n(t)</text>
+            <path d="M 756 128 Q 778 86 802 108 T 848 112 T 896 108" fill="none" stroke="var(--data-1)" stroke-width="2.5"></path>
+            <circle cx="896" cy="108" r="3.5" class="series-story-end"></circle>
+          </svg>
+        </div>
+        <div class="source">Fuente: Esquema metodológico adaptado de Dorf y Svoboda (Cap. 16) e Irwin (Fig. 17.12).</div>
+      </figure>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5.2 IDENTIFICACIÓN Y CONSTRUCCIÓN DE LA SERIE -->
+    <!-- ========================================================= -->
+    <section id="sec-5-2" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.2 · Serie trigonométrica de Fourier</span>
+        <h2>Identificación y construcción de los coeficientes \(a_0\), \(a_n\) y \(b_n\)</h2>
+        <p>
+          La representación trigonométrica estándar descompone una función periódica \(f(t)\) de periodo \(T\) en un valor promedio constante más una serie infinita de cosenos y senos armónicos:
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Serie trigonométrica de Fourier y fórmulas integrales de Euler-Fourier</span>
+          $$f(t) = a_0 + \sum_{n=1}^{\infty} \left( a_n \cos(n\omega_0 t) + b_n \operatorname{sen}(n\omega_0 t) \right)$$
+          $$a_0 = \frac{1}{T}\int_{t_0}^{t_0+T} f(t)\,dt, \quad a_n = \frac{2}{T}\int_{t_0}^{t_0+T} f(t)\cos(n\omega_0 t)\,dt, \quad b_n = \frac{2}{T}\int_{t_0}^{t_0+T} f(t)\operatorname{sen}(n\omega_0 t)\,dt$$
+        </div>
+        <p>
+          Por ortogonalidad de las funciones seno y coseno sobre un periodo completo, cada coeficiente extrae exactamente la proyección de \(f(t)\) sobre su armónica \(n\). Al combinar el término en coseno y el término en seno de una misma frecuencia \(n\omega_0\) se obtiene la <strong>forma de amplitud y fase</strong>, indispensable para el análisis fasorial:
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Forma polar (amplitud-fase) para circuitos</span>
+          $$f(t) = c_0 + \sum_{n=1}^{\infty} c_n \cos(n\omega_0 t + \theta_n), \qquad c_0 = a_0, \qquad c_n = \sqrt{a_n^2 + b_n^2}, \qquad \theta_n = -\operatorname{atan2}(b_n, a_n)$$
+        </div>
+        <div class="method-note">
+          <strong>Nota de notación entre textos:</strong> Dorf y Hayt escriben el término constante como \(a_0\) (valor promedio directo), mientras que Edminister (Schaum) y Fraile Mora lo escriben como \(\frac{1}{2}a_0\) para unificar la fórmula integral con \(a_n\). En ambos casos el valor físico de la componente de cd es idéntico: \(\frac{1}{T}\int_0^T f(t)\,dt\).
+        </div>
+        <p>
+          En la gráfica interactiva inferior, la <span class="hl-2">forma de onda ideal</span> se compara contra la <span class="hl-1">síntesis parcial de \(N\) armónicas</span>, mientras las componentes individuales se trazan en gris de contexto.
+        </p>
+      </div>
+
+      <div class="lab-wrapper">
+        <div class="chart-header">
+          <div class="chart-title">Laboratorio 1 · Constructor interactivo de la serie trigonométrica</div>
+          <span class="chart-sub">Síntesis temporal \(f_N(t)\) en voltios (V) a lo largo de dos periodos (\(0 \le \omega_0 t \le 4\pi\))</span>
+        </div>
+        <div class="lab-grid">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label" for="lab1-wave">Forma de onda periódica</label>
+              <select id="lab1-wave" onchange="updateLab1()">
+                <option value="square">Onda cuadrada impar (±Vm)</option>
+                <option value="triangle">Onda triangular simétrica (±Vm)</option>
+                <option value="sawtooth">Diente de sierra (0 a Vm)</option>
+                <option value="halfwave">Rectificador de media onda</option>
+                <option value="pulse">Tren de pulsos rectangulares</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab1-vm">Amplitud pico Vm</label>
+                <span class="ctrl-readout" id="lab1-vm-val">10 V</span>
+              </div>
+              <input type="range" id="lab1-vm" min="1" max="20" step="1" value="10" oninput="updateLab1()">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab1-n">Armónicas incluidas (N)</label>
+                <span class="ctrl-readout" id="lab1-n-val">5</span>
+              </div>
+              <input type="range" id="lab1-n" min="1" max="25" step="1" value="5" oninput="updateLab1()">
+            </div>
+            <div class="control-group" id="lab1-duty-group" style="display: none;">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab1-duty">Ciclo de trabajo (d = τ/T)</label>
+                <span class="ctrl-readout" id="lab1-duty-val">25%</span>
+              </div>
+              <input type="range" id="lab1-duty" min="10" max="90" step="5" value="25" oninput="updateLab1()">
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="lab1-show-harm" checked onchange="updateLab1()">
+              <span>Mostrar armónicas individuales (gris)</span>
+            </label>
+          </div>
+
+          <div>
+            <div class="plot-box" id="lab1-plot" style="min-height: 280px;"></div>
+            <div class="dynamic-eq" id="lab1-eq"></div>
+          </div>
+        </div>
+        <div class="table-wrap">
+          <table class="data-table" aria-label="Coeficientes trigonométricos de Fourier">
+            <thead>
+              <tr>
+                <th>Armónica n</th>
+                <th class="num">Frecuencia</th>
+                <th class="num">aₙ (cos)</th>
+                <th class="num">bₙ (sen)</th>
+                <th class="num">Amplitud cₙ</th>
+                <th class="num">Fase θₙ</th>
+              </tr>
+            </thead>
+            <tbody id="lab1-tbody"></tbody>
+          </table>
+        </div>
+        <div class="source">Referencias: Ejemplos de onda cuadrada, diente de sierra (Schaum Ej. 17.1) y rectificador de media onda (Boylestad Fig. 25.2, Dorf Ej. 18.1).</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5.3 SIMPLIFICACIÓN POR SIMETRÍA -->
+    <!-- ========================================================= -->
+    <section id="sec-5-3" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.3 · Simplificación para formas de onda simétricas</span>
+        <h2>Cómo detectar simetrías para eliminar hasta tres cuartas partes de las integrales</h2>
+        <p>
+          Calcular \(a_n\) y \(b_n\) mediante integración directa sobre todo el periodo suele ser laborioso. Inspeccionar la geometría de la onda antes de integrar revela coeficientes nulos de inmediato y reduce los límites de integración a medio periodo o a un cuarto de periodo.
+        </p>
+      </div>
+
+      <div class="table-wrap">
+        <table class="data-table" aria-label="Resumen de simetrías de Fourier">
+          <thead>
+            <tr>
+              <th>Tipo de simetría</th>
+              <th>Condición matemática</th>
+              <th>Coeficientes nulos</th>
+              <th>Integral simplificada</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td class="prose-cell"><strong>Par</strong> (especular respecto a \(t=0\))</td>
+              <td>\(f(-t) = f(t)\)</td>
+              <td>\(b_n = 0 \;\forall n\)</td>
+              <td>\(a_n = \frac{4}{T}\int_0^{T/2} f(t)\cos(n\omega_0 t)\,dt\)</td>
+            </tr>
+            <tr>
+              <td class="prose-cell"><strong>Impar</strong> (respecto al origen)</td>
+              <td>\(f(-t) = -f(t)\)</td>
+              <td>\(a_0 = 0,\; a_n = 0 \;\forall n\)</td>
+              <td>\(b_n = \frac{4}{T}\int_0^{T/2} f(t)\operatorname{sen}(n\omega_0 t)\,dt\)</td>
+            </tr>
+            <tr>
+              <td class="prose-cell"><strong>Media onda</strong> (semiciclos opuestos)</td>
+              <td>\(f(t - T/2) = -f(t)\)</td>
+              <td>\(a_0 = 0\);\; \(a_n = b_n = 0\) para \(n\) par</td>
+              <td>\(\frac{4}{T}\int_0^{T/2} f(t)\{\cos,\operatorname{sen}\}(n\omega_0 t)\,dt\;\; (n\text{ impar})\)</td>
+            </tr>
+            <tr>
+              <td class="prose-cell"><strong>Cuarto de onda</strong> (media onda + par o impar)</td>
+              <td>Media onda y par/impar</td>
+              <td>Solo armónicas impares de coseno o seno</td>
+              <td>\(\frac{8}{T}\int_0^{T/4} f(t)\{\cos,\operatorname{sen}\}(n\omega_0 t)\,dt\;\; (n\text{ impar})\)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="prose-col">
+        <p>
+          Una estrategia clave en análisis de circuitos consiste en <strong>elegir el eje horizontal \(t=0\) y restar la componente de cd \(a_0\)</strong>: una onda rectangular desplazada en tensión no es impar por sí sola, pero al restarle su valor medio revela simetría impar y de cuarto de onda. Experimente con los desplazamientos en el inspector inferior para ver cómo la <span class="hl-1">onda modificada</span> coincide o diverge de la <span class="hl-2">curva de prueba geométrica</span>.
+        </p>
+      </div>
+
+      <div class="lab-wrapper">
+        <div class="chart-header">
+          <div class="chart-title">Laboratorio 2 · Inspector geométrico de simetría y cambio de origen</div>
+          <span class="chart-sub">Pruebas en tiempo real sobre un periodo centrado (\(-T/2 \le t \le T/2\))</span>
+        </div>
+        <div class="lab-grid">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label" for="lab2-wave">Forma de onda base</label>
+              <select id="lab2-wave" onchange="updateLab2()">
+                <option value="square_shifted">Onda cuadrada (0 a 2 V, desplazada)</option>
+                <option value="triangle">Onda triangular simétrica (±1 V)</option>
+                <option value="pulse_even">Pulso rectangular (0 a 1 V, d = 50%)</option>
+                <option value="fullrect">Onda senoidal rectificada (|sen(πt/T)|)</option>
+                <option value="sawtooth">Diente de sierra bipolar (±1 V)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab2-dt">Desplazamiento del origen Δt / T</label>
+                <span class="ctrl-readout" id="lab2-dt-val">0.00 T</span>
+              </div>
+              <input type="range" id="lab2-dt" min="-0.5" max="0.5" step="0.05" value="0" oninput="updateLab2()">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab2-dv">Desplazamiento vertical ΔV (cd)</label>
+                <span class="ctrl-readout" id="lab2-dv-val">0.00 V</span>
+              </div>
+              <input type="range" id="lab2-dv" min="-1.5" max="1.5" step="0.1" value="0" oninput="updateLab2()">
+            </div>
+            <div class="control-group">
+              <label class="ctrl-label">Prueba geométrica superpuesta (azul)</label>
+              <div class="chip-group">
+                <button type="button" class="chip-btn" id="sym-btn-even" aria-pressed="true" onclick="setSymTest('even')">Par: f(-t)</button>
+                <button type="button" class="chip-btn" id="sym-btn-odd" aria-pressed="false" onclick="setSymTest('odd')">Impar: -f(-t)</button>
+                <button type="button" class="chip-btn" id="sym-btn-hw" aria-pressed="false" onclick="setSymTest('hw')">½ Onda: -f(t-T/2)</button>
+              </div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" onclick="autoCenterLab2()">Centrar y quitar cd</button>
+            </div>
+          </div>
+
+          <div>
+            <div class="plot-box" id="lab2-plot" style="min-height: 260px;"></div>
+            <div class="sym-badges" id="lab2-badges"></div>
+          </div>
+        </div>
+        <div class="source">Referencias: Tabla 15.3-1 de Dorf, Sección 17.5 de Schaum (Fig. 17.7) y Sección 2.17.2 de Fraile Mora.</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5.4 VALOR EFICAZ Y ESPECTRO DE FRECUENCIAS -->
+    <!-- ========================================================= -->
+    <section id="sec-5-4" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.4 · Valor eficaz (RMS), potencia y espectro discreto</span>
+        <h2>Cómo se reparte la energía de una onda periódica entre sus armónicas</h2>
+        <p>
+          El valor eficaz o <em>rms</em> (<em>root-mean-square</em>) de una señal periódica equivale al valor de corriente directa que disiparía exactamente la misma potencia promedio en una resistencia \(R\). Aplicando la identidad de Parseval a la serie de Fourier en amplitud-fase, los productos cruzados entre frecuencias distintas se anulan al integrar sobre un periodo, de modo que las potencias armónicas simplemente se suman:
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Valor eficaz, potencia media total y Distorsión Armónica Total (THD)</span>
+          $$F_{\text{rms}} = \sqrt{a_0^2 + \sum_{n=1}^{\infty}\frac{a_n^2 + b_n^2}{2}} = \sqrt{c_0^2 + \sum_{n=1}^{\infty}\left(\frac{c_n}{\sqrt{2}}\right)^2}$$
+          $$P = V_0 I_0 + \sum_{n=1}^{\infty}\frac{V_n I_n}{2}\cos(\theta_{v,n} - \theta_{i,n}), \qquad \text{THD} = \frac{\sqrt{\sum_{n=2}^{\infty} c_{n,\text{rms}}^2}}{c_{1,\text{rms}}}\times 100\%$$
+        </div>
+        <p>
+          El <strong>espectro de frecuencias</strong> (espectro de líneas discreto) grafica la amplitud \(c_n\) y el ángulo de fase \(\theta_n\) en función de cada frecuencia armónica \(n\omega_0\). Este diagrama revela de un vistazo dónde se concentra la energía: por ejemplo, en una onda cuadrada perfecta, el 81.1% de la potencia reside en la fundamental (\(n=1\)), mientras que el restante 18.9% se distribuye en armónicas impares que elevan la THD a 48.3%.
+        </p>
+      </div>
+
+      <div class="lab-wrapper">
+        <div class="chart-header">
+          <div class="chart-title">Laboratorio 3 · Espectro discreto de amplitud y fase + balance energético RMS</div>
+          <span class="chart-sub">Amplitud \(c_n\) (V) y ángulo \(\theta_n\) (°) para \(n = 0, 1, \dots, 15\) sobre una carga resistiva \(R\)</span>
+        </div>
+        <div class="lab-grid">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label" for="lab3-wave">Señal periódica de tensión</label>
+              <select id="lab3-wave" onchange="updateLab3()">
+                <option value="square">Onda cuadrada impar (±Vm)</option>
+                <option value="triangle">Onda triangular simétrica (±Vm)</option>
+                <option value="sawtooth">Diente de sierra (0 a Vm)</option>
+                <option value="halfwave">Rectificador de media onda</option>
+                <option value="pulse20">Pulso rectangular (d = 20%)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab3-vm">Amplitud pico Vm</label>
+                <span class="ctrl-readout" id="lab3-vm-val">100 V</span>
+              </div>
+              <input type="range" id="lab3-vm" min="10" max="220" step="10" value="100" oninput="updateLab3()">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab3-r">Resistencia de carga R</label>
+                <span class="ctrl-readout" id="lab3-r-val">50 Ω</span>
+              </div>
+              <input type="range" id="lab3-r" min="10" max="200" step="5" value="50" oninput="updateLab3()">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab3-ntrunc">Armónicas medidas (N)</label>
+                <span class="ctrl-readout" id="lab3-ntrunc-val">15</span>
+              </div>
+              <input type="range" id="lab3-ntrunc" min="1" max="15" step="1" value="15" oninput="updateLab3()">
+            </div>
+          </div>
+
+          <div>
+            <div class="dual-plots">
+              <div class="plot-box" id="lab3-amp-plot" style="min-height: 230px;"></div>
+              <div class="plot-box" id="lab3-phase-plot" style="min-height: 230px;"></div>
+            </div>
+            <div class="stats-row" id="lab3-stats"></div>
+          </div>
+        </div>
+        <div class="source">Referencias: Parseval y potencia media en Schaum (17.7), Dorf (16.6–16.7) y THD en Fraile Mora (Ec. 2.238).</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5.5 INFLUENCIA DE ARMÓNICAS DE ALTO ORDEN -->
+    <!-- ========================================================= -->
+    <section id="sec-5-5" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.5 · Armónicas de alto orden y fenómeno de Gibbs</span>
+        <h2>Por qué los saltos bruscos exigen frecuencias altas y nunca pierden el sobreimpulso</h2>
+        <p>
+          La velocidad con la que converge una serie de Fourier depende directamente de la suavidad de la forma de onda en el dominio del tiempo:
+        </p>
+        <p>
+          En una <span class="hl-2">onda triangular (continua en todo \(t\))</span>, las armónicas decaen rápidamente a razón de \(1/n^2\): con apenas 5 términos la aproximación visual y el error RMS ya son casi indistinguibles de la señal exacta. En cambio, en una <span class="hl-1">onda cuadrada con discontinuidades de salto</span>, los coeficientes decaen lentamente a razón de \(1/n\). Los bordes verticales necesitan armónicas de frecuencia muy elevada para definirse.
+        </p>
+        <p>
+          Incluso al sumar decenas de armónicas, cerca de cada salto discontinuo persiste un rizado característico con un pico que excede la amplitud nominal en aproximadamente un <strong>8.95% del salto total</strong> (alrededor de \(1.179\,V_m\) en una onda simétrica de \(-V_m\) a \(+V_m\)). Este comportamiento se denomina <strong>fenómeno de Gibbs</strong>: al aumentar \(N\), el sobreimpulso no desaparece, sino que se comprime horizontalmente hacia el instante de discontinuidad, donde la serie converge al punto medio exacto de los límites laterales.
+        </p>
+      </div>
+
+      <div class="lab-wrapper">
+        <div class="chart-header">
+          <div class="chart-title">Laboratorio 4 · Convergencia comparada (\(1/n\) vs. \(1/n^2\)) y fenómeno de Gibbs</div>
+          <span class="chart-sub">Comparación simultánea al mismo número de armónicas \(N\) (amplitud normalizada \(\pm 1\text{ V}\))</span>
+        </div>
+        <div class="controls-panel" style="grid-template-columns: repeat(auto-fit, minmax(min(240px, 100%), 1fr)); align-items: end;">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="ctrl-label" for="lab4-n">Número máximo de orden armónico N</label>
+              <span class="ctrl-readout" id="lab4-n-val">9</span>
+            </div>
+            <input type="range" id="lab4-n" min="1" max="59" step="2" value="9" oninput="updateLab4()">
+          </div>
+          <div class="control-group">
+            <label class="ctrl-label">Vista de análisis</label>
+            <div class="chip-group">
+              <button type="button" class="chip-btn" id="lab4-mode-full" aria-pressed="true" onclick="setLab4Mode('full')">Periodo completo (Cuadrada vs. Triangular)</button>
+              <button type="button" class="chip-btn" id="lab4-mode-zoom" aria-pressed="false" onclick="setLab4Mode('zoom')">Zoom en discontinuidad (Gibbs)</button>
+            </div>
+          </div>
+        </div>
+        <div class="dual-plots" style="margin-top: var(--space-md);">
+          <div class="plot-box" id="lab4-plot-sq" style="min-height: 250px;"></div>
+          <div class="plot-box" id="lab4-plot-tri" style="min-height: 250px;"></div>
+        </div>
+        <div class="stats-row" id="lab4-stats"></div>
+        <div class="source">Referencias: Fenómeno de Gibbs en Hayt (Secc. 15.9), convergencia en Schaum (Fig. 17.9 y 17.21) y Dorf (Ec. 16.59).</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5.6 RESPUESTA DE CIRCUITOS A ENTRADAS PERIÓDICAS -->
+    <!-- ========================================================= -->
+    <section id="sec-5-6" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.6 · Respuesta de circuitos lineales a entradas periódicas</span>
+        <h2>Filtrado selectivo, distorsión de amplitud y resonancia armónica</h2>
+        <p>
+          Cuando una tensión periódica \(v_s(t)\) alimenta una red lineal, cada armónica «ve» una impedancia distinta en los inductores (\(j n\omega_0 L\)) y capacitores (\(\frac{1}{j n\omega_0 C}\)). En consecuencia, la función de transferencia \(H(j n\omega_0) = |H(jn\omega_0)|\angle \phi_n\) atenúa y desfasa de forma diferente cada frecuencia:
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Superposición fasorial en régimen permanente</span>
+          $$v_o(t) = H(0)\,a_0 + \sum_{n=1}^{\infty} |H(j n\omega_0)|\,c_n \cos\bigl(n\omega_0 t + \theta_n + \angle H(j n\omega_0)\bigr)$$
+        </div>
+        <p>
+          En un circuito <strong>\(RC\) pasa-bajas</strong>, el capacitor ofrece baja reactancia a frecuencias elevadas, atenuando las armónicas altas (\(1/n\) pasa a \(1/n^2\)) y suavizando los saltos abruptos hasta aproximar una onda triangular si \(\omega_0 RC \gg 1\). En cambio, un circuito <strong>resonante serie \(RLC\)</strong> sintonizado a \(f_{\text{res}} = \frac{1}{2\pi\sqrt{LC}}\) puede aislar una única armónica (por ejemplo la 3.ª armónica) y rechazar casi por completo las demás. Compare la <span class="hl-2">tensión de entrada \(v_s(t)\)</span> con la <span class="hl-1">salida estacionaria \(v_o(t)\)</span> en el simulador.
+        </p>
+      </div>
+
+      <div class="lab-wrapper">
+        <div class="chart-header">
+          <div class="chart-title">Laboratorio 5 · Simulador de respuesta estacionaria de circuitos \(RC\) y \(RLC\)</div>
+          <span class="chart-sub">Cálculo exacto mediante suma fasorial hasta la 25.ª armónica</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: var(--space-md);">
+          <button type="button" class="chip-btn" onclick="applyCircuitPreset('rc_lp')">Preset: Integrador RC pasa-bajas (suavizado)</button>
+          <button type="button" class="chip-btn" onclick="applyCircuitPreset('rc_hp')">Preset: Acoplamiento RC pasa-altas (bloqueo cd)</button>
+          <button type="button" class="chip-btn" onclick="applyCircuitPreset('rlc_3rd')">Preset: Filtro RLC sintonizado a 3·f₀</button>
+        </div>
+
+        <div class="lab-grid">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label" for="lab5-topo">Topología del circuito</label>
+              <select id="lab5-topo" onchange="onTopoChange()">
+                <option value="rc_lp">RC Serie — Salida en C (Pasa-Bajas)</option>
+                <option value="rc_hp">RC Serie — Salida en R (Pasa-Altas)</option>
+                <option value="rlc_bp">RLC Serie — Salida en R (Pasa-Banda)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="ctrl-label" for="lab5-wave">Excitación periódica v_s(t)</label>
+              <select id="lab5-wave" onchange="updateLab5()">
+                <option value="square">Onda cuadrada (±10 V)</option>
+                <option value="pulse">Tren de pulsos (0 a 10 V, d = 30%)</option>
+                <option value="sawtooth">Diente de sierra (0 a 10 V)</option>
+                <option value="triangle">Onda triangular (±10 V)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab5-f0">Frecuencia fundamental f₀</label>
+                <span class="ctrl-readout" id="lab5-f0-val">100 Hz</span>
+              </div>
+              <input type="range" id="lab5-f0" min="50" max="500" step="10" value="100" oninput="updateLab5()">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab5-r">Resistencia R</label>
+                <span class="ctrl-readout" id="lab5-r-val">100 Ω</span>
+              </div>
+              <input type="range" id="lab5-r" min="2" max="500" step="2" value="100" oninput="updateLab5()">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab5-c">Capacitancia C</label>
+                <span class="ctrl-readout" id="lab5-c-val">20 µF</span>
+              </div>
+              <input type="range" id="lab5-c" min="1" max="100" step="1" value="20" oninput="updateLab5()">
+            </div>
+            <div class="control-group" id="lab5-l-group" style="display: none;">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab5-l">Inductancia L</label>
+                <span class="ctrl-readout" id="lab5-l-val">10 mH</span>
+              </div>
+              <input type="range" id="lab5-l" min="1" max="100" step="1" value="10" oninput="updateLab5()">
+            </div>
+            <div class="plot-box" id="lab5-schem" style="min-height: 120px;"></div>
+          </div>
+
+          <div>
+            <div class="plot-box" id="lab5-plot" style="min-height: 290px;"></div>
+            <div class="stats-row" id="lab5-stats"></div>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="Respuesta armónica por frecuencia">
+                <thead>
+                  <tr>
+                    <th>n</th>
+                    <th class="num">f (Hz)</th>
+                    <th class="num">|V_s,n|</th>
+                    <th class="num">|H(jnω₀)|</th>
+                    <th class="num">∠H (°)</th>
+                    <th class="num">|V_o,n|</th>
+                  </tr>
+                </thead>
+                <tbody id="lab5-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="source">Referencias: Circuito RC de Dorf (Fig. 16.12, Ec. 16.58–16.59) y resonancia selectiva en Close (Prob. 9.21) y Schaum (12.13).</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5.7 SERIE COMPLEJA (EXPONENCIAL) DE FOURIER -->
+    <!-- ========================================================= -->
+    <section id="sec-5-7" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.7 · Serie compleja (exponencial) de Fourier</span>
+        <h2>Una sola integral compleja y el significado de las frecuencias negativas</h2>
+        <p>
+          Aplicando la identidad de Euler \(\cos\phi = \frac{1}{2}(e^{j\phi} + e^{-j\phi})\) y \(\operatorname{sen}\phi = \frac{1}{2j}(e^{j\phi} - e^{-j\phi})\), la serie trigonométrica adopta una forma sumamente compacta que unifica la componente de cd, los cosenos y los senos en un único coeficiente complejo \(C_n\):
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Serie exponencial compleja de Fourier</span>
+          $$f(t) = \sum_{n=-\infty}^{\infty} C_n e^{j n \omega_0 t}, \qquad C_n = \frac{1}{T}\int_{-T/2}^{T/2} f(t)\,e^{-j n \omega_0 t}\,dt$$
+        </div>
+        <p>
+          Para señales reales \(f(t)\), los coeficientes de frecuencia negativa y positiva forman pares complejos conjugados (\(C_{-n} = C_n^*\)), lo que garantiza que las partes imaginarias de \(C_n e^{jn\omega_0 t}\) y \(C_{-n} e^{-jn\omega_0 t}\) se cancelen exactamente entre sí:
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Equivalencia exacta con la serie trigonométrica y valor eficaz</span>
+          $$C_0 = a_0, \qquad C_n = \frac{a_n - j b_n}{2}, \qquad C_{-n} = \frac{a_n + j b_n}{2}, \qquad |C_n| + |C_{-n}| = 2|C_n| = c_n$$
+          $$F_{\text{rms}} = \sqrt{C_0^2 + 2\sum_{n=1}^{\infty} |C_n|^2}$$
+        </div>
+        <p>
+          En un tren de pulsos rectangulares de ancho \(\tau\) y periodo \(T\), los coeficientes complejos siguen la célebre envolvente continua \(\operatorname{sinc}\): \(C_n = V_m\frac{\tau}{T}\frac{\operatorname{sen}(n\pi\tau/T)}{n\pi\tau/T}\), donde se observa con claridad que al hacer \(\tau/T\) pequeño la energía se esparce hacia armónicas mucho más altas.
+        </p>
+      </div>
+
+      <div class="lab-wrapper">
+        <div class="chart-header">
+          <div class="chart-title">Laboratorio 6 · Espectro bilateral complejo (\(-8 \le n \le +8\)) y plano complejo</div>
+          <span class="chart-sub">Magnitud \(|C_n|\) y envolvente teórica (pulse), con inspección interactiva por armónica</span>
+        </div>
+        <div class="lab-grid">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label" for="lab6-wave">Forma de onda</label>
+              <select id="lab6-wave" onchange="updateLab6()">
+                <option value="pulse">Tren de pulsos par (envolvente sinc)</option>
+                <option value="square">Onda cuadrada impar (Cₙ imaginario puro)</option>
+                <option value="sawtooth">Diente de sierra (Cₙ imaginario puro)</option>
+                <option value="halfwave">Rectificador media onda (Cₙ complejo)</option>
+              </select>
+            </div>
+            <div class="control-group" id="lab6-duty-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab6-duty">Relación ancho/periodo (τ/T)</label>
+                <span class="ctrl-readout" id="lab6-duty-val">20%</span>
+              </div>
+              <input type="range" id="lab6-duty" min="10" max="80" step="5" value="20" oninput="updateLab6()">
+            </div>
+            <div class="control-group">
+              <div class="control-label-row">
+                <label class="ctrl-label" for="lab6-nsel">Armónica seleccionada (n)</label>
+                <span class="ctrl-readout" id="lab6-nsel-val">n = +1</span>
+              </div>
+              <input type="range" id="lab6-nsel" min="0" max="8" step="1" value="1" oninput="updateLab6()">
+            </div>
+            <div class="plot-box" id="lab6-argand" style="min-height: 190px;"></div>
+          </div>
+
+          <div>
+            <div class="plot-box" id="lab6-plot" style="min-height: 280px;"></div>
+            <div class="inspect-bar" id="lab6-inspect"></div>
+            <div class="stats-row" id="lab6-stats"></div>
+          </div>
+        </div>
+        <div class="source">Referencias: Forma exponencial en Hayt (Secc. 15.5, Ej. 15.6-1), Dorf (16.8, Ec. 16.97) y Schaum (17.2, Ec. 15).</div>
+      </div>
+    </section>
+
+    <!-- ========================================================= -->
+    <!-- 5.8 OBTENCIÓN DE LA SERIE DE FOURIER EN FORMA NUMÉRICA -->
+    <!-- ========================================================= -->
+    <section id="sec-5-8" class="unit-section reveal-on-scroll">
+      <div class="prose-col">
+        <span class="kicker">5.8 · Serie de Fourier en forma numérica (DFT)</span>
+        <h2>Cómo extraer armónicas a partir de muestras discretas de laboratorio o simulación</h2>
+        <p>
+          En la práctica —ya sea al capturar una corriente no lineal en un osciloscopio digital o al ejecutar un análisis transitorio en PSpice o MATLAB— muchas formas de onda carecen de fórmula analítica simple y solo se conocen mediante \(M\) muestras igualmente espaciadas \(f_k = f(k\,T/M)\) para \(k = 0, 1, \dots, M-1\).
+        </p>
+        <p>
+          Sustituyendo la integral continua por la regla trapezoidal periódica (que equivale exactamente a la Transformada Discreta de Fourier, DFT), obtenemos la aproximación numérica de los coeficientes:
+        </p>
+        <div class="eq-band">
+          <span class="eq-label">Transformada Discreta de Fourier (M muestras por periodo)</span>
+          $$C_n \approx \frac{1}{M}\sum_{k=0}^{M-1} f_k\,e^{-j\frac{2\pi n k}{M}}, \qquad a_0 \approx \frac{1}{M}\sum_{k=0}^{M-1} f_k, \qquad a_n \approx \frac{2}{M}\sum_{k=0}^{M-1} f_k\cos\!\left(\frac{2\pi n k}{M}\right), \qquad b_n \approx \frac{2}{M}\sum_{k=0}^{M-1} f_k\operatorname{sen}\!\left(\frac{2\pi n k}{M}\right)$$
+        </div>
+        <p>
+          El teorema de muestreo impone una frontera estricta: con \(M\) muestras por periodo, solo pueden identificarse sin ambigüedad frecuencias armónicas menores que la frecuencia de Nyquist (\(n < M/2\)). Si la onda real contiene armónicas de orden mayor o igual a \(M/2\), su energía se pliega sobre frecuencias menores (<em>aliasing</em>), contaminando los coeficientes calculados.
+        </p>
+      </div>
+
+      <div class="lab-wrapper">
+        <div class="chart-header">
+          <div class="chart-title">Laboratorio 7 · Analizador numérico DFT con muestras editables</div>
+          <span class="chart-sub">Arrastra las muestras sobre el gráfico o edita sus valores en voltios; el cálculo se guarda automáticamente</span>
+        </div>
+
+        <div class="btn-row" style="margin-bottom: var(--space-md);">
+          <button type="button" class="chip-btn" onclick="loadDftPreset('amp_sat')">Preset: Amplificador saturado</button>
+          <button type="button" class="chip-btn" onclick="loadDftPreset('smps')">Preset: Fuente conmutada (pulsos)</button>
+          <button type="button" class="chip-btn" onclick="loadDftPreset('saw')">Preset: Diente de sierra muestreado</button>
+          <button type="button" class="chip-btn" onclick="loadDftPreset('alias')">Demo: Aliasing (7.ª armónica con M=8)</button>
+        </div>
+
+        <div class="lab-grid">
+          <div class="controls-panel">
+            <div class="control-group">
+              <label class="ctrl-label" for="lab7-m">Número de muestras por periodo (M)</label>
+              <select id="lab7-m" onchange="changeSampleCount(this.value)">
+                <option value="8">M = 8 muestras (Nyquist: n &lt; 4)</option>
+                <option value="12">M = 12 muestras (Nyquist: n &lt; 6)</option>
+                <option value="16" selected>M = 16 muestras (Nyquist: n &lt; 8)</option>
+                <option value="24">M = 24 muestras (Nyquist: n &lt; 12)</option>
+              </select>
+            </div>
+            <div class="control-group">
+              <label class="ctrl-label">Valores muestreados fₖ (V)</label>
+              <div class="sample-inputs-grid" id="lab7-samples-grid"></div>
+            </div>
+            <div class="btn-row">
+              <button type="button" class="btn" id="lab7-reset-btn" onclick="resetDftWithConfirm(this)">Restablecer muestras</button>
+            </div>
+            <div id="lab7-status" class="ctrl-readout" style="color: var(--on-surface-variant);"></div>
+          </div>
+
+          <div>
+            <div class="dual-plots">
+              <div class="plot-box" id="lab7-time-plot" style="min-height: 250px;"></div>
+              <div class="plot-box" id="lab7-spec-plot" style="min-height: 250px;"></div>
+            </div>
+            <div class="stats-row" id="lab7-stats"></div>
+            <div class="table-wrap">
+              <table class="data-table" aria-label="Coeficientes numéricos obtenidos por DFT">
+                <thead>
+                  <tr>
+                    <th>Armónica n</th>
+                    <th class="num">aₙ</th>
+                    <th class="num">bₙ</th>
+                    <th class="num">Amplitud cₙ</th>
+                    <th class="num">Fase θₙ</th>
+                    <th class="num">|Cₙ|</th>
+                  </tr>
+                </thead>
+                <tbody id="lab7-tbody"></tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+        <div class="source">Referencias: Algoritmo discreto EFS/FFT en Hayt (Fig. 15.5-4, Fig. 18.20 y Fig. 15.16-1) e Irwin (tabla Fourier de PSpice, p. 867).</div>
+      </div>
+    </section>
+
+    <!-- FOOTER / SOURCES -->
+    <footer class="sources-footer">
+      <strong>Fuentes bibliográficas base de la Unidad V</strong>
+      <ul>
+        <li>Edminister, J. A. <em>Circuitos Eléctricos</em> (Serie Schaum). Cap. 17: Análisis de ondas por el método de Fourier, Cap. 12: Resonancia.</li>
+        <li>Hayt, W. H., Kemmerly, J. E., Durbin, S. M. <em>Análisis de Circuitos en Ingeniería</em> (5.ª y 8.ª ed.). Cap. 18: Análisis de circuitos por Fourier y valor eficaz.</li>
+        <li>Dorf, R. C., Svoboda, J. A. <em>Circuitos Eléctricos</em> (8.ª ed.). Cap. 15: Serie y transformada de Fourier (simetría, fenómeno de Gibbs y respuesta RC).</li>
+        <li>Irwin, J. D. <em>Análisis Básico de Circuitos en Ingeniería</em> (5.ª ed.). Cap. 17: Técnicas del análisis de Fourier y análisis espectral en PSpice.</li>
+        <li>Fraile Mora, J. <em>Circuitos Eléctricos</em> (1.ª ed.). Cap. 1–2: Valor eficaz, series trigonométricas y Distorsión Armónica Total (THD).</li>
+        <li>Boylestad, R. L. <em>Introducción al Análisis de Circuitos</em>. Cap. 25: Circuitos no senoidales y rectificadores.</li>
+        <li>Close, C. M. <em>The Analysis of Linear Circuits</em>. Cap. 9: Respuesta de filtros RLC a excitaciones periódicas.</li>
+      </ul>
+    </footer>
+
+  </main>
+
+  <api-shim></api-shim>
+
+  <script>
+    /* =====================================================================
+       CONSTANTS & MATHEMATICAL HELPERS
+       ===================================================================== */
+    const TWO_PI = 2 * Math.PI;
+    const SVG_NS = `http://www.w3.org/2000/svg`;
+
+    let lab2TestMode = 'even';
+    let lab4Mode = 'full';
+    let lab7Samples = [];
+    let lab7M = 16;
+    let activeDragIdx = -1;
+
+    function fmtNum(val, dec) {
+      if (Math.abs(val) < 1e-6) return (0).toFixed(dec);
+      return Number(val).toFixed(dec);
+    }
+
+    function computeWaveCoeffs(type, Vm, duty, maxN) {
+      let a0 = 0;
+      const an = new Array(maxN + 1).fill(0);
+      const bn = new Array(maxN + 1).fill(0);
+
+      if (type === 'square') {
+        for (let n = 1; n <= maxN; n++) {
+          if (n % 2 === 1) bn[n] = (4 * Vm) / (n * Math.PI);
+        }
+      } else if (type === 'triangle') {
+        for (let n = 1; n <= maxN; n++) {
+          if (n % 2 === 1) {
+            const sign = ((n - 1) / 2) % 2 === 0 ? 1 : -1;
+            bn[n] = (8 * Vm * sign) / (Math.PI * Math.PI * n * n);
+          }
+        }
+      } else if (type === 'sawtooth') {
+        a0 = Vm / 2;
+        for (let n = 1; n <= maxN; n++) {
+          bn[n] = -Vm / (n * Math.PI);
+        }
+      } else if (type === 'halfwave') {
+        a0 = Vm / Math.PI;
+        bn[1] = Vm / 2;
+        for (let n = 2; n <= maxN; n++) {
+          if (n % 2 === 0) {
+            an[n] = (2 * Vm) / (Math.PI * (1 - n * n));
+          }
+        }
+      } else if (type === 'pulse' || type === 'pulse20') {
+        const d = type === 'pulse20' ? 0.2 : duty;
+        a0 = Vm * d;
+        for (let n = 1; n <= maxN; n++) {
+          an[n] = (2 * Vm * Math.sin(n * Math.PI * d)) / (n * Math.PI);
+        }
+      }
+      return { a0: a0, an: an, bn: bn };
+    }
+
+    function evalIdealWave(type, Vm, duty, theta) {
+      const t = ((theta % TWO_PI) + TWO_PI) % TWO_PI;
+      if (type === 'square') {
+        return t < Math.PI ? Vm : -Vm;
+      } else if (type === 'triangle') {
+        if (t < Math.PI / 2) return Vm * (t / (Math.PI / 2));
+        if (t < 1.5 * Math.PI) return Vm * (1 - (t - Math.PI / 2) / (Math.PI / 2));
+        return Vm * (-1 + (t - 1.5 * Math.PI) / (Math.PI / 2));
+      } else if (type === 'sawtooth') {
+        return Vm * (t / TWO_PI);
+      } else if (type === 'halfwave') {
+        return t <= Math.PI ? Vm * Math.sin(t) : 0;
+      } else if (type === 'pulse' || type === 'pulse20') {
+        const d = type === 'pulse20' ? 0.2 : duty;
+        const tCentered = t > Math.PI ? t - TWO_PI : t;
+        return Math.abs(tCentered) <= Math.PI * d ? Vm : 0;
+      }
+      return 0;
+    }
+
+    function exactWaveRms(type, Vm, duty) {
+      if (type === 'square') return Vm;
+      if (type === 'triangle') return Vm / Math.sqrt(3);
+      if (type === 'sawtooth') return Vm / Math.sqrt(3);
+      if (type === 'halfwave') return Vm / 2;
+      if (type === 'pulse') return Vm * Math.sqrt(duty);
+      if (type === 'pulse20') return Vm * Math.sqrt(0.2);
+      return Vm;
+    }
+
+    function evalFourierSeries(coeffs, N, theta) {
+      let y = coeffs.a0;
+      for (let n = 1; n <= N; n++) {
+        y += coeffs.an[n] * Math.cos(n * theta) + coeffs.bn[n] * Math.sin(n * theta);
+      }
+      return y;
+    }
+
+    function buildSvgPath(points, xMap, yMap) {
+      let d = ``;
+      for (let i = 0; i < points.length; i++) {
+        const cmd = i === 0 ? `M` : `L`;
+        d += `${cmd} ${xMap(points[i].x).toFixed(2)} ${yMap(points[i].y).toFixed(2)} `;
+      }
+      return d;
+    }
+
+    function createChartSvg(width, height, label) {
+      const svg = document.createElementNS(SVG_NS, `svg`);
+      svg.setAttribute(`viewBox`, `0 0 ${width} ${height}`);
+      svg.setAttribute(`role`, `img`);
+      svg.setAttribute(`aria-label`, label || `Gráfica interactiva de análisis de Fourier`);
+      return svg;
+    }
+
+    function addLine(svg, x1, y1, x2, y2, cls) {
+      const l = document.createElementNS(SVG_NS, `line`);
+      l.setAttribute(`x1`, x1);
+      l.setAttribute(`y1`, y1);
+      l.setAttribute(`x2`, x2);
+      l.setAttribute(`y2`, y2);
+      if (cls) l.setAttribute(`class`, cls);
+      svg.appendChild(l);
+      return l;
+    }
+
+    function addText(svg, x, y, content, cls, anchor) {
+      const t = document.createElementNS(SVG_NS, `text`);
+      t.setAttribute(`x`, x);
+      t.setAttribute(`y`, y);
+      if (cls) t.setAttribute(`class`, cls);
+      if (anchor) t.setAttribute(`text-anchor`, anchor);
+      t.textContent = content;
+      svg.appendChild(t);
+      return t;
+    }
+
+    /* =====================================================================
+       LAB 1: TRIGONOMETRIC FOURIER CONSTRUCTOR (5.2)
+       ===================================================================== */
+    function updateLab1() {
+      const waveEl = document.getElementById(`lab1-wave`);
+      const vmEl = document.getElementById(`lab1-vm`);
+      const nEl = document.getElementById(`lab1-n`);
+      const dutyEl = document.getElementById(`lab1-duty`);
+      const dutyGroup = document.getElementById(`lab1-duty-group`);
+      const showHarmEl = document.getElementById(`lab1-show-harm`);
+      const plotEl = document.getElementById(`lab1-plot`);
+      const eqEl = document.getElementById(`lab1-eq`);
+      const tbodyEl = document.getElementById(`lab1-tbody`);
+
+      if (!waveEl || !vmEl || !nEl || !plotEl || !eqEl || !tbodyEl) return;
+
+      const wave = waveEl.value;
+      const Vm = parseFloat(vmEl.value);
+      const N = parseInt(nEl.value, 10);
+      const duty = dutyEl ? parseFloat(dutyEl.value) / 100 : 0.25;
+      const showHarm = showHarmEl ? showHarmEl.checked : true;
+
+      if (dutyGroup) {
+        dutyGroup.style.display = wave === `pulse` ? `grid` : `none`;
+      }
+
+      const vmValEl = document.getElementById(`lab1-vm-val`);
+      const nValEl = document.getElementById(`lab1-n-val`);
+      const dutyValEl = document.getElementById(`lab1-duty-val`);
+      if (vmValEl) vmValEl.textContent = `${Vm} V`;
+      if (nValEl) nValEl.textContent = `${N}`;
+      if (dutyValEl) dutyValEl.textContent = `${Math.round(duty * 100)}%`;
+
+      const coeffs = computeWaveCoeffs(wave, Vm, duty, Math.max(N, 8));
+      const numPts = 260;
+      const maxTheta = 4 * Math.PI;
+      const idealPts = [];
+      const synthPts = [];
+
+      let yMin = wave === `sawtooth` || wave === `halfwave` || wave === `pulse` ? -0.35 * Vm : -1.35 * Vm;
+      let yMax = 1.35 * Vm;
+
+      for (let i = 0; i <= numPts; i++) {
+        const th = (i / numPts) * maxTheta;
+        idealPts.push({ x: th, y: evalIdealWave(wave, Vm, duty, th) });
+        synthPts.push({ x: th, y: evalFourierSeries(coeffs, N, th) });
+      }
+
+      const W = 680;
+      const H = 280;
+      const padL = 46;
+      const padR = 76;
+      const padT = 22;
+      const padB = 34;
+
+      const xMap = function(x) { return padL + (x / maxTheta) * (W - padL - padR); };
+      const yMap = function(y) { return padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB); };
+
+      const svg = createChartSvg(W, H);
+
+      // Horizontal gridlines
+      const yTicks = [yMin, yMin / 2, 0, Vm / 2, Vm];
+      if (yMin >= -0.5 * Vm) {
+        yTicks.length = 0;
+        yTicks.push(0, Vm / 2, Vm);
+      } else {
+        yTicks.length = 0;
+        yTicks.push(-Vm, -Vm / 2, 0, Vm / 2, Vm);
+      }
+
+      yTicks.forEach(function(yv) {
+        const py = yMap(yv);
+        addLine(svg, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svg, padL - 8, py + 4, `${fmtNum(yv, 1)}V`, `tick-label`, `end`);
+      });
+
+      // Vertical x ticks
+      const xMarks = [
+        { x: 0, lbl: `0` },
+        { x: Math.PI, lbl: `T/2` },
+        { x: 2 * Math.PI, lbl: `T` },
+        { x: 3 * Math.PI, lbl: `3T/2` },
+        { x: 4 * Math.PI, lbl: `2T` }
+      ];
+      xMarks.forEach(function(m) {
+        const px = xMap(m.x);
+        if (m.x > 0) addLine(svg, px, padT, px, H - padB, `gridline`);
+        addText(svg, px, H - 12, m.lbl, `tick-label`, `middle`);
+      });
+
+      // Individual harmonic components (context gray)
+      if (showHarm) {
+        const harmLimit = Math.min(N, 7);
+        for (let n = 1; n <= harmLimit; n++) {
+          if (Math.abs(coeffs.an[n]) < 1e-4 && Math.abs(coeffs.bn[n]) < 1e-4) continue;
+          const hPts = [];
+          for (let i = 0; i <= numPts; i++) {
+            const th = (i / numPts) * maxTheta;
+            const val = coeffs.an[n] * Math.cos(n * th) + coeffs.bn[n] * Math.sin(n * th);
+            hPts.push({ x: th, y: val });
+          }
+          const hp = document.createElementNS(SVG_NS, `path`);
+          hp.setAttribute(`d`, buildSvgPath(hPts, xMap, yMap));
+          hp.setAttribute(`class`, `series-context`);
+          svg.appendChild(hp);
+        }
+      }
+
+      // Ideal waveform (comparison blue)
+      const ip = document.createElementNS(SVG_NS, `path`);
+      ip.setAttribute(`d`, buildSvgPath(idealPts, xMap, yMap));
+      ip.setAttribute(`class`, `series-compare`);
+      ip.setAttribute(`stroke-dasharray`, `4 3`);
+      svg.appendChild(ip);
+
+      // Synthesized waveform (story orange)
+      const sp = document.createElementNS(SVG_NS, `path`);
+      sp.setAttribute(`d`, buildSvgPath(synthPts, xMap, yMap));
+      sp.setAttribute(`class`, `series-story`);
+      svg.appendChild(sp);
+
+      const lastIdeal = idealPts[idealPts.length - 1];
+      const lastSynth = synthPts[synthPts.length - 1];
+      const dot = document.createElementNS(SVG_NS, `circle`);
+      dot.setAttribute(`cx`, xMap(lastSynth.x));
+      dot.setAttribute(`cy`, yMap(lastSynth.y));
+      dot.setAttribute(`r`, `4`);
+      dot.setAttribute(`class`, `series-story-end`);
+      svg.appendChild(dot);
+
+      addText(svg, xMap(lastSynth.x) + 8, yMap(lastSynth.y) + 4, `f_${N}(t)`, `label-story`, `start`);
+      addText(svg, xMap(lastIdeal.x) + 8, yMap(lastIdeal.y) - 10, `Ideal`, `label-compare`, `start`);
+
+      plotEl.innerHTML = ``;
+      plotEl.appendChild(svg);
+
+      // Build symbolic readout string
+      const terms = [];
+      if (Math.abs(coeffs.a0) > 1e-4) terms.push(`${fmtNum(coeffs.a0, 2)}`);
+      for (let n = 1; n <= N && terms.length < 6; n++) {
+        if (Math.abs(coeffs.an[n]) > 1e-3) {
+          const sign = coeffs.an[n] >= 0 ? (terms.length ? ` + ` : ``) : (terms.length ? ` − ` : `−`);
+          terms.push(`${sign}${fmtNum(Math.abs(coeffs.an[n]), 2)}·cos(${n === 1 ? `` : n}ω₀t)`);
+        }
+        if (Math.abs(coeffs.bn[n]) > 1e-3) {
+          const sign = coeffs.bn[n] >= 0 ? (terms.length ? ` + ` : ``) : (terms.length ? ` − ` : `−`);
+          terms.push(`${sign}${fmtNum(Math.abs(coeffs.bn[n]), 2)}·sen(${n === 1 ? `` : n}ω₀t)`);
+        }
+      }
+      const ellipsis = N > 5 ? ` + … (hasta n = ${N})` : ``;
+      eqEl.textContent = `f_${N}(t) = ${terms.join(``)}${ellipsis}`;
+
+      // Coefficient table (n = 0 to 7)
+      let rows = `<tr><td>0 (cd)</td><td class="num">0</td><td class="num">${fmtNum(coeffs.a0, 3)}</td><td class="num">—</td><td class="num">${fmtNum(Math.abs(coeffs.a0), 3)}</td><td class="num">${coeffs.a0 >= 0 ? `0.0°` : `180.0°`}</td></tr>`;
+      for (let n = 1; n <= 7; n++) {
+        const a = coeffs.an[n];
+        const b = coeffs.bn[n];
+        const c = Math.sqrt(a * a + b * b);
+        const thDeg = c > 1e-4 ? (-Math.atan2(b, a) * 180) / Math.PI : 0;
+        const domCls = n <= N && c > 1e-3 ? (n === 1 ? ` class="is-dominant"` : ``) : ``;
+        rows += `<tr${domCls}><td>${n}</td><td class="num">${n}·ω₀</td><td class="num">${fmtNum(a, 3)}</td><td class="num">${fmtNum(b, 3)}</td><td class="num">${fmtNum(c, 3)}</td><td class="num">${c > 1e-4 ? `${fmtNum(thDeg, 1)}°` : `—`}</td></tr>`;
+      }
+      tbodyEl.innerHTML = rows;
+    }
+
+    /* =====================================================================
+       LAB 2: SYMMETRY INSPECTOR (5.3)
+       ===================================================================== */
+    function evalLab2Base(wave, th) {
+      const t = ((th % TWO_PI) + TWO_PI) % TWO_PI; // [0, 2pi)
+      const ts = t > Math.PI ? t - TWO_PI : t;    // (-pi, pi]
+      if (wave === `square_shifted`) {
+        return ts >= 0 ? 2 : 0;
+      } else if (wave === `triangle`) {
+        if (t < Math.PI / 2) return t / (Math.PI / 2);
+        if (t < 1.5 * Math.PI) return 1 - (t - Math.PI / 2) / (Math.PI / 2);
+        return -1 + (t - 1.5 * Math.PI) / (Math.PI / 2);
+      } else if (wave === `pulse_even`) {
+        return Math.abs(ts) <= Math.PI / 2 ? 1 : 0;
+      } else if (wave === `fullrect`) {
+        return Math.abs(Math.sin(ts / 2));
+      } else if (wave === `sawtooth`) {
+        return ts / Math.PI;
+      }
+      return 0;
+    }
+
+    function setSymTest(mode) {
+      lab2TestMode = mode;
+      const modes = [`even`, `odd`, `hw`];
+      modes.forEach(function(m) {
+        const b = document.getElementById(`sym-btn-${m}`);
+        if (b) b.setAttribute(`aria-pressed`, m === mode ? `true` : `false`);
+      });
+      updateLab2();
+    }
+
+    function autoCenterLab2() {
+      const waveEl = document.getElementById(`lab2-wave`);
+      const dtEl = document.getElementById(`lab2-dt`);
+      const dvEl = document.getElementById(`lab2-dv`);
+      if (!waveEl || !dtEl || !dvEl) return;
+
+      const w = waveEl.value;
+      if (w === `square_shifted`) {
+        dtEl.value = `0`;
+        dvEl.value = `-1`;
+      } else if (w === `pulse_even`) {
+        dtEl.value = `0`;
+        dvEl.value = `-0.5`;
+      } else if (w === `fullrect`) {
+        dtEl.value = `0`;
+        dvEl.value = `0`;
+      } else {
+        dtEl.value = `0`;
+        dvEl.value = `0`;
+      }
+      updateLab2();
+    }
+
+    function updateLab2() {
+      const waveEl = document.getElementById(`lab2-wave`);
+      const dtEl = document.getElementById(`lab2-dt`);
+      const dvEl = document.getElementById(`lab2-dv`);
+      const plotEl = document.getElementById(`lab2-plot`);
+      const badgesEl = document.getElementById(`lab2-badges`);
+      if (!waveEl || !dtEl || !dvEl || !plotEl || !badgesEl) return;
+
+      const wave = waveEl.value;
+      const dtFrac = parseFloat(dtEl.value);
+      const dv = parseFloat(dvEl.value);
+
+      const dtValEl = document.getElementById(`lab2-dt-val`);
+      const dvValEl = document.getElementById(`lab2-dv-val`);
+      if (dtValEl) dtValEl.textContent = `${fmtNum(dtFrac, 2)} T`;
+      if (dvValEl) dvValEl.textContent = `${fmtNum(dv, 2)} V`;
+
+      function evalG(th) {
+        return evalLab2Base(wave, th - dtFrac * TWO_PI) + dv;
+      }
+
+      const Nsamp = 240;
+      const mainPts = [];
+      const testPts = [];
+
+      let maxEvenErr = 0;
+      let maxOddErr = 0;
+      let maxHwErr = 0;
+      let sumDc = 0;
+
+      // Ignore tiny numerical errors near step edges by checking interior median/mean error
+      let evenHits = 0;
+      let oddHits = 0;
+      let hwHits = 0;
+
+      for (let i = 0; i <= Nsamp; i++) {
+        const th = -Math.PI + (i / Nsamp) * TWO_PI;
+        const g = evalG(th);
+        const gNeg = evalG(-th);
+        const gHalf = evalG(th - Math.PI);
+
+        sumDc += g;
+        if (Math.abs(g - gNeg) < 0.04) evenHits++;
+        if (Math.abs(g + gNeg) < 0.04) oddHits++;
+        if (Math.abs(g + gHalf) < 0.04) hwHits++;
+
+        let testVal = gNeg;
+        if (lab2TestMode === `odd`) testVal = -gNeg;
+        else if (lab2TestMode === `hw`) testVal = -gHalf;
+
+        mainPts.push({ x: th, y: g });
+        testPts.push({ x: th, y: testVal });
+      }
+
+      const isEven = evenHits / (Nsamp + 1) > 0.94;
+      const isOdd = oddHits / (Nsamp + 1) > 0.94;
+      const isHw = hwHits / (Nsamp + 1) > 0.94;
+      const isQw = isHw && (isEven || isOdd);
+      const dcAvg = sumDc / (Nsamp + 1);
+
+      const W = 680;
+      const H = 260;
+      const padL = 46;
+      const padR = 88;
+      const padT = 20;
+      const padB = 34;
+      const yMin = -2.2;
+      const yMax = 2.6;
+
+      const xMap = function(x) { return padL + ((x + Math.PI) / TWO_PI) * (W - padL - padR); };
+      const yMap = function(y) { return padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB); };
+
+      const svg = createChartSvg(W, H);
+
+      [-2, -1, 0, 1, 2].forEach(function(yv) {
+        const py = yMap(yv);
+        addLine(svg, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svg, padL - 8, py + 4, `${yv}V`, `tick-label`, `end`);
+      });
+
+      [
+        { x: -Math.PI, l: `-T/2` },
+        { x: -Math.PI / 2, l: `-T/4` },
+        { x: 0, l: `t=0` },
+        { x: Math.PI / 2, l: `T/4` },
+        { x: Math.PI, l: `T/2` }
+      ].forEach(function(m) {
+        const px = xMap(m.x);
+        addLine(svg, px, padT, px, H - padB, m.x === 0 ? `baseline` : `gridline`);
+        addText(svg, px, H - 12, m.l, `tick-label`, `middle`);
+      });
+
+      // Test overlay (blue dashed)
+      const tp = document.createElementNS(SVG_NS, `path`);
+      tp.setAttribute(`d`, buildSvgPath(testPts, xMap, yMap));
+      tp.setAttribute(`class`, `series-compare`);
+      tp.setAttribute(`stroke-dasharray`, `5 3`);
+      svg.appendChild(tp);
+
+      // Signal g(t) (orange)
+      const mp = document.createElementNS(SVG_NS, `path`);
+      mp.setAttribute(`d`, buildSvgPath(mainPts, xMap, yMap));
+      mp.setAttribute(`class`, `series-story`);
+      svg.appendChild(mp);
+
+      const lastM = mainPts[mainPts.length - 1];
+      const lastT = testPts[testPts.length - 1];
+      const dot = document.createElementNS(SVG_NS, `circle`);
+      dot.setAttribute(`cx`, xMap(lastM.x));
+      dot.setAttribute(`cy`, yMap(lastM.y));
+      dot.setAttribute(`r`, `4`);
+      dot.setAttribute(`class`, `series-story-end`);
+      svg.appendChild(dot);
+
+      const testLbl = lab2TestMode === `even` ? `f(-t)` : (lab2TestMode === `odd` ? `-f(-t)` : `-f(t-T/2)`);
+      addText(svg, xMap(lastM.x) + 8, yMap(lastM.y) + 4, `f(t)`, `label-story`, `start`);
+      addText(svg, xMap(lastT.x) + 8, yMap(lastT.y) + 16, testLbl, `label-compare`, `start`);
+
+      plotEl.innerHTML = ``;
+      plotEl.appendChild(svg);
+
+      const intScope = isQw ? `0 → T/4 (× 8/T)` : ((isEven || isOdd || isHw) ? `0 → T/2 (× 4/T)` : `0 → T (completa)`);
+      badgesEl.innerHTML = `
+        <div class="sym-item ${isEven ? `is-true` : ``}">
+          <span class="stat-label">Simetría Par</span>
+          <span class="sym-state">${isEven ? `Sí · bₙ = 0` : `No`}</span>
+        </div>
+        <div class="sym-item ${isOdd ? `is-true` : ``}">
+          <span class="stat-label">Simetría Impar</span>
+          <span class="sym-state">${isOdd ? `Sí · a₀=0, aₙ=0` : `No`}</span>
+        </div>
+        <div class="sym-item ${isHw ? `is-true` : ``}">
+          <span class="stat-label">Media Onda</span>
+          <span class="sym-state">${isHw ? `Sí · n pares = 0` : `No`}</span>
+        </div>
+        <div class="sym-item ${isQw ? `is-true` : ``}">
+          <span class="stat-label">Integral requerida</span>
+          <span class="sym-state">${intScope}</span>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       LAB 3: RMS VALUE, POWER & LINE SPECTRUM (5.4)
+       ===================================================================== */
+    function updateLab3() {
+      const waveEl = document.getElementById(`lab3-wave`);
+      const vmEl = document.getElementById(`lab3-vm`);
+      const rEl = document.getElementById(`lab3-r`);
+      const nEl = document.getElementById(`lab3-ntrunc`);
+      const ampPlot = document.getElementById(`lab3-amp-plot`);
+      const phasePlot = document.getElementById(`lab3-phase-plot`);
+      const statsEl = document.getElementById(`lab3-stats`);
+      if (!waveEl || !vmEl || !rEl || !nEl || !ampPlot || !phasePlot || !statsEl) return;
+
+      const wave = waveEl.value;
+      const Vm = parseFloat(vmEl.value);
+      const R = parseFloat(rEl.value);
+      const Ntrunc = parseInt(nEl.value, 10);
+
+      document.getElementById(`lab3-vm-val`).textContent = `${Vm} V`;
+      document.getElementById(`lab3-r-val`).textContent = `${R} Ω`;
+      document.getElementById(`lab3-ntrunc-val`).textContent = `${Ntrunc}`;
+
+      const maxN = 15;
+      const coeffs = computeWaveCoeffs(wave, Vm, 0.2, maxN);
+
+      const amps = [];
+      const phases = [];
+      let sumSqTrunc = coeffs.a0 * coeffs.a0;
+      let sumHarmAcSq = 0;
+      let c1 = 0;
+
+      amps.push({ n: 0, val: Math.abs(coeffs.a0) });
+      phases.push({ n: 0, val: coeffs.a0 >= 0 ? 0 : 180, active: Math.abs(coeffs.a0) > 1e-4 });
+
+      for (let n = 1; n <= maxN; n++) {
+        const a = coeffs.an[n];
+        const b = coeffs.bn[n];
+        const c = Math.sqrt(a * a + b * b);
+        const ph = c > 1e-4 ? (-Math.atan2(b, a) * 180) / Math.PI : 0;
+        amps.push({ n: n, val: c });
+        phases.push({ n: n, val: ph, active: c > 1e-4 });
+        if (n <= Ntrunc) {
+          sumSqTrunc += (c * c) / 2;
+          if (n === 1) c1 = c;
+          else sumHarmAcSq += (c * c) / 2;
+        }
+      }
+
+      const vrmsTrunc = Math.sqrt(sumSqTrunc);
+      const vrmsExact = exactWaveRms(wave, Vm, 0.2);
+      const errPct = ((vrmsTrunc - vrmsExact) / vrmsExact) * 100;
+      const v1Rms = c1 / Math.sqrt(2);
+      const thdPct = v1Rms > 1e-6 ? (Math.sqrt(sumHarmAcSq) / v1Rms) * 100 : 0;
+      const pAvg = (vrmsTrunc * vrmsTrunc) / R;
+      const pFundShare = vrmsExact > 1e-6 ? ((v1Rms * v1Rms) / (vrmsExact * vrmsExact)) * 100 : 0;
+
+      // Amplitude stem plot
+      const W = 420;
+      const H = 230;
+      const padL = 46;
+      const padR = 16;
+      const padT = 26;
+      const padB = 34;
+      const maxAmp = Math.max(Vm * 1.35, amps.reduce(function(acc, d) { return Math.max(acc, d.val); }, 10));
+
+      const xMap = function(n) { return padL + (n / maxN) * (W - padL - padR); };
+      const yAmp = function(v) { return padT + ((maxAmp - v) / maxAmp) * (H - padT - padB); };
+
+      const svgA = createChartSvg(W, H);
+      addText(svgA, padL, 14, `ESPECTRO DE AMPLITUD |cₙ| (V)`, `label-muted`, `start`);
+
+      [0, maxAmp * 0.5, maxAmp].forEach(function(yv) {
+        const py = yAmp(yv);
+        addLine(svgA, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svgA, padL - 6, py + 4, `${fmtNum(yv, 0)}`, `tick-label`, `end`);
+      });
+
+      amps.forEach(function(item) {
+        const px = xMap(item.n);
+        const py = yAmp(item.val);
+        const isIncluded = item.n <= Ntrunc;
+        const isFund = item.n === 1;
+        if (item.n % 2 === 0 || item.n === 1) {
+          addText(svgA, px, H - 12, `${item.n}`, `tick-label`, `middle`);
+        }
+        const strokeClr = !isIncluded ? `var(--data-context)` : (isFund ? `var(--data-1)` : `var(--data-2)`);
+        const l = addLine(svgA, px, yAmp(0), px, py, ``);
+        l.setAttribute(`stroke`, strokeClr);
+        l.setAttribute(`stroke-width`, isFund ? `3` : `2`);
+
+        const c = document.createElementNS(SVG_NS, `circle`);
+        c.setAttribute(`cx`, px);
+        c.setAttribute(`cy`, py);
+        c.setAttribute(`r`, isFund ? `4.5` : `3.5`);
+        c.setAttribute(`fill`, strokeClr);
+        svgA.appendChild(c);
+      });
+
+      ampPlot.innerHTML = ``;
+      ampPlot.appendChild(svgA);
+
+      // Phase stem plot
+      const svgP = createChartSvg(W, H);
+      addText(svgP, padL, 14, `ESPECTRO DE FASE θₙ (°)`, `label-muted`, `start`);
+      const yPh = function(deg) { return padT + ((180 - deg) / 360) * (H - padT - padB); };
+
+      [-180, -90, 0, 90, 180].forEach(function(yv) {
+        const py = yPh(yv);
+        addLine(svgP, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svgP, padL - 6, py + 4, `${yv}°`, `tick-label`, `end`);
+      });
+
+      phases.forEach(function(item) {
+        const px = xMap(item.n);
+        if (item.n % 2 === 0 || item.n === 1) {
+          addText(svgP, px, H - 12, `${item.n}`, `tick-label`, `middle`);
+        }
+        if (!item.active) return;
+        const py = yPh(item.val);
+        const isIncluded = item.n <= Ntrunc;
+        const strokeClr = !isIncluded ? `var(--data-context)` : (item.n === 1 ? `var(--data-1)` : `var(--data-2)`);
+        const l = addLine(svgP, px, yPh(0), px, py, ``);
+        l.setAttribute(`stroke`, strokeClr);
+        l.setAttribute(`stroke-width`, `2`);
+
+        const c = document.createElementNS(SVG_NS, `circle`);
+        c.setAttribute(`cx`, px);
+        c.setAttribute(`cy`, py);
+        c.setAttribute(`r`, `3.5`);
+        c.setAttribute(`fill`, strokeClr);
+        svgP.appendChild(c);
+      });
+
+      phasePlot.innerHTML = ``;
+      phasePlot.appendChild(svgP);
+
+      statsEl.innerHTML = `
+        <div class="stat">
+          <span class="stat-label">V_rms estimado (N=${Ntrunc})</span>
+          <span class="figure-value">${fmtNum(vrmsTrunc, 2)} V</span>
+          <span class="stat-delta">Exacto: ${fmtNum(vrmsExact, 2)} V (${fmtNum(errPct, 2)}%)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Fundamental V₁,rms</span>
+          <span class="figure-value">${fmtNum(v1Rms, 2)} V</span>
+          <span class="stat-delta is-blue">${fmtNum(pFundShare, 1)}% de la potencia total</span>
+          <div class="stat-bar is-blue"><span style="width: ${Math.min(100, pFundShare)}%"></span></div>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Distorsión THD (CA)</span>
+          <span class="figure-value">${fmtNum(thdPct, 1)}%</span>
+          <span class="stat-delta is-neutral">Armónicas 2..${Ntrunc} vs. n=1</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Potencia media en R</span>
+          <span class="figure-value">${fmtNum(pAvg, 1)} W</span>
+          <span class="stat-delta is-neutral">P = V_rms² / ${R} Ω</span>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       LAB 4: CONVERGENCE & GIBBS PHENOMENON (5.5)
+       ===================================================================== */
+    function setLab4Mode(mode) {
+      lab4Mode = mode;
+      const bFull = document.getElementById(`lab4-mode-full`);
+      const bZoom = document.getElementById(`lab4-mode-zoom`);
+      if (bFull) bFull.setAttribute(`aria-pressed`, mode === `full` ? `true` : `false`);
+      if (bZoom) bZoom.setAttribute(`aria-pressed`, mode === `zoom` ? `true` : `false`);
+      updateLab4();
+    }
+
+    function updateLab4() {
+      const nEl = document.getElementById(`lab4-n`);
+      const sqPlot = document.getElementById(`lab4-plot-sq`);
+      const triPlot = document.getElementById(`lab4-plot-tri`);
+      const statsEl = document.getElementById(`lab4-stats`);
+      if (!nEl || !sqPlot || !triPlot || !statsEl) return;
+
+      const N = parseInt(nEl.value, 10);
+      document.getElementById(`lab4-n-val`).textContent = `${N}`;
+
+      const cSq = computeWaveCoeffs(`square`, 1, 0.5, N);
+      const cTri = computeWaveCoeffs(`triangle`, 1, 0.5, N);
+
+      const xStart = lab4Mode === `zoom` ? -0.45 : 0;
+      const xEnd = lab4Mode === `zoom` ? 0.45 : TWO_PI;
+      const ptsCount = 260;
+
+      const sqIdeal = [];
+      const sqSynth = [];
+      const triIdeal = [];
+      const triSynth = [];
+      let sqErrSum = 0;
+      let triErrSum = 0;
+      let peakSq = 0;
+
+      for (let i = 0; i <= ptsCount; i++) {
+        const th = xStart + (i / ptsCount) * (xEnd - xStart);
+        const ySi = evalIdealWave(`square`, 1, 0.5, th);
+        const ySs = evalFourierSeries(cSq, N, th);
+        sqIdeal.push({ x: th, y: ySi });
+        sqSynth.push({ x: th, y: ySs });
+        if (Math.abs(ySs) > peakSq) peakSq = Math.abs(ySs);
+
+        const yTi = evalIdealWave(`triangle`, 1, 0.5, th);
+        const yTs = evalFourierSeries(cTri, N, th);
+        triIdeal.push({ x: th, y: yTi });
+        triSynth.push({ x: th, y: yTs });
+      }
+
+      // Compute full-period RMSE accurately
+      for (let i = 0; i < 400; i++) {
+        const th = (i / 400) * TWO_PI + 0.001;
+        const e1 = evalIdealWave(`square`, 1, 0.5, th) - evalFourierSeries(cSq, N, th);
+        const e2 = evalIdealWave(`triangle`, 1, 0.5, th) - evalFourierSeries(cTri, N, th);
+        sqErrSum += e1 * e1;
+        triErrSum += e2 * e2;
+      }
+      const rmseSq = Math.sqrt(sqErrSum / 400);
+      const rmseTri = Math.sqrt(triErrSum / 400);
+      const overshootPct = ((peakSq - 1) / 2) * 100; // % of total jump (2 V)
+
+      function renderConvSvg(target, ideal, synth, title, isStoryOrange) {
+        const W = 420;
+        const H = 245;
+        const padL = 42;
+        const padR = 16;
+        const padT = 28;
+        const padB = 32;
+        const yMin = -1.35;
+        const yMax = 1.35;
+
+        const xMap = function(x) { return padL + ((x - xStart) / (xEnd - xStart)) * (W - padL - padR); };
+        const yMap = function(y) { return padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB); };
+
+        const svg = createChartSvg(W, H);
+        addText(svg, padL, 14, title, `label-muted`, `start`);
+
+        [-1, -0.5, 0, 0.5, 1].forEach(function(yv) {
+          const py = yMap(yv);
+          addLine(svg, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+          addText(svg, padL - 6, py + 4, `${fmtNum(yv, 1)}`, `tick-label`, `end`);
+        });
+
+        if (lab4Mode === `zoom`) {
+          const px0 = xMap(0);
+          addLine(svg, px0, padT, px0, H - padB, `baseline`);
+          addText(svg, px0, H - 10, `t=0 (salto)`, `tick-label`, `middle`);
+        } else {
+          [
+            { x: 0, l: `0` },
+            { x: Math.PI, l: `T/2` },
+            { x: TWO_PI, l: `T` }
+          ].forEach(function(m) {
+            const px = xMap(m.x);
+            if (m.x > 0) addLine(svg, px, padT, px, H - padB, `gridline`);
+            addText(svg, px, H - 10, m.l, `tick-label`, `middle`);
+          });
+        }
+
+        const pId = document.createElementNS(SVG_NS, `path`);
+        pId.setAttribute(`d`, buildSvgPath(ideal, xMap, yMap));
+        pId.setAttribute(`class`, `series-context`);
+        pId.setAttribute(`stroke-dasharray`, `4 3`);
+        svg.appendChild(pId);
+
+        const pSy = document.createElementNS(SVG_NS, `path`);
+        pSy.setAttribute(`d`, buildSvgPath(synth, xMap, yMap));
+        pSy.setAttribute(`class`, isStoryOrange ? `series-story` : `series-compare`);
+        svg.appendChild(pSy);
+
+        target.innerHTML = ``;
+        target.appendChild(svg);
+      }
+
+      renderConvSvg(sqPlot, sqIdeal, sqSynth, `ONDA CUADRADA · DECAIMIENTO 1/n (N=${N})`, true);
+      renderConvSvg(triPlot, triIdeal, triSynth, `ONDA TRIANGULAR · DECAIMIENTO 1/n² (N=${N})`, false);
+
+      statsEl.innerHTML = `
+        <div class="stat">
+          <span class="stat-label">Error RMS Onda Cuadrada (1/n)</span>
+          <span class="figure-value">${fmtNum(rmseSq, 4)} V</span>
+          <span class="stat-delta">Convergencia lenta por saltos</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Error RMS Onda Triangular (1/n²)</span>
+          <span class="figure-value">${fmtNum(rmseTri, 4)} V</span>
+          <span class="stat-delta is-blue">${rmseTri > 1e-5 ? `${fmtNum(rmseSq / rmseTri, 1)}× menor error` : `Prácticamente exacto`}</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Pico de Gibbs (Cuadrada)</span>
+          <span class="figure-value">${fmtNum(peakSq, 3)} V</span>
+          <span class="stat-delta">Sobreimpulso: +${fmtNum(Math.max(0, overshootPct), 2)}% del salto</span>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       LAB 5: CIRCUIT RESPONSE TO PERIODIC INPUTS (5.6)
+       ===================================================================== */
+    function applyCircuitPreset(preset) {
+      const topo = document.getElementById(`lab5-topo`);
+      const wave = document.getElementById(`lab5-wave`);
+      const f0 = document.getElementById(`lab5-f0`);
+      const r = document.getElementById(`lab5-r`);
+      const c = document.getElementById(`lab5-c`);
+      const l = document.getElementById(`lab5-l`);
+      if (!topo || !wave || !f0 || !r || !c || !l) return;
+
+      if (preset === `rc_lp`) {
+        topo.value = `rc_lp`;
+        wave.value = `square`;
+        f0.value = `200`;
+        r.value = `200`;
+        c.value = `20`;
+      } else if (preset === `rc_hp`) {
+        topo.value = `rc_hp`;
+        wave.value = `pulse`;
+        f0.value = `150`;
+        r.value = `120`;
+        c.value = `15`;
+      } else if (preset === `rlc_3rd`) {
+        topo.value = `rlc_bp`;
+        wave.value = `square`;
+        f0.value = `100`;
+        r.value = `6`;
+        c.value = `28`;
+        l.value = `10`;
+      }
+      onTopoChange();
+    }
+
+    function onTopoChange() {
+      const topo = document.getElementById(`lab5-topo`);
+      const lGrp = document.getElementById(`lab5-l-group`);
+      if (topo && lGrp) {
+        lGrp.style.display = topo.value === `rlc_bp` ? `grid` : `none`;
+      }
+      updateLab5();
+    }
+
+    function evalTransferH(topo, omega, R, C, L) {
+      if (omega === 0) {
+        return { re: topo === `rc_lp` ? 1 : 0, im: 0 };
+      }
+      if (topo === `rc_lp`) {
+        // 1 / (1 + j w R C)
+        const a = omega * R * C;
+        const den = 1 + a * a;
+        return { re: 1 / den, im: -a / den };
+      } else if (topo === `rc_hp`) {
+        // j w R C / (1 + j w R C)
+        const a = omega * R * C;
+        const den = 1 + a * a;
+        return { re: (a * a) / den, im: a / den };
+      } else {
+        // RLC series band-pass (output across R): R / (R + j (wL - 1/(wC)))
+        const X = omega * L - 1 / (omega * C);
+        const den = R * R + X * X;
+        return { re: (R * R) / den, im: (-R * X) / den };
+      }
+    }
+
+    function updateLab5() {
+      const topoEl = document.getElementById(`lab5-topo`);
+      const waveEl = document.getElementById(`lab5-wave`);
+      const f0El = document.getElementById(`lab5-f0`);
+      const rEl = document.getElementById(`lab5-r`);
+      const cEl = document.getElementById(`lab5-c`);
+      const lEl = document.getElementById(`lab5-l`);
+      const plotEl = document.getElementById(`lab5-plot`);
+      const schemEl = document.getElementById(`lab5-schem`);
+      const statsEl = document.getElementById(`lab5-stats`);
+      const tbodyEl = document.getElementById(`lab5-tbody`);
+
+      if (!topoEl || !waveEl || !f0El || !rEl || !cEl || !lEl || !plotEl || !schemEl || !statsEl || !tbodyEl) return;
+
+      const topo = topoEl.value;
+      const wave = waveEl.value;
+      const f0 = parseFloat(f0El.value);
+      const R = parseFloat(rEl.value);
+      const C = parseFloat(cEl.value) * 1e-6;
+      const L = parseFloat(lEl.value) * 1e-3;
+      const w0 = TWO_PI * f0;
+
+      document.getElementById(`lab5-f0-val`).textContent = `${f0} Hz`;
+      document.getElementById(`lab5-r-val`).textContent = `${R} Ω`;
+      document.getElementById(`lab5-c-val`).textContent = `${parseFloat(cEl.value)} µF`;
+      document.getElementById(`lab5-l-val`).textContent = `${parseFloat(lEl.value)} mH`;
+
+      // Render mini circuit schematic
+      let schemHtml = `<svg viewBox="0 0 260 115" role="img" aria-label="Esquema del circuito analizado">`;
+      schemHtml += `<circle cx="32" cy="58" r="14" fill="none" stroke="var(--data-2)" stroke-width="1.8"/>`;
+      schemHtml += `<text x="32" y="62" class="label-compare" text-anchor="middle">v_s</text>`;
+      schemHtml += `<line x1="32" y1="44" x2="32" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+      schemHtml += `<line x1="32" y1="72" x2="32" y2="96" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+      schemHtml += `<line x1="32" y1="96" x2="230" y2="96" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+      if (topo === `rc_lp`) {
+        schemHtml += `<line x1="32" y1="22" x2="80" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<rect x="80" y="14" width="44" height="16" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<text x="102" y="10" class="tick-label" text-anchor="middle">R=${R}Ω</text>`;
+        schemHtml += `<line x1="124" y1="22" x2="230" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<line x1="172" y1="22" x2="172" y2="52" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<line x1="156" y1="52" x2="188" y2="52" stroke="var(--on-surface)" stroke-width="2"/>`;
+        schemHtml += `<line x1="156" y1="62" x2="188" y2="62" stroke="var(--on-surface)" stroke-width="2"/>`;
+        schemHtml += `<line x1="172" y1="62" x2="172" y2="96" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<text x="148" y="60" class="tick-label" text-anchor="end">C</text>`;
+      } else if (topo === `rc_hp`) {
+        schemHtml += `<line x1="32" y1="22" x2="94" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<line x1="94" y1="10" x2="94" y2="34" stroke="var(--on-surface)" stroke-width="2"/>`;
+        schemHtml += `<line x1="104" y1="10" x2="104" y2="34" stroke="var(--on-surface)" stroke-width="2"/>`;
+        schemHtml += `<line x1="104" y1="22" x2="230" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<text x="99" y="47" class="tick-label" text-anchor="middle">C</text>`;
+        schemHtml += `<line x1="172" y1="22" x2="172" y2="38" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<rect x="164" y="38" width="16" height="40" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<line x1="172" y1="78" x2="172" y2="96" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<text x="156" y="62" class="tick-label" text-anchor="end">R</text>`;
+      } else {
+        schemHtml += `<line x1="32" y1="22" x2="62" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<path d="M 62 22 q 6 -12 12 0 q 6 -12 12 0 q 6 -12 12 0" fill="none" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<text x="80" y="11" class="tick-label" text-anchor="middle">L</text>`;
+        schemHtml += `<line x1="98" y1="22" x2="124" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<line x1="124" y1="12" x2="124" y2="32" stroke="var(--on-surface)" stroke-width="2"/>`;
+        schemHtml += `<line x1="132" y1="12" x2="132" y2="32" stroke="var(--on-surface)" stroke-width="2"/>`;
+        schemHtml += `<text x="128" y="45" class="tick-label" text-anchor="middle">C</text>`;
+        schemHtml += `<line x1="132" y1="22" x2="230" y2="22" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<line x1="172" y1="22" x2="172" y2="38" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<rect x="164" y="38" width="16" height="40" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<line x1="172" y1="78" x2="172" y2="96" stroke="var(--on-surface)" stroke-width="1.5"/>`;
+        schemHtml += `<text x="156" y="62" class="tick-label" text-anchor="end">R</text>`;
+      }
+      schemHtml += `<circle cx="230" cy="22" r="3" fill="var(--data-1)"/>`;
+      schemHtml += `<circle cx="230" cy="96" r="3" fill="var(--data-1)"/>`;
+      schemHtml += `<text x="230" y="62" class="label-story" text-anchor="middle">+ v_o -</text>`;
+      schemHtml += `</svg>`;
+      schemEl.innerHTML = schemHtml;
+
+      const Nmax = 25;
+      const Vm = 10;
+      const inCoeffs = computeWaveCoeffs(wave, Vm, 0.3, Nmax);
+      const outA = new Array(Nmax + 1).fill(0);
+      const outB = new Array(Nmax + 1).fill(0);
+
+      const H0 = evalTransferH(topo, 0, R, C, L);
+      const outA0 = inCoeffs.a0 * H0.re;
+
+      let vInRmsSq = inCoeffs.a0 * inCoeffs.a0;
+      let vOutRmsSq = outA0 * outA0;
+      let rows = `<tr><td>0 (cd)</td><td class="num">0</td><td class="num">${fmtNum(Math.abs(inCoeffs.a0), 2)} V</td><td class="num">${fmtNum(H0.re, 3)}</td><td class="num">0.0°</td><td class="num">${fmtNum(Math.abs(outA0), 2)} V</td></tr>`;
+
+      for (let n = 1; n <= Nmax; n++) {
+        const Hn = evalTransferH(topo, n * w0, R, C, L);
+        const hMag = Math.hypot(Hn.re, Hn.im);
+        const hAng = (Math.atan2(Hn.im, Hn.re) * 180) / Math.PI;
+
+        const cIn = Math.hypot(inCoeffs.an[n], inCoeffs.bn[n]);
+        const thIn = cIn > 1e-5 ? -Math.atan2(inCoeffs.bn[n], inCoeffs.an[n]) : 0;
+        const cOut = cIn * hMag;
+        const thOut = thIn + Math.atan2(Hn.im, Hn.re);
+
+        outA[n] = cOut * Math.cos(thOut);
+        outB[n] = -cOut * Math.sin(thOut);
+
+        vInRmsSq += (cIn * cIn) / 2;
+        vOutRmsSq += (cOut * cOut) / 2;
+
+        if (n <= 7) {
+          const domCls = cOut > 0.25 * Vm ? ` class="is-dominant"` : ``;
+          rows += `<tr${domCls}><td>${n}</td><td class="num">${(n * f0).toFixed(0)}</td><td class="num">${fmtNum(cIn, 2)} V</td><td class="num">${fmtNum(hMag, 3)}</td><td class="num">${fmtNum(hAng, 1)}°</td><td class="num">${fmtNum(cOut, 2)} V</td></tr>`;
+        }
+      }
+      tbodyEl.innerHTML = rows;
+
+      const outCoeffs = { a0: outA0, an: outA, bn: outB };
+      const pts = 260;
+      const inPts = [];
+      const outPts = [];
+      let yMaxAbs = 11;
+      for (let i = 0; i <= pts; i++) {
+        const th = (i / pts) * 4 * Math.PI;
+        const yi = evalIdealWave(wave, Vm, 0.3, th);
+        const yo = evalFourierSeries(outCoeffs, Nmax, th);
+        inPts.push({ x: th, y: yi });
+        outPts.push({ x: th, y: yo });
+        yMaxAbs = Math.max(yMaxAbs, Math.abs(yo) * 1.15);
+      }
+
+      const yMin = wave === `sawtooth` || wave === `pulse` ? (topo === `rc_hp` ? -yMaxAbs : -2) : -yMaxAbs;
+      const yMax = yMaxAbs;
+
+      const W = 680;
+      const H = 290;
+      const padL = 48;
+      const padR = 72;
+      const padT = 22;
+      const padB = 34;
+
+      const xMap = function(x) { return padL + (x / (4 * Math.PI)) * (W - padL - padR); };
+      const yMap = function(y) { return padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB); };
+
+      const svg = createChartSvg(W, H);
+      [-10, -5, 0, 5, 10].forEach(function(yv) {
+        if (yv < yMin || yv > yMax) return;
+        const py = yMap(yv);
+        addLine(svg, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svg, padL - 8, py + 4, `${yv}V`, `tick-label`, `end`);
+      });
+
+      const Tms = (1000 / f0);
+      [0, 0.5, 1, 1.5, 2].forEach(function(k) {
+        const px = xMap(k * TWO_PI);
+        if (k > 0) addLine(svg, px, padT, px, H - padB, `gridline`);
+        addText(svg, px, H - 12, `${fmtNum(k * Tms, 1)} ms`, `tick-label`, `middle`);
+      });
+
+      const pIn = document.createElementNS(SVG_NS, `path`);
+      pIn.setAttribute(`d`, buildSvgPath(inPts, xMap, yMap));
+      pIn.setAttribute(`class`, `series-compare`);
+      pIn.setAttribute(`stroke-dasharray`, `4 3`);
+      svg.appendChild(pIn);
+
+      const pOut = document.createElementNS(SVG_NS, `path`);
+      pOut.setAttribute(`d`, buildSvgPath(outPts, xMap, yMap));
+      pOut.setAttribute(`class`, `series-story`);
+      svg.appendChild(pOut);
+
+      const lastO = outPts[outPts.length - 1];
+      const dot = document.createElementNS(SVG_NS, `circle`);
+      dot.setAttribute(`cx`, xMap(lastO.x));
+      dot.setAttribute(`cy`, yMap(lastO.y));
+      dot.setAttribute(`r`, `4`);
+      dot.setAttribute(`class`, `series-story-end`);
+      svg.appendChild(dot);
+
+      addText(svg, xMap(lastO.x) + 8, yMap(lastO.y) + 4, `v_o(t)`, `label-story`, `start`);
+      addText(svg, xMap(inPts[inPts.length - 1].x) + 8, yMap(inPts[inPts.length - 1].y) - 10, `v_s(t)`, `label-compare`, `start`);
+
+      plotEl.innerHTML = ``;
+      plotEl.appendChild(svg);
+
+      const vInRms = Math.sqrt(vInRmsSq);
+      const vOutRms = Math.sqrt(vOutRmsSq);
+      let extraTitle = `Frecuencia de corte f_c`;
+      let extraVal = `${fmtNum(1 / (TWO_PI * R * C), 1)} Hz`;
+      let extraNote = `Constante τ = ${fmtNum(R * C * 1000, 2)} ms`;
+      if (topo === `rlc_bp`) {
+        const fRes = 1 / (TWO_PI * Math.sqrt(L * C));
+        const q0 = (1 / R) * Math.sqrt(L / C);
+        extraTitle = `Resonancia f_res`;
+        extraVal = `${fmtNum(fRes, 1)} Hz`;
+        extraNote = `Factor Q₀ = ${fmtNum(q0, 2)} (f_res/f₀ = ${fmtNum(fRes / f0, 2)})`;
+      }
+
+      statsEl.innerHTML = `
+        <div class="stat">
+          <span class="stat-label">Salida eficaz V_o,rms</span>
+          <span class="figure-value">${fmtNum(vOutRms, 2)} V</span>
+          <span class="stat-delta">Entrada V_s,rms: ${fmtNum(vInRms, 2)} V</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Componente cd salida</span>
+          <span class="figure-value">${fmtNum(outA0, 2)} V</span>
+          <span class="stat-delta is-neutral">Entrada cd: ${fmtNum(inCoeffs.a0, 2)} V</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">${extraTitle}</span>
+          <span class="figure-value">${extraVal}</span>
+          <span class="stat-delta is-blue">${extraNote}</span>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       LAB 6: COMPLEX EXPONENTIAL SERIES & BILATERAL SPECTRUM (5.7)
+       ===================================================================== */
+    function selectLab6Harmonic(nAbs) {
+      const sel = document.getElementById(`lab6-nsel`);
+      if (sel) {
+        sel.value = `${nAbs}`;
+        updateLab6();
+      }
+    }
+
+    function updateLab6() {
+      const waveEl = document.getElementById(`lab6-wave`);
+      const dutyEl = document.getElementById(`lab6-duty`);
+      const dutyGrp = document.getElementById(`lab6-duty-group`);
+      const nSelEl = document.getElementById(`lab6-nsel`);
+      const plotEl = document.getElementById(`lab6-plot`);
+      const argandEl = document.getElementById(`lab6-argand`);
+      const inspectEl = document.getElementById(`lab6-inspect`);
+      const statsEl = document.getElementById(`lab6-stats`);
+
+      if (!waveEl || !dutyEl || !nSelEl || !plotEl || !argandEl || !inspectEl || !statsEl) return;
+
+      const wave = waveEl.value;
+      const duty = parseFloat(dutyEl.value) / 100;
+      const nSel = parseInt(nSelEl.value, 10);
+
+      if (dutyGrp) dutyGrp.style.display = wave === `pulse` ? `grid` : `none`;
+      document.getElementById(`lab6-duty-val`).textContent = `${Math.round(duty * 100)}%`;
+      document.getElementById(`lab6-nsel-val`).textContent = `n = ±${nSel}`;
+
+      const Vm = 10;
+      const maxN = 8;
+      const trig = computeWaveCoeffs(wave, Vm, duty, maxN);
+
+      const CnList = [];
+      for (let n = -maxN; n <= maxN; n++) {
+        let re = 0;
+        let im = 0;
+        if (n === 0) {
+          re = trig.a0;
+        } else if (n > 0) {
+          re = trig.an[n] / 2;
+          im = -trig.bn[n] / 2;
+        } else {
+          const k = -n;
+          re = trig.an[k] / 2;
+          im = trig.bn[k] / 2;
+        }
+        CnList.push({ n: n, re: re, im: im, mag: Math.hypot(re, im), ang: (Math.atan2(im, re) * 180) / Math.PI });
+      }
+
+      // Bilateral spectrum SVG
+      const W = 680;
+      const H = 275;
+      const padL = 48;
+      const padR = 24;
+      const padT = 26;
+      const padB = 34;
+      const maxMag = Math.max(Vm * 0.55, CnList.reduce(function(m, d) { return Math.max(m, d.mag); }, 1));
+
+      const xMap = function(n) { return padL + ((n + maxN) / (2 * maxN)) * (W - padL - padR); };
+      const yMap = function(v) { return padT + ((maxMag - v) / maxMag) * (H - padT - padB); };
+
+      const svg = createChartSvg(W, H);
+      addText(svg, padL, 14, `ESPECTRO BILATERAL |Cₙ| (V) — CLIC EN CUALQUIER LÍNEA PARA INSPECCIONAR`, `label-muted`, `start`);
+
+      [0, maxMag * 0.5, maxMag].forEach(function(yv) {
+        const py = yMap(yv);
+        addLine(svg, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svg, padL - 8, py + 4, `${fmtNum(yv, 1)}`, `tick-label`, `end`);
+      });
+
+      // Vertical axis at n = 0
+      addLine(svg, xMap(0), padT, xMap(0), H - padB, `baseline`);
+
+      // Continuous |sinc| envelope for pulse train
+      if (wave === `pulse`) {
+        const envPts = [];
+        for (let i = 0; i <= 200; i++) {
+          const nf = -maxN + (i / 200) * (2 * maxN);
+          const sincVal = Math.abs(nf) < 1e-4 ? Vm * duty : Math.abs(Vm * duty * (Math.sin(nf * Math.PI * duty) / (nf * Math.PI * duty)));
+          envPts.push({ x: nf, y: sincVal });
+        }
+        const envPath = document.createElementNS(SVG_NS, `path`);
+        envPath.setAttribute(`d`, buildSvgPath(envPts, xMap, yMap));
+        envPath.setAttribute(`class`, `series-context`);
+        envPath.setAttribute(`stroke-dasharray`, `4 3`);
+        svg.appendChild(envPath);
+      }
+
+      CnList.forEach(function(d) {
+        const px = xMap(d.n);
+        const py = yMap(d.mag);
+        const isSel = Math.abs(d.n) === nSel;
+        const isPos = d.n > 0;
+        const clr = isSel ? (d.n < 0 ? `var(--data-2)` : `var(--data-1)`) : `var(--on-surface-variant)`;
+
+        addText(svg, px, H - 12, `${d.n}`, `tick-label`, `middle`);
+        const l = addLine(svg, px, yMap(0), px, py, ``);
+        l.setAttribute(`stroke`, clr);
+        l.setAttribute(`stroke-width`, isSel ? `3` : `1.8`);
+
+        const c = document.createElementNS(SVG_NS, `circle`);
+        c.setAttribute(`cx`, px);
+        c.setAttribute(`cy`, py);
+        c.setAttribute(`r`, isSel ? `5` : `3.5`);
+        c.setAttribute(`fill`, clr);
+        c.style.cursor = `pointer`;
+        c.setAttribute(`onclick`, `selectLab6Harmonic(${Math.abs(d.n)})`);
+        svg.appendChild(c);
+
+        if (isSel && d.mag > 0.05) {
+          addText(svg, px, py - 8, `${fmtNum(d.mag, 2)}`, d.n < 0 ? `label-compare` : `label-story`, `middle`);
+        }
+      });
+
+      plotEl.innerHTML = ``;
+      plotEl.appendChild(svg);
+
+      // Argand complex plane for selected n and -n
+      const itemPos = CnList.find(function(d) { return d.n === nSel; });
+      const itemNeg = CnList.find(function(d) { return d.n === -nSel; });
+      const aw = 260;
+      const ah = 190;
+      const acx = aw / 2;
+      const acy = ah / 2 + 6;
+      const rScale = Math.max(itemPos.mag, 1e-3);
+      const maxR = 66;
+      const svgArg = createChartSvg(aw, ah);
+      addText(svgArg, 8, 14, `PLANO COMPLEJO (C_${nSel} Y C_-${nSel})`, `label-muted`, `start`);
+      addLine(svgArg, 20, acy, aw - 20, acy, `baseline`);
+      addLine(svgArg, acx, 24, acx, ah - 14, `baseline`);
+      addText(svgArg, aw - 16, acy - 4, `Re`, `tick-label`, `end`);
+      addText(svgArg, acx + 6, 30, `Im`, `tick-label`, `start`);
+
+      if (itemPos.mag > 1e-4) {
+        const pxPos = acx + (itemPos.re / rScale) * maxR;
+        const pyPos = acy - (itemPos.im / rScale) * maxR;
+        const l1 = addLine(svgArg, acx, acy, pxPos, pyPos, ``);
+        l1.setAttribute(`stroke`, `var(--data-1)`);
+        l1.setAttribute(`stroke-width`, `2.5`);
+        const c1 = document.createElementNS(SVG_NS, `circle`);
+        c1.setAttribute(`cx`, pxPos);
+        c1.setAttribute(`cy`, pyPos);
+        c1.setAttribute(`r`, `4`);
+        c1.setAttribute(`fill`, `var(--data-1)`);
+        svgArg.appendChild(c1);
+        addText(svgArg, pxPos + 6, pyPos - 4, `C_${nSel}`, `label-story`, `start`);
+
+        if (nSel > 0) {
+          const pxNeg = acx + (itemNeg.re / rScale) * maxR;
+          const pyNeg = acy - (itemNeg.im / rScale) * maxR;
+          const l2 = addLine(svgArg, acx, acy, pxNeg, pyNeg, ``);
+          l2.setAttribute(`stroke`, `var(--data-2)`);
+          l2.setAttribute(`stroke-width`, `2`);
+          const c2 = document.createElementNS(SVG_NS, `circle`);
+          c2.setAttribute(`cx`, pxNeg);
+          c2.setAttribute(`cy`, pyNeg);
+          c2.setAttribute(`r`, `4`);
+          c2.setAttribute(`fill`, `var(--data-2)`);
+          svgArg.appendChild(c2);
+          addText(svgArg, pxNeg + 6, pyNeg + 12, `C_-${nSel}`, `label-compare`, `start`);
+        }
+      } else {
+        addText(svgArg, acx, acy - 12, `C_${nSel} = 0`, `tick-label`, `middle`);
+      }
+
+      argandEl.innerHTML = ``;
+      argandEl.appendChild(svgArg);
+
+      const signImPos = itemPos.im >= 0 ? `+` : `−`;
+      const signImNeg = itemNeg.im >= 0 ? `+` : `−`;
+      inspectEl.innerHTML = `
+        <span><strong>C_${nSel}</strong> = ${fmtNum(itemPos.re, 3)} ${signImPos} j${fmtNum(Math.abs(itemPos.im), 3)} (${fmtNum(itemPos.mag, 3)}∠${fmtNum(itemPos.ang, 1)}°)</span>
+        <span><strong>C_-${nSel}</strong> = ${fmtNum(itemNeg.re, 3)} ${signImNeg} j${fmtNum(Math.abs(itemNeg.im), 3)}</span>
+      `;
+
+      const anVal = nSel === 0 ? itemPos.re : itemPos.re + itemNeg.re;
+      const bnVal = nSel === 0 ? 0 : -(itemPos.im - itemNeg.im);
+      const cnTrig = nSel === 0 ? Math.abs(itemPos.re) : 2 * itemPos.mag;
+
+      statsEl.innerHTML = `
+        <div class="stat">
+          <span class="stat-label">Amplitud trigonométrica c_${nSel}</span>
+          <span class="figure-value">${fmtNum(cnTrig, 3)} V</span>
+          <span class="stat-delta">${nSel === 0 ? `|C₀| = a₀` : `|C_${nSel}| + |C_-${nSel}| = 2|C_${nSel}|`}</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Recuperación real a_${nSel}, b_${nSel}</span>
+          <span class="figure-value">a=${fmtNum(anVal, 2)} · b=${fmtNum(bnVal, 2)}</span>
+          <span class="stat-delta is-blue">aₙ = Cₙ + C₋ₙ · bₙ = j(Cₙ − C₋ₙ)</span>
+        </div>
+      `;
+    }
+
+    /* =====================================================================
+       LAB 7: NUMERICAL FOURIER SERIES / EDITABLE DFT (5.8)
+       ===================================================================== */
+    function generatePresetSamples(preset, M) {
+      const arr = [];
+      for (let k = 0; k < M; k++) {
+        const th = (k / M) * TWO_PI;
+        if (preset === `amp_sat`) {
+          // Saturated 10V sine clipped at ±6V (Hayt Fig 18.20)
+          const raw = 10 * Math.sin(th);
+          arr.push(Number(Math.max(-6, Math.min(6, raw)).toFixed(2)));
+        } else if (preset === `smps`) {
+          // Switched-mode power supply current pulse (Hayt Fig 15.16-1b)
+          const d = Math.abs(Math.sin(th));
+          const val = d > 0.72 ? (Math.sin(th) > 0 ? 8 * Math.pow((d - 0.72) / 0.28, 1.3) : -8 * Math.pow((d - 0.72) / 0.28, 1.3)) : 0;
+          arr.push(Number(val.toFixed(2)));
+        } else if (preset === `saw`) {
+          arr.push(Number((10 * (k / M)).toFixed(2)));
+        } else if (preset === `alias`) {
+          // Fundamental + strong 7th harmonic; with M=8, 7th aliases onto n=1!
+          const val = 3 * Math.sin(th) + 5 * Math.sin(7 * th);
+          arr.push(Number(val.toFixed(2)));
+        }
+      }
+      return arr;
+    }
+
+    function loadDftPreset(preset) {
+      const mSel = document.getElementById(`lab7-m`);
+      if (preset === `alias` && mSel) {
+        lab7M = 8;
+        mSel.value = `8`;
+      }
+      lab7Samples = generatePresetSamples(preset, lab7M);
+      renderSampleInputs();
+      updateLab7();
+      saveArtifactState();
+    }
+
+    function changeSampleCount(newMStr) {
+      const newM = parseInt(newMStr, 10);
+      if (isNaN(newM) || newM < 4) return;
+      // Resample linearly from current lab7Samples
+      const oldM = lab7Samples.length || 16;
+      const next = [];
+      for (let k = 0; k < newM; k++) {
+        const pos = (k / newM) * oldM;
+        const i0 = Math.floor(pos) % oldM;
+        const i1 = (i0 + 1) % oldM;
+        const frac = pos - Math.floor(pos);
+        const val = (lab7Samples[i0] || 0) * (1 - frac) + (lab7Samples[i1] || 0) * frac;
+        next.push(Number(val.toFixed(2)));
+      }
+      lab7M = newM;
+      lab7Samples = next;
+      renderSampleInputs();
+      updateLab7();
+      saveArtifactState();
+    }
+
+    function onSampleCellInput(idx, valStr) {
+      const v = parseFloat(valStr);
+      if (!isNaN(v)) {
+        lab7Samples[idx] = Math.max(-12, Math.min(12, v));
+        updateLab7();
+        saveArtifactState();
+      }
+    }
+
+    function resetDftWithConfirm(btn) {
+      if (btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar restablecer`;
+        setTimeout(function() {
+          if (btn.dataset.armed === `true`) {
+            btn.dataset.armed = `false`;
+            btn.textContent = `Restablecer muestras`;
+          }
+        }, 3500);
+        return;
+      }
+      btn.dataset.armed = `false`;
+      btn.textContent = `Restablecer muestras`;
+      lab7M = 16;
+      const mSel = document.getElementById(`lab7-m`);
+      if (mSel) mSel.value = `16`;
+      lab7Samples = generatePresetSamples(`amp_sat`, 16);
+      renderSampleInputs();
+      updateLab7();
+      saveArtifactState();
+    }
+
+    function renderSampleInputs() {
+      const grid = document.getElementById(`lab7-samples-grid`);
+      if (!grid) return;
+      let html = ``;
+      for (let k = 0; k < lab7M; k++) {
+        html += `<div class="sample-cell">
+          <label for="samp-${k}">f_${k}</label>
+          <input type="number" id="samp-${k}" step="0.5" min="-12" max="12" value="${lab7Samples[k]}" oninput="onSampleCellInput(${k}, this.value)">
+        </div>`;
+      }
+      grid.innerHTML = html;
+    }
+
+    function computeDFT(samples) {
+      const M = samples.length;
+      const nyq = Math.floor(M / 2);
+      const a0 = samples.reduce(function(acc, v) { return acc + v; }, 0) / M;
+      const rows = [];
+
+      for (let n = 1; n <= nyq; n++) {
+        let re = 0;
+        let im = 0;
+        for (let k = 0; k < M; k++) {
+          const ang = (TWO_PI * n * k) / M;
+          re += samples[k] * Math.cos(ang);
+          im -= samples[k] * Math.sin(ang);
+        }
+        re /= M;
+        im /= M;
+        const scale = (n === nyq && M % 2 === 0) ? 1 : 2;
+        const an = scale * re;
+        const bn = -scale * im;
+        const cn = Math.hypot(an, bn);
+        const theta = cn > 1e-4 ? (-Math.atan2(bn, an) * 180) / Math.PI : 0;
+        rows.push({ n: n, an: an, bn: bn, cn: cn, theta: theta, cMag: Math.hypot(re, im) });
+      }
+      return { a0: a0, harmonics: rows, nyq: nyq };
+    }
+
+    function updateLab7() {
+      const timePlot = document.getElementById(`lab7-time-plot`);
+      const specPlot = document.getElementById(`lab7-spec-plot`);
+      const statsEl = document.getElementById(`lab7-stats`);
+      const tbodyEl = document.getElementById(`lab7-tbody`);
+      const statusEl = document.getElementById(`lab7-status`);
+      if (!timePlot || !specPlot || !statsEl || !tbodyEl) return;
+
+      const M = lab7Samples.length;
+      const dft = computeDFT(lab7Samples);
+
+      // Reconstructed curve over [0, 2pi]
+      const reconPts = [];
+      for (let i = 0; i <= 200; i++) {
+        const th = (i / 200) * TWO_PI;
+        let y = dft.a0;
+        dft.harmonics.forEach(function(h) {
+          y += h.an * Math.cos(h.n * th) + h.bn * Math.sin(h.n * th);
+        });
+        reconPts.push({ x: th, y: y });
+      }
+
+      const W = 420;
+      const H = 250;
+      const padL = 44;
+      const padR = 16;
+      const padT = 26;
+      const padB = 34;
+      const yMin = -11;
+      const yMax = 11;
+
+      const xMap = function(x) { return padL + (x / TWO_PI) * (W - padL - padR); };
+      const yMap = function(y) { return padT + ((yMax - y) / (yMax - yMin)) * (H - padT - padB); };
+
+      const svgT = createChartSvg(W, H);
+      svgT.setAttribute(`class`, `interactive-svg`);
+      addText(svgT, padL, 14, `MUESTRAS fₖ (AZUL) Y RECONSTRUCCIÓN DFT (NARANJA)`, `label-muted`, `start`);
+
+      [-10, -5, 0, 5, 10].forEach(function(yv) {
+        const py = yMap(yv);
+        addLine(svgT, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svgT, padL - 6, py + 4, `${yv}V`, `tick-label`, `end`);
+      });
+
+      [0, Math.PI, TWO_PI].forEach(function(xv, idx) {
+        const px = xMap(xv);
+        if (idx > 0) addLine(svgT, px, padT, px, H - padB, `gridline`);
+        addText(svgT, px, H - 12, idx === 0 ? `0` : (idx === 1 ? `T/2` : `T`), `tick-label`, `middle`);
+      });
+
+      const pRecon = document.createElementNS(SVG_NS, `path`);
+      pRecon.setAttribute(`d`, buildSvgPath(reconPts, xMap, yMap));
+      pRecon.setAttribute(`class`, `series-story`);
+      svgT.appendChild(pRecon);
+
+      // Draw draggable sample stems & circles
+      for (let k = 0; k < M; k++) {
+        const th = (k / M) * TWO_PI;
+        const px = xMap(th);
+        const py = yMap(lab7Samples[k]);
+        const stem = addLine(svgT, px, yMap(0), px, py, ``);
+        stem.setAttribute(`stroke`, `var(--data-2)`);
+        stem.setAttribute(`stroke-width`, `1.2`);
+        stem.setAttribute(`stroke-dasharray`, `2 2`);
+
+        const dot = document.createElementNS(SVG_NS, `circle`);
+        dot.setAttribute(`cx`, px);
+        dot.setAttribute(`cy`, py);
+        dot.setAttribute(`r`, `5.5`);
+        dot.setAttribute(`fill`, `var(--data-2)`);
+        dot.setAttribute(`stroke`, `var(--background)`);
+        dot.setAttribute(`stroke-width`, `1.5`);
+        dot.dataset.idx = k;
+        svgT.appendChild(dot);
+      }
+
+      // Pointer drag handlers for interactive sample editing on SVG
+      svgT.onpointerdown = function(e) {
+        const rect = svgT.getBoundingClientRect();
+        const sx = ((e.clientX - rect.left) / rect.width) * W;
+        let bestIdx = -1;
+        let bestDist = 999;
+        for (let k = 0; k < M; k++) {
+          const px = xMap((k / M) * TWO_PI);
+          const dist = Math.abs(sx - px);
+          if (dist < bestDist && dist < 24) {
+            bestDist = dist;
+            bestIdx = k;
+          }
+        }
+        if (bestIdx >= 0) {
+          activeDragIdx = bestIdx;
+          svgT.setPointerCapture(e.pointerId);
+          updateSampleFromPointer(e, svgT, rect, H, padT, padB, yMin, yMax);
+        }
+      };
+      svgT.onpointermove = function(e) {
+        if (activeDragIdx < 0) return;
+        const rect = svgT.getBoundingClientRect();
+        updateSampleFromPointer(e, svgT, rect, H, padT, padB, yMin, yMax);
+      };
+      svgT.onpointerup = function() {
+        if (activeDragIdx >= 0) {
+          activeDragIdx = -1;
+          saveArtifactState();
+        }
+      };
+
+      timePlot.innerHTML = ``;
+      timePlot.appendChild(svgT);
+
+      // Numerical spectrum plot
+      const maxC = Math.max(4, Math.abs(dft.a0), dft.harmonics.reduce(function(m, h) { return Math.max(m, h.cn); }, 0));
+      const xSpec = function(n) { return padL + (n / dft.nyq) * (W - padL - padR); };
+      const ySpec = function(v) { return padT + ((maxC * 1.15 - v) / (maxC * 1.15)) * (H - padT - padB); };
+
+      const svgS = createChartSvg(W, H);
+      addText(svgS, padL, 14, `ESPECTRO NUMÉRICO cₙ (V) HASTA NYQUIST (n = ${dft.nyq})`, `label-muted`, `start`);
+
+      [0, maxC * 0.5, maxC].forEach(function(yv) {
+        const py = ySpec(yv);
+        addLine(svgS, padL, py, W - padR, py, yv === 0 ? `baseline` : `gridline`);
+        addText(svgS, padL - 6, py + 4, `${fmtNum(yv, 1)}`, `tick-label`, `end`);
+      });
+
+      // n = 0 bar
+      const l0 = addLine(svgS, xSpec(0), ySpec(0), xSpec(0), ySpec(Math.abs(dft.a0)), ``);
+      l0.setAttribute(`stroke`, `var(--on-surface)`);
+      l0.setAttribute(`stroke-width`, `2.5`);
+      addText(svgS, xSpec(0), H - 12, `0`, `tick-label`, `middle`);
+
+      dft.harmonics.forEach(function(h) {
+        const px = xSpec(h.n);
+        const py = ySpec(h.cn);
+        const clr = h.n === 1 ? `var(--data-1)` : `var(--data-2)`;
+        const l = addLine(svgS, px, ySpec(0), px, py, ``);
+        l.setAttribute(`stroke`, clr);
+        l.setAttribute(`stroke-width`, h.n === 1 ? `3` : `2`);
+        const c = document.createElementNS(SVG_NS, `circle`);
+        c.setAttribute(`cx`, px);
+        c.setAttribute(`cy`, py);
+        c.setAttribute(`r`, `3.5`);
+        c.setAttribute(`fill`, clr);
+        svgS.appendChild(c);
+        if (dft.nyq <= 8 || h.n % 2 === 1 || h.n === dft.nyq) {
+          addText(svgS, px, H - 12, `${h.n}`, `tick-label`, `middle`);
+        }
+      });
+
+      specPlot.innerHTML = ``;
+      specPlot.appendChild(svgS);
+
+      // Compute numerical RMS & THD
+      let rmsSq = dft.a0 * dft.a0;
+      let acHarmSq = 0;
+      const c1 = dft.harmonics.length > 0 ? dft.harmonics[0].cn : 0;
+      dft.harmonics.forEach(function(h) {
+        const term = (h.n === dft.nyq && M % 2 === 0) ? (h.cn * h.cn) : (h.cn * h.cn) / 2;
+        rmsSq += term;
+        if (h.n >= 2) acHarmSq += term;
+      });
+      const vRms = Math.sqrt(rmsSq);
+      const thdNum = c1 > 1e-4 ? (Math.sqrt(acHarmSq) / (c1 / Math.sqrt(2))) * 100 : 0;
+
+      statsEl.innerHTML = `
+        <div class="stat">
+          <span class="stat-label">Valor medio numérico a₀</span>
+          <span class="figure-value">${fmtNum(dft.a0, 3)} V</span>
+          <span class="stat-delta is-neutral">Promedio de ${M} muestras</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">Fundamental c₁</span>
+          <span class="figure-value">${fmtNum(c1, 3)} V</span>
+          <span class="stat-delta">Frecuencia f₀ · (1/T)</span>
+        </div>
+        <div class="stat">
+          <span class="stat-label">V_rms / THD numérica</span>
+          <span class="figure-value">${fmtNum(vRms, 2)} V · ${fmtNum(thdNum, 1)}%</span>
+          <span class="stat-delta is-blue">Límite Nyquist: n &lt; ${(M / 2).toFixed(0)}</span>
+        </div>
+      `;
+
+      let tRows = `<tr><td>0 (cd)</td><td class="num">${fmtNum(dft.a0, 3)}</td><td class="num">—</td><td class="num">${fmtNum(Math.abs(dft.a0), 3)}</td><td class="num">${dft.a0 >= 0 ? `0.0°` : `180.0°`}</td><td class="num">${fmtNum(Math.abs(dft.a0), 3)}</td></tr>`;
+      dft.harmonics.slice(0, 8).forEach(function(h) {
+        const cls = h.n === 1 ? ` class="is-dominant"` : ``;
+        tRows += `<tr${cls}><td>${h.n}</td><td class="num">${fmtNum(h.an, 3)}</td><td class="num">${fmtNum(h.bn, 3)}</td><td class="num">${fmtNum(h.cn, 3)}</td><td class="num">${fmtNum(h.theta, 1)}°</td><td class="num">${fmtNum(h.cMag, 3)}</td></tr>`;
+      });
+      tbodyEl.innerHTML = tRows;
+      if (statusEl) statusEl.textContent = `M = ${M} muestras activas · Haz clic y arrastra los puntos azules`;
+    }
+
+    function updateSampleFromPointer(e, svgEl, rect, H, padT, padB, yMin, yMax) {
+      const sy = ((e.clientY - rect.top) / rect.height) * H;
+      const frac = (sy - padT) / (H - padT - padB);
+      let val = yMax - frac * (yMax - yMin);
+      val = Math.max(-10, Math.min(10, Number(val.toFixed(1))));
+      lab7Samples[activeDragIdx] = val;
+      const inp = document.getElementById(`samp-${activeDragIdx}`);
+      if (inp) inp.value = val;
+      updateLab7();
+    }
+
+    /* =====================================================================
+       STATE PERSISTENCE & INITIALIZATION
+       ===================================================================== */
+    async function saveArtifactState() {
+      if (!window.notebookAppApi || typeof window.notebookAppApi.setAppState !== `function`) return;
+      try {
+        await window.notebookAppApi.setAppState({
+          lab7M: lab7M,
+          lab7Samples: lab7Samples
+        });
+      } catch (err) {
+        /* ignore transient save errors */
+      }
+    }
+
+    async function initArtifact() {
+      // Default samples
+      lab7M = 16;
+      lab7Samples = generatePresetSamples(`amp_sat`, 16);
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && Array.isArray(saved.lab7Samples) && saved.lab7Samples.length >= 8) {
+            lab7Samples = saved.lab7Samples;
+            lab7M = saved.lab7Samples.length;
+            const mSel = document.getElementById(`lab7-m`);
+            if (mSel) mSel.value = `${lab7M}`;
+          }
+        } catch (err) {
+          /* fallback to defaults */
+        }
+      }
+
+      renderSampleInputs();
+      updateLab1();
+      updateLab2();
+      updateLab3();
+      updateLab4();
+      updateLab5();
+      updateLab6();
+      updateLab7();
+
+      // KaTeX auto-render
+      if (typeof renderMathInElement === `function`) {
+        renderMathInElement(document.body, {
+          delimiters: [
+            { left: `$$`, right: `$$`, display: true },
+            { left: `\\(`, right: `\\)`, display: false }
+          ],
+          throwOnError: false
+        });
+      }
+
+      // IntersectionObserver for scroll reveal
+      const reveals = document.querySelectorAll(`.reveal-on-scroll`);
+      if (`IntersectionObserver` in window) {
+        const io = new IntersectionObserver(function(entries, observer) {
+          entries.forEach(function(entry) {
+            if (entry.isIntersecting) {
+              entry.target.classList.add(`is-visible`);
+              observer.unobserve(entry.target);
+            }
+          });
+        }, { threshold: 0.08 });
+        reveals.forEach(function(el) { io.observe(el); });
+      } else {
+        reveals.forEach(function(el) { el.classList.add(`is-visible`); });
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initArtifact);
+  </script>
+</body>
+</html>

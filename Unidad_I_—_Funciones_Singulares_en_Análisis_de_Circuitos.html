@@ -1,0 +1,2798 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Unidad I — Funciones Singulares en Análisis de Circuitos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --heavy-rule: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+
+      /* Shared semantic & focus tokens */
+      --positive: #136f54;
+      --warning: #9a5b00;
+      --focus: #1f5fa8;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.4rem, 1.5rem + 3.6vw, 4.25rem);
+      --headline-size: clamp(1.65rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.42rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-xl);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1080px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Editorial prose column */
+    .prose-col {
+      max-width: 66ch;
+    }
+
+    /* Header / Masthead */
+    .doc-header {
+      border-bottom: var(--heavy-rule);
+      padding-bottom: var(--space-lg);
+      margin-bottom: var(--space-md);
+    }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .doc-title {
+      font-family: var(--font-headline);
+      font-size: var(--display-size);
+      font-weight: 800;
+      line-height: 1.04;
+      letter-spacing: -0.025em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    .doc-deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-size: calc(var(--body-size) * 1.15);
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      max-width: 60ch;
+      margin: 0 0 var(--space-lg) 0;
+    }
+
+    /* Inline index / table of contents strip */
+    .syllabus-nav {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .syllabus-link {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      background: var(--surface-container);
+      border: 1px solid var(--outline-variant);
+      border-radius: var(--rounded-full);
+      padding: var(--space-xs) var(--space-sm);
+      text-decoration: none;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .syllabus-link:hover {
+      background: var(--primary-container);
+      border-color: var(--outline);
+    }
+
+    /* Sections */
+    .unit-section {
+      padding-top: var(--space-xl);
+      border-top: var(--ink-rule);
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+    }
+
+    .section-head {
+      max-width: 68ch;
+    }
+
+    .section-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .section-title {
+      font-family: var(--font-headline);
+      font-size: var(--headline-size);
+      font-weight: 700;
+      line-height: 1.1;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-sm) 0;
+    }
+
+    .subsection-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.2;
+      letter-spacing: -0.015em;
+      color: var(--on-surface);
+      margin: var(--space-lg) 0 var(--space-xs) 0;
+    }
+
+    p {
+      margin: 0 0 var(--space-md) 0;
+    }
+
+    /* Color-keyed text highlights */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 2px;
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 2px;
+    }
+
+    .mono-inline {
+      font-family: var(--font-label);
+      font-size: 0.9em;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Math block */
+    .math-callout {
+      border-left: 3px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      margin: var(--space-md) 0;
+      background: var(--surface-container-low);
+      max-width: 66ch;
+      overflow-x: auto;
+    }
+    .math-callout-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    /* Split prose + subsection grid */
+    .subtopic-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .subtopic-block {
+      border-top: var(--hairline);
+      padding-top: var(--space-md);
+    }
+
+    /* Data Tables (Figure style: no vertical lines, no zebra fills) */
+    .table-wrap {
+      overflow-x: auto;
+      margin: var(--space-md) 0;
+    }
+    .data-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.95rem;
+    }
+    .data-table th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--heavy-rule);
+    }
+    .data-table td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    .data-table td.num, .data-table th.num {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      text-align: right;
+    }
+    .data-table td.mono-cell {
+      font-family: var(--font-label);
+      font-size: 0.9rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    /* Figure & Interactive Lab Modules */
+    .figure-module {
+      margin: var(--space-md) 0;
+      padding-top: var(--space-md);
+      border-top: var(--hairline);
+    }
+
+    .figure-header {
+      margin-bottom: var(--space-sm);
+    }
+
+    .chart-title {
+      font-family: var(--font-headline);
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      line-height: 1.2;
+      color: var(--on-surface);
+      margin: 0 0 var(--space-xs) 0;
+    }
+
+    .chart-sub {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin: 0;
+    }
+
+    .lab-layout {
+      container-type: inline-size;
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+
+    .lab-split {
+      display: grid;
+      grid-template-columns: minmax(0, 1.55fr) minmax(260px, 0.95fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+
+    @container (max-width: 720px) {
+      .lab-split {
+        grid-template-columns: minmax(0, 1fr);
+      }
+    }
+
+    .chart-stage {
+      min-height: 290px;
+      width: 100%;
+    }
+
+    .chart-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+
+    /* SVG Chart classes */
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .t-zero-line {
+      stroke: var(--outline);
+      stroke-width: 1;
+      stroke-dasharray: 4 3;
+    }
+    .axis-tick {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linejoin: round;
+    }
+    .series-story-end {
+      fill: var(--data-1);
+    }
+    .series-open-dot {
+      fill: var(--background);
+      stroke: var(--data-1);
+      stroke-width: 2.5;
+    }
+    .series-jump-dash {
+      stroke: var(--data-1);
+      stroke-width: 1.5;
+      stroke-dasharray: 3 3;
+    }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-context {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 11px;
+      font-weight: 400;
+    }
+    .region-shade {
+      fill: color-mix(in srgb, var(--data-2) 10%, var(--background));
+    }
+    .area-shade {
+      fill: color-mix(in srgb, var(--data-1) 18%, var(--background));
+    }
+
+    /* Controls panel */
+    .controls-panel {
+      background: var(--surface-container-low);
+      border-top: var(--ink-rule);
+      padding: var(--space-md);
+      display: grid;
+      gap: var(--space-md);
+    }
+
+    .control-group {
+      display: grid;
+      gap: var(--space-xs);
+    }
+
+    .control-label-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      color: var(--on-surface);
+      font-weight: 500;
+    }
+
+    .control-readout {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-variant-numeric: tabular-nums;
+      color: var(--tertiary);
+      font-weight: 500;
+    }
+
+    input[type="range"] {
+      width: 100%;
+      min-height: 44px;
+      accent-color: var(--data-1);
+      cursor: pointer;
+      margin: 0;
+    }
+
+    select, input[type="number"], input[type="text"] {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      width: 100%;
+    }
+    select {
+      padding-right: var(--space-xl);
+      cursor: pointer;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+
+    .btn {
+      font-family: var(--font-headline);
+      font-size: 0.875rem;
+      font-weight: 600;
+      border-radius: var(--rounded);
+      padding: 0 var(--space-md);
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: var(--space-xs);
+      cursor: pointer;
+      border: 1px solid transparent;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out);
+    }
+
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    .btn-primary:hover {
+      background: color-mix(in srgb, var(--primary) 85%, var(--background));
+    }
+
+    .btn-secondary {
+      background: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline);
+    }
+    .btn-secondary:hover {
+      background: var(--surface-container);
+      border-color: var(--on-surface);
+    }
+
+    .btn-secondary[aria-pressed="true"] {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .btn-danger-ghost {
+      background: var(--background);
+      color: var(--error);
+      border-color: var(--outline-variant);
+      min-width: 44px;
+    }
+    .btn-danger-ghost:hover {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 6%, var(--background));
+    }
+
+    /* Checkbox row */
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      cursor: pointer;
+    }
+    .toggle-row input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--secondary);
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+    .toggle-text {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+    }
+
+    /* Ink-ruled stat blocks */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-size: 1.25rem;
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      color: var(--on-surface);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+    }
+    .stat-delta.compare {
+      color: var(--secondary);
+    }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+
+    .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Circuit Schematic panel */
+    .circuit-box {
+      border-top: var(--hairline);
+      padding-top: var(--space-sm);
+      margin-top: var(--space-xs);
+    }
+    .circuit-box svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+
+    /* Ladder 3-panel in 1.1 */
+    .ladder-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .ladder-card {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+    }
+    .ladder-card.active {
+      border-top: 3px solid var(--data-1);
+    }
+    .ladder-stage {
+      min-height: 185px;
+    }
+
+    /* Term Builder in 1.6 */
+    .term-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .term-row {
+      display: grid;
+      grid-template-columns: 110px minmax(75px, 1fr) minmax(75px, 1fr) 44px;
+      gap: var(--space-sm);
+      align-items: end;
+      padding: var(--space-sm);
+      background: var(--background);
+      border: 1px solid var(--outline-variant);
+    }
+    .term-field {
+      display: grid;
+      gap: 2px;
+    }
+    .term-field label {
+      font-family: var(--font-label);
+      font-size: 0.7rem;
+      text-transform: uppercase;
+      color: var(--on-surface-variant);
+    }
+    .term-field select, .term-field input {
+      min-height: 44px;
+      padding: var(--space-xs) var(--space-sm);
+    }
+
+    /* Live Equation Banner */
+    .equation-display {
+      background: var(--surface-container-low);
+      border-left: 3px solid var(--data-1);
+      padding: var(--space-sm) var(--space-md);
+      font-size: 1.05rem;
+      overflow-x: auto;
+      min-height: 52px;
+      display: flex;
+      align-items: center;
+    }
+
+    /* Quiz / Verification Exercises */
+    .quiz-grid {
+      display: grid;
+      gap: var(--space-lg);
+      margin-top: var(--space-md);
+    }
+    .quiz-item {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      max-width: 68ch;
+    }
+    .quiz-q {
+      font-weight: 500;
+      margin-bottom: var(--space-sm);
+    }
+    .quiz-options {
+      display: grid;
+      gap: var(--space-sm);
+      margin-bottom: var(--space-sm);
+    }
+    .quiz-opt {
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.98rem;
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container-low);
+    }
+    .quiz-opt.is-correct {
+      border-color: var(--positive);
+      background: color-mix(in srgb, var(--positive) 10%, var(--background));
+    }
+    .quiz-opt.is-wrong {
+      border-color: var(--error);
+      background: color-mix(in srgb, var(--error) 8%, var(--background));
+    }
+    .quiz-feedback {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      min-height: 1.4em;
+    }
+    .quiz-feedback.ok { color: var(--positive); }
+    .quiz-feedback.err { color: var(--error); }
+
+    /* Footer / Bibliography */
+    .doc-footer {
+      border-top: var(--heavy-rule);
+      padding-top: var(--space-lg);
+      margin-top: var(--space-xl);
+      max-width: 68ch;
+    }
+    .bib-list {
+      list-style: none;
+      padding: 0;
+      margin: var(--space-sm) 0 0 0;
+      display: grid;
+      gap: var(--space-xs);
+      font-size: 0.95rem;
+      color: var(--on-surface-variant);
+    }
+
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-md) var(--space-md) var(--space-2xl);
+        gap: var(--space-lg);
+      }
+      .term-row {
+        grid-template-columns: 1fr 1fr;
+      }
+      .stats-row {
+        grid-template-columns: 1fr;
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+    <!-- Encabezado Editorial -->
+    <header class="doc-header">
+      <p class="kicker">Análisis de Circuitos Eléctricos · Unidad I</p>
+      <h1 class="doc-title">Funciones Singulares</h1>
+      <p class="doc-deck">
+        Cómo las discontinuidades ideales —escalón, rampa e impulso— modelan la conmutación de interruptores, capturan transferencias instantáneas de energía y permiten descomponer cualquier señal eléctrica en bloques elementales.
+      </p>
+      <nav class="syllabus-nav" aria-label="Índice temático de la Unidad I">
+        <a class="syllabus-link" href="#sec-1-1">1.1 Introducción</a>
+        <a class="syllabus-link" href="#sec-1-2">1.2 Escalón unitario</a>
+        <a class="syllabus-link" href="#sec-1-3">1.3 Rampa unitaria</a>
+        <a class="syllabus-link" href="#sec-1-4">1.4 Impulso unitario</a>
+        <a class="syllabus-link" href="#sec-1-5">1.5 Propiedad de muestreo</a>
+        <a class="syllabus-link" href="#sec-1-6">1.6 Suma de funciones</a>
+      </nav>
+    </header>
+
+    <!-- 1.1 INTRODUCCIÓN -->
+    <section id="sec-1-1" class="unit-section">
+      <div class="section-head">
+        <p class="section-kicker">1.1 · Introducción</p>
+        <h2 class="section-title">Un lenguaje matemático para cambios bruscos en redes lineales</h2>
+        <p>
+          Al cerrar o abrir un interruptor en un circuito con capacitores e inductores, la excitación sufre una ruptura: la tensión o la corriente pasa de un régimen a otro en un instante que, frente a las constantes de tiempo del circuito (por ejemplo, conmutaciones menores a <span class="mono-inline">1 ns</span>), puede tratarse como cero. Las funciones especiales que presentan discontinuidades o derivadas discontinuas se denominan <strong>funciones singulares</strong>.
+        </p>
+        <p>
+          Las tres funciones fundamentales —<strong>impulso unitario</strong>, <strong>escalón unitario</strong> y <strong>rampa unitaria</strong>— forman una cadena cerrada mediante derivación e integración sucesivas. En la bibliografía clásica conviven dos sistemas de notación equivalentes: la notación funcional estándar (<span class="mono-inline">δ(t), u(t), r(t)</span>) y la notación por índice de integración de Close (<span class="mono-inline">u₀(t), u₋₁(t), u₋₂(t)</span>), donde cada índice negativo representa una integral respecto del impulso.
+        </p>
+      </div>
+
+      <div class="table-wrap prose-col">
+        <table class="data-table">
+          <thead>
+            <tr>
+              <th>Función singular</th>
+              <th>Notación estándar</th>
+              <th>Notación de índice</th>
+              <th>Relación cálculo</th>
+              <th>Significado en circuitos</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>Impulso unitario</td>
+              <td class="mono-cell">\(\delta(t)\)</td>
+              <td class="mono-cell">\(u_{0}(t)\)</td>
+              <td class="mono-cell">\(\frac{d}{dt}u(t)\)</td>
+              <td>Carga instantánea \(C V_0\) o choque de flujo \(L I_0\)</td>
+            </tr>
+            <tr>
+              <td>Escalón unitario</td>
+              <td class="mono-cell">\(u(t)\) o \(\epsilon(t)\)</td>
+              <td class="mono-cell">\(u_{-1}(t)\)</td>
+              <td class="mono-cell">\(\int_{-\infty}^{t}\delta(\tau)\,d\tau\)</td>
+              <td>Cierre o apertura ideal de un interruptor</td>
+            </tr>
+            <tr>
+              <td>Rampa unitaria</td>
+              <td class="mono-cell">\(r(t) = t\,u(t)\)</td>
+              <td class="mono-cell">\(u_{-2}(t)\)</td>
+              <td class="mono-cell">\(\int_{-\infty}^{t}u(\tau)\,d\tau\)</td>
+              <td>Excitación de crecimiento lineal (p. ej. corriente de carga constante)</td>
+            </tr>
+            <tr>
+              <td>Orden general \(n \ge 1\)</td>
+              <td class="mono-cell">\(\frac{t^{n-1}}{(n-1)!}u(t)\)</td>
+              <td class="mono-cell">\(u_{-n}(t)\)</td>
+              <td class="mono-cell">\(\int_{-\infty}^{t}u_{-(n-1)}(\tau)\,d\tau\)</td>
+              <td>Base de la serie exponencial \(e^{t}u(t) = \sum_{n=1}^{\infty}u_{-n}(t)\)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Figura 1.1 · La escalera diferencial e integral de las funciones singulares</h3>
+          <p class="chart-sub">Eje horizontal: tiempo t (s) en [-2, 4] · Mueve el instante de transición t₀ para observar la propagación simultánea.</p>
+        </div>
+
+        <div class="controls-panel" style="max-width: 68ch;">
+          <div class="control-group">
+            <div class="control-label-row">
+              <label class="control-label" for="slider-ladder-t0">Instante de conmutación t₀ (s)</label>
+              <span class="control-readout" id="readout-ladder-t0">t₀ = 0.0 s</span>
+            </div>
+            <input type="range" id="slider-ladder-t0" min="-1.5" max="2.5" step="0.5" value="0" oninput="updateLadderPlot(this.value)">
+          </div>
+          <div class="btn-row">
+            <button type="button" class="btn btn-secondary" id="btn-ladder-int" aria-pressed="true" onclick="setLadderMode('integrate')">Sentido: Integrar (u₀ → u₋₁ → u₋₂)</button>
+            <button type="button" class="btn btn-secondary" id="btn-ladder-der" aria-pressed="false" onclick="setLadderMode('differentiate')">Sentido: Derivar (u₋₂ → u₋₁ → u₀)</button>
+          </div>
+        </div>
+
+        <div class="ladder-grid">
+          <div class="ladder-card" id="ladder-card-imp">
+            <div class="stat-label" id="ladder-lbl-imp">1. Impulso · δ(t − t₀) = u₀(t − t₀)</div>
+            <div id="plot-ladder-imp" class="ladder-stage"></div>
+          </div>
+          <div class="ladder-card" id="ladder-card-step">
+            <div class="stat-label" id="ladder-lbl-step">2. Escalón · u(t − t₀) = u₋₁(t − t₀)</div>
+            <div id="plot-ladder-step" class="ladder-stage"></div>
+          </div>
+          <div class="ladder-card" id="ladder-card-ramp">
+            <div class="stat-label" id="ladder-lbl-ramp">3. Rampa · r(t − t₀) = u₋₂(t − t₀)</div>
+            <div id="plot-ladder-ramp" class="ladder-stage"></div>
+          </div>
+        </div>
+        <p class="source">Relaciones basadas en Hayt et al. (Cap. 18), Close (Sec. 3.2) y Apuntes de Funciones de Excitación (Cap. 6).</p>
+      </div>
+    </section>
+
+    <!-- 1.2 FUNCIÓN ESCALÓN UNITARIO -->
+    <section id="sec-1-2" class="unit-section">
+      <div class="section-head">
+        <p class="section-kicker">1.2 · Escalón Unitario</p>
+        <h2 class="section-title">El interruptor ideal: cero antes, uno después</h2>
+        <p>
+          La función escalón unitario \(u(t)\) (también escrita \(u_{-1}(t)\) o \(\epsilon(t)\)) es una cantidad <strong>adimensional</strong> que vale cero para todo argumento negativo y uno para todo argumento positivo. En \(t = 0\) experimenta un salto abrupto de \(0\) a \(1\): sus límites laterales son \(u(0^-) = 0\) y \(u(0^+) = 1\), quedando indefinida exactamente en el instante de discontinuidad (aunque en algunas convenciones operacionales se asigna \(u(0)=1\)).
+        </p>
+        <div class="math-callout">
+          <span class="math-callout-label">Definición matemática</span>
+          \[u(t) = u_{-1}(t) = \begin{cases} 0, & t < 0 \\ 1, & t > 0 \end{cases}\]
+        </div>
+      </div>
+
+      <div class="subtopic-grid">
+        <div class="subtopic-block">
+          <h3 class="subsection-title">1.2.1 Variación de Amplitud</h3>
+          <p>
+            Dado que \(u(t)\) carece de dimensiones, para modelar una fuente real se multiplica por una constante con unidades físicas —por ejemplo \(V_0\) en voltios o \(I_0\) en amperios— obteniendo \(v(t) = A\,u(t)\). La magnitud \(|A|\) determina la altura del escalón para \(t > 0\). Si \(A < 0\), la señal invierte su polaridad y salta por debajo del eje temporal.
+          </p>
+        </div>
+
+        <div class="subtopic-block">
+          <h3 class="subsection-title">1.2.2 Desplazamiento Temporal</h3>
+          <p>
+            Cuando la conmutación ocurre en un instante arbitrario \(t = t_0\), sustituimos \(t\) por \(t - t_0\): la función \(A\,u(t - t_0)\) cambia de \(0\) a \(A\) cuando su argumento se anula (\(t - t_0 = 0 \Rightarrow t = t_0\)). Un valor \(t_0 > 0\) representa un <strong>retardo</strong> (desplazamiento a la derecha); un \(t_0 < 0\) representa un <strong>adelanto</strong>. De forma complementaria, la forma reflejada \(A\,u(t_0 - t) = A[1 - u(t - t_0)]\) modela una fuente conectada desde \(t = -\infty\) que se <strong>desactiva</strong> en \(t = t_0\).
+          </p>
+        </div>
+      </div>
+
+      <!-- Laboratorio Interactivo 1.2 -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Figura 1.2 · Simulador de escalón y circuito equivalente de conmutación</h3>
+          <p class="chart-sub">Compara la señal base <span class="mono-inline">u(t)</span> (gris) frente a la señal modulada <span class="hl-1">v(t) en naranja</span> para t ∈ [-4, 5] s.</p>
+        </div>
+
+        <div class="lab-layout">
+          <div class="lab-split">
+            <div>
+              <div id="plot-step" class="chart-stage"></div>
+              <div class="equation-display" id="eq-step"></div>
+            </div>
+
+            <div class="controls-panel">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-step-a">Amplitud A (V)</label>
+                  <span class="control-readout" id="readout-step-a">5 V</span>
+                </div>
+                <input type="range" id="slider-step-a" min="-10" max="10" step="1" value="5" oninput="updateStepLab()">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-step-t0">Desplazamiento t₀ (s)</label>
+                  <span class="control-readout" id="readout-step-t0">1.5 s</span>
+                </div>
+                <input type="range" id="slider-step-t0" min="-3" max="4" step="0.5" value="1.5" oninput="updateStepLab()">
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="select-step-mode">Tipo de conmutación</label>
+                <select id="select-step-mode" onchange="updateStepLab()">
+                  <option value="on">Activación (cierre en t₀): A·u(t − t₀)</option>
+                  <option value="off">Desactivación (apertura en t₀): A·u(t₀ − t)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-step-probe">Instante de prueba t (s)</label>
+                  <span class="control-readout" id="readout-step-probe">t = 2.0 s</span>
+                </div>
+                <input type="range" id="slider-step-probe" min="-3.5" max="4.5" step="0.25" value="2" oninput="updateStepLab()">
+              </div>
+
+              <div class="circuit-box">
+                <span class="control-label">Esquema físico en t = <span id="circuit-t-label">2.0 s</span></span>
+                <div id="circuit-step-svg"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-label">Límite izquierdo v(t₀⁻)</div>
+              <div class="figure-value" id="stat-step-minus">0 V</div>
+              <div class="stat-delta" id="stat-step-minus-note">Antes de t₀</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Límite derecho v(t₀⁺)</div>
+              <div class="figure-value" id="stat-step-plus">5 V</div>
+              <div class="stat-delta" id="stat-step-plus-note">Después de t₀</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Salto neto Δv</div>
+              <div class="figure-value" id="stat-step-jump">+5 V</div>
+              <div class="stat-bar"><span id="stat-step-bar" style="width: 50%;"></span></div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Valor evaluado v(t)</div>
+              <div class="figure-value" id="stat-step-probe-val">5 V</div>
+              <div class="stat-delta" id="stat-step-switch-state">Interruptor cerrado</div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Modelo de interruptor ideal según Edminister (Cap. 6, Fig. 6.8), Hayt (Cap. 8) y Nilsson (Fig. 12.4–12.5).</p>
+      </div>
+    </section>
+
+    <!-- 1.3 FUNCIÓN RAMPA UNITARIA -->
+    <section id="sec-1-3" class="unit-section">
+      <div class="section-head">
+        <p class="section-kicker">1.3 · Rampa Unitaria</p>
+        <h2 class="section-title">Crecimiento lineal continuo con quiebre en la derivada</h2>
+        <p>
+          Al integrar la función escalón unitario respecto del tiempo se obtiene la <strong>función rampa unitaria</strong> \(r(t)\) o \(u_{-2}(t)\). A diferencia del escalón, la rampa es continua en \(t = 0\) (vale \(0\)), pero su primera derivada —que es precisamente \(u(t)\)— da un salto unitario en el origen. En \(t = 1\,\text{s}\), la rampa unitaria alcanza el valor \(1\) y crece indefinidamente con pendiente \(1\).
+        </p>
+        <div class="math-callout">
+          <span class="math-callout-label">Integral del escalón unitario</span>
+          \[r(t) = u_{-2}(t) = \int_{-\infty}^{t} u(\tau)\,d\tau = t\,u(t) = \begin{cases} 0, & t < 0 \\ t, & t \ge 0 \end{cases}\]
+        </div>
+      </div>
+
+      <div class="subtopic-grid">
+        <div class="subtopic-block">
+          <h3 class="subsection-title">1.3.1 Variación de Amplitud</h3>
+          <p>
+            En una rampa escalada \(f(t) = A\,r(t) = A\,t\,u(t)\), el factor \(A\) controla directamente la <strong>pendiente</strong> de la recta para \(t \ge 0\). Al transcurrir una unidad de tiempo desde su inicio (\(t = 1\,\text{s}\)), la función toma el valor \(A\). Una pendiente negativa (\(A < 0\)) genera un descenso lineal constante.
+          </p>
+        </div>
+
+        <div class="subtopic-block">
+          <h3 class="subsection-title">1.3.2 Desplazamiento Temporal</h3>
+          <p>
+            Para retrasar o adelantar una rampa de pendiente \(A\) hasta el instante \(t = t_0\), <em>ambos factores</em> de \(t\,u(t)\) deben desplazarse: \(A\,r(t - t_0) = A(t - t_0)\,u(t - t_0)\). Un error frecuente al modelar circuitos es escribir \(A\,t\,u(t - t_0)\), lo cual no traslada el origen de la recta y produce un salto vertical falso de magnitud \(A\,t_0\) en \(t = t_0\).
+          </p>
+        </div>
+      </div>
+
+      <!-- Laboratorio Interactivo 1.3 -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Figura 1.3 · Variación de pendiente y desplazamiento de la rampa</h3>
+          <p class="chart-sub">Rampa unitaria base <span class="mono-inline">r(t)</span> (gris) frente a <span class="hl-1">A·r(t − t₀)</span> (naranja) y contraste opcional con <span class="hl-2">el error A·t·u(t − t₀)</span> (azul).</p>
+        </div>
+
+        <div class="lab-layout">
+          <div class="lab-split">
+            <div>
+              <div id="plot-ramp" class="chart-stage"></div>
+              <div class="equation-display" id="eq-ramp"></div>
+            </div>
+
+            <div class="controls-panel">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-ramp-a">Pendiente A (unidades/s)</label>
+                  <span class="control-readout" id="readout-ramp-a">2.0</span>
+                </div>
+                <input type="range" id="slider-ramp-a" min="-4" max="4" step="0.5" value="2" oninput="updateRampLab()">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-ramp-t0">Desplazamiento t₀ (s)</label>
+                  <span class="control-readout" id="readout-ramp-t0">1.5 s</span>
+                </div>
+                <input type="range" id="slider-ramp-t0" min="-2.5" max="3.5" step="0.5" value="1.5" oninput="updateRampLab()">
+              </div>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="chk-ramp-error" onchange="updateRampLab()">
+                <span class="toggle-text">Mostrar error común: A·t·u(t − t₀)</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-label">Pendiente activa</div>
+              <div class="figure-value" id="stat-ramp-slope">+2.0 / s</div>
+              <div class="stat-delta">Derivada: A·u(t − t₀)</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Valor en t = t₀</div>
+              <div class="figure-value" id="stat-ramp-att0">0.00</div>
+              <div class="stat-delta">Continua en t₀</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Valor en t = t₀ + 1 s</div>
+              <div class="figure-value" id="stat-ramp-att01">+2.00</div>
+              <div class="stat-delta">Incremento igual a A</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Salto en A·t·u(t − t₀)</div>
+              <div class="figure-value" id="stat-ramp-errjump">+3.00</div>
+              <div class="stat-delta compare" id="stat-ramp-errnote">Activa la casilla para ver el salto</div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Definición de rampa e índice u₋₂(t) según Close (Sec. 3.2), Fraile Mora (Apéndice A.2) y Apuntes Cap. 6.</p>
+      </div>
+    </section>
+
+    <!-- 1.4 FUNCIÓN IMPULSO UNITARIO -->
+    <section id="sec-1-4" class="unit-section">
+      <div class="section-head">
+        <p class="section-kicker">1.4 · Impulso Unitario (Delta de Dirac)</p>
+        <h2 class="section-title">Área finita concentrada en un instante infinitesimal</h2>
+        <p>
+          La derivada de la función escalón unitario es cero en todas partes excepto en la discontinuidad \(t = 0\). Si modelamos el escalón como una transición lineal rápida en un intervalo \(\Delta\), su derivada es un pulso rectangular de ancho \(\Delta\) y altura \(1/\Delta\) cuya área es siempre \(\Delta \cdot (1/\Delta) = 1\). Cuando \(\Delta \to 0\), la altura tiende a infinito pero el área permanece unitaria: nace así la <strong>función impulso unitario</strong> \(\delta(t)\) o \(u_0(t)\).
+        </p>
+        <p>
+          En circuitos eléctricos, si se aplica bruscamente un escalón de tensión \(V_0\,u(t)\) a un capacitor descargado ideal \(C\) sin resistencia serie, circula una corriente infinita en tiempo cero que deposita una carga finita \(Q = C V_0\): la corriente se describe mediante \(i_C(t) = C V_0\,\delta(t)\), con unidades de <span class="mono-inline">A·s</span> (coulombs), mientras que un impulso de tensión posee unidades de <span class="mono-inline">V·s</span> (webers).
+        </p>
+        <div class="math-callout">
+          <span class="math-callout-label">Definición axiomática y relación con el escalón</span>
+          \[\delta(t) = 0 \quad (t \ne 0), \qquad \int_{-\infty}^{\infty} \delta(t)\,dt = \int_{0^-}^{0^+} \delta(t)\,dt = 1, \qquad \delta(t) = \frac{du(t)}{dt}\]
+        </div>
+      </div>
+
+      <div class="subtopic-grid">
+        <div class="subtopic-block">
+          <h3 class="subsection-title">1.4.1 Variación de Amplitud (Intensidad o Peso)</h3>
+          <p>
+            Como el pico de todo impulso es infinito, resulta incorrecto intentar representar su magnitud cambiando la altura de la flecha. Convencionalmente, todos los impulsos se dibujan como flechas verticales gruesas de igual longitud, anotando su <strong>intensidad o peso</strong> (el área \(K\)) entre paréntesis <span class="mono-inline">(K)</span> junto a la punta. Si \(K < 0\), la flecha apunta hacia abajo.
+          </p>
+        </div>
+
+        <div class="subtopic-block">
+          <h3 class="subsection-title">1.4.2 Desplazamiento Temporal</h3>
+          <p>
+            Un impulso desplazado al instante \(t = t_0\) se escribe \(K\,\delta(t - t_0)\): vale cero en todo \(t \ne t_0\) y su integral sobre cualquier intervalo que contenga a \(t_0\) es exactamente \(K\). Es la herramienta clave para derivar señales con saltos finitos: cada discontinuidad de salto \(\Delta f\) en \(t_0\) genera un término \(\Delta f\,\delta(t - t_0)\).
+          </p>
+        </div>
+      </div>
+
+      <!-- Laboratorio Interactivo 1.4 -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Figura 1.4 · Límite físico del impulso conforme Δ → 0 y representación gráfica</h3>
+          <p class="chart-sub">Reduce el ancho <span class="mono-inline">Δ</span> del pulso rectangular (o exponencial) para ver cómo la altura <span class="mono-inline">K/Δ</span> diverge manteniendo el área constante igual a <span class="hl-1">K</span>.</p>
+        </div>
+
+        <div class="lab-layout">
+          <div class="lab-split">
+            <div>
+              <div id="plot-impulse" class="chart-stage"></div>
+              <div class="equation-display" id="eq-impulse"></div>
+            </div>
+
+            <div class="controls-panel">
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-imp-delta">Ancho del pulso Δ (s)</label>
+                  <span class="control-readout" id="readout-imp-delta">Δ = 0.80 s</span>
+                </div>
+                <input type="range" id="slider-imp-delta" min="0.05" max="1.6" step="0.05" value="0.8" oninput="updateImpulseLab()">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-imp-k">Peso / Intensidad K</label>
+                  <span class="control-readout" id="readout-imp-k">K = 2.0</span>
+                </div>
+                <input type="range" id="slider-imp-k" min="-4" max="4" step="0.5" value="2" oninput="updateImpulseLab()">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-imp-t0">Instante t₀ (s)</label>
+                  <span class="control-readout" id="readout-imp-t0">t₀ = 1.0 s</span>
+                </div>
+                <input type="range" id="slider-imp-t0" min="-2.5" max="3" step="0.5" value="1" oninput="updateImpulseLab()">
+              </div>
+
+              <div class="control-group">
+                <label class="control-label" for="select-imp-approx">Aproximación física</label>
+                <select id="select-imp-approx" onchange="updateImpulseLab()">
+                  <option value="rect">Pulso rectangular centrado de ancho Δ</option>
+                  <option value="exp">Pulso exponencial (K/Δ)·e^(-(t−t₀)/Δ)·u(t−t₀)</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-label">Ancho / Constante Δ</div>
+              <div class="figure-value" id="stat-imp-delta">0.80 s</div>
+              <div class="stat-delta" id="stat-imp-regime">Aproximación finita</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Altura pico K / Δ</div>
+              <div class="figure-value" id="stat-imp-height">+2.50</div>
+              <div class="stat-delta">Tiende a ∞ cuando Δ → 0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Área bajo la curva</div>
+              <div class="figure-value" id="stat-imp-area">+2.00</div>
+              <div class="stat-delta">Invariante al reducir Δ</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Símbolo límite en t₀</div>
+              <div class="figure-value" id="stat-imp-symbol">(2.0) en t = 1.0</div>
+              <div class="stat-delta">Flecha con peso entre paréntesis</div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Aproximaciones rectangular y exponencial según Hayt et al. (Cap. 18, Figs. 18-3 a 18-6) y Fraile Mora (Ec. 71).</p>
+      </div>
+    </section>
+
+    <!-- 1.5 PROPIEDAD DE MUESTREO DEL IMPULSO -->
+    <section id="sec-1-5" class="unit-section">
+      <div class="section-head">
+        <p class="section-kicker">1.5 · Propiedad de Muestreo (o Filtrado)</p>
+        <h2 class="section-title">El impulso extrae un único instante de cualquier función</h2>
+        <p>
+          Cuando multiplicamos una función continua \(f(t)\) por un impulso desplazado \(\delta(t - t_0)\), todos los valores de \(f(t)\) fuera de \(t = t_0\) quedan anulados porque \(\delta(t - t_0) = 0\) para \(t \ne t_0\). El resultado es un impulso ubicado en \(t_0\) cuyo peso es el valor puntual \(f(t_0)\):
+        </p>
+        <div class="math-callout">
+          <span class="math-callout-label">Propiedad puntual e integral filtro</span>
+          \[f(t)\,\delta(t - t_0) = f(t_0)\,\delta(t - t_0) \qquad\Longrightarrow\qquad \int_{t_1}^{t_2} f(t)\,\delta(t - t_0)\,dt = \begin{cases} f(t_0), & t_1 < t_0 < t_2 \\ 0, & t_0 < t_1 \;\text{o}\; t_0 > t_2 \end{cases}\]
+        </div>
+        <p>
+          Por este motivo se denomina a la integral <em>integral filtro</em> o <em>propiedad de muestreo</em>: al variar \(t_0\), el impulso actúa como una rendija estrecha que barre el eje temporal y «muestrea» el valor exacto de \(f(t)\) en cada punto (por ejemplo, \(e^{-t/2}\delta(t-2) = 0.368\,\delta(t-2)\) o \(\sin(5\pi t + \pi/4)\delta(t) = 0.707\,\delta(t)\)).
+        </p>
+      </div>
+
+      <!-- Laboratorio Interactivo 1.5 -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Figura 1.5 · Rendija de muestreo e integral de filtrado</h3>
+          <p class="chart-sub">Desplaza el impulso <span class="hl-1">δ(t − t₀)</span> (naranja) sobre la función continua <span class="hl-2">f(t)</span> (azul) y ajusta los límites de integración [t₁, t₂].</p>
+        </div>
+
+        <div class="lab-layout">
+          <div class="lab-split">
+            <div>
+              <div id="plot-sifting" class="chart-stage"></div>
+              <div class="equation-display" id="eq-sifting"></div>
+            </div>
+
+            <div class="controls-panel">
+              <div class="control-group">
+                <label class="control-label" for="select-sift-fn">Función continua f(t)</label>
+                <select id="select-sift-fn" onchange="updateSiftingLab()">
+                  <option value="exp">f(t) = 4·e^(-t/2) + 0.5</option>
+                  <option value="cos">f(t) = 3·cos(1.2t) + 1.5</option>
+                  <option value="quad">f(t) = 0.4·t² − 0.8·t + 2.5</option>
+                  <option value="sin">f(t) = 3·sen(πt/2 + π/4)</option>
+                </select>
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-sift-t0">Posición del impulso t₀ (s)</label>
+                  <span class="control-readout" id="readout-sift-t0">t₀ = 2.0 s</span>
+                </div>
+                <input type="range" id="slider-sift-t0" min="-2.5" max="4" step="0.25" value="2" oninput="updateSiftingLab()">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-sift-t1">Límite inferior t₁ (s)</label>
+                  <span class="control-readout" id="readout-sift-t1">t₁ = 0.0 s</span>
+                </div>
+                <input type="range" id="slider-sift-t1" min="-3" max="3.5" step="0.5" value="0" oninput="updateSiftingLab()">
+              </div>
+
+              <div class="control-group">
+                <div class="control-label-row">
+                  <label class="control-label" for="slider-sift-t2">Límite superior t₂ (s)</label>
+                  <span class="control-readout" id="readout-sift-t2">t₂ = 3.5 s</span>
+                </div>
+                <input type="range" id="slider-sift-t2" min="-2.5" max="4.5" step="0.5" value="3.5" oninput="updateSiftingLab()">
+              </div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-label">Muestra puntual f(t₀)</div>
+              <div class="figure-value" id="stat-sift-ft0">1.97</div>
+              <div class="stat-delta compare">Evaluada exactamente en t₀</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">¿t₀ dentro de (t₁, t₂)?</div>
+              <div class="figure-value" id="stat-sift-inside">Sí (0.0 &lt; 2.0 &lt; 3.5)</div>
+              <div class="stat-delta" id="stat-sift-inside-note">El impulso cae en el intervalo</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Resultado de la integral</div>
+              <div class="figure-value" id="stat-sift-integral">1.97</div>
+              <div class="stat-delta" id="stat-sift-int-note">Igual a f(t₀)</div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Propiedad de muestreo según Hayt et al. (Sec. 18-4, Ecs. 24–25) y Fraile Mora (Fig. A.2.10 y A.2.18).</p>
+      </div>
+    </section>
+
+    <!-- 1.6 REPRESENTACIÓN DE FUNCIONES COMO SUMA DE FUNCIONES SINGULARES -->
+    <section id="sec-1-6" class="unit-section">
+      <div class="section-head">
+        <p class="section-kicker">1.6 · Síntesis y Modelado</p>
+        <h2 class="section-title">Representación de funciones como suma de funciones singulares</h2>
+        <p>
+          Por el principio de superposición en circuitos lineales, una señal compleja —un pulso rectangular, una onda periódica o un perfil arbitrario por tramos rectos— puede descomponerse en una suma algebraica de escalones, rampas e impulsos desplazados. Una vez conocida la respuesta del circuito a las funciones singulares básicas, la respuesta completa se obtiene sumando las respuestas individuales desplazadas.
+        </p>
+
+        <div class="subtopic-grid">
+          <div class="subtopic-block">
+            <h3 class="subsection-title">Regla práctica para señales por tramos</h3>
+            <p>
+              Recorre la gráfica de izquierda a derecha ubicando cada instante crítico \(t_k\):
+            </p>
+            <p>
+              1) Si la curva presenta un <strong>salto vertical</strong> de magnitud \(\Delta f = f(t_k^+) - f(t_k^-)\), agrega un escalón \(\Delta f\,u(t - t_k)\).<br>
+              2) Si la <strong>pendiente cambia</strong> de \(m_{\text{ant}}\) a \(m_{\text{sig}}\), agrega una rampa \((m_{\text{sig}} - m_{\text{ant}})\,r(t - t_k)\).
+            </p>
+          </div>
+          <div class="subtopic-block">
+            <h3 class="subsection-title">Pulsos y ondas periódicas</h3>
+            <p>
+              Un pulso rectangular de altura \(K\) entre \(t_1\) y \(t_2\) se construye encendiendo en \(t_1\) y apagando en \(t_2\): \(K[u(t - t_1) - u(t - t_2)]\). Repitiendo escalones alternados en \(t = 0, 1, 2, 3\dots\) se sintetiza una onda cuadrada; combinando rampas y escalones se genera una onda diente de sierra o un pulso triangular.
+            </p>
+          </div>
+        </div>
+      </div>
+
+      <!-- Laboratorio Interactivo 1.6 -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Figura 1.6 · Sintetizador de señales por suma de funciones singulares</h3>
+          <p class="chart-sub">Explora los modelos clásicos o arma tu propia combinación lineal de hasta 6 términos. La <span class="hl-1">suma total f(t)</span> (naranja) superpone los <span class="hl-2">términos individuales</span> (gris/azul).</p>
+        </div>
+
+        <div class="lab-layout">
+          <div class="btn-row" role="group" aria-label="Modelos predefinidos de señales">
+            <button type="button" class="btn btn-secondary" onclick="loadSynthPreset('pulse')">Pulso rectangular</button>
+            <button type="button" class="btn btn-secondary" onclick="loadSynthPreset('square')">Onda cuadrada</button>
+            <button type="button" class="btn btn-secondary" onclick="loadSynthPreset('triangle')">Pulso triangular</button>
+            <button type="button" class="btn btn-secondary" onclick="loadSynthPreset('sawtooth')">Diente de sierra</button>
+            <button type="button" class="btn btn-secondary" onclick="loadSynthPreset('piecewise')">Señal mixta por tramos</button>
+          </div>
+
+          <div class="lab-split">
+            <div>
+              <div id="plot-synth" class="chart-stage" style="min-height: 320px;"></div>
+              <div class="equation-display" id="eq-synth"></div>
+            </div>
+
+            <div class="controls-panel">
+              <div class="control-label-row">
+                <span class="control-label">Términos de la suma</span>
+                <button type="button" class="btn btn-primary" id="btn-add-term" onclick="addSynthTerm()" style="min-height: 38px; padding: 0 0.75rem;">+ Agregar término</button>
+              </div>
+              <div class="term-list" id="synth-term-list"></div>
+
+              <label class="toggle-row">
+                <input type="checkbox" id="chk-synth-components" checked onchange="renderSynthLab()">
+                <span class="toggle-text">Mostrar componentes individuales en el gráfico</span>
+              </label>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <div class="stat-label">Cantidad de términos</div>
+              <div class="figure-value" id="stat-synth-count">2</div>
+              <div class="stat-delta">Máximo 6 términos simultáneos</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Valor en t = 0⁺</div>
+              <div class="figure-value" id="stat-synth-t0">0.00</div>
+              <div class="stat-delta">Evaluado justo después de t = 0</div>
+            </div>
+            <div class="stat">
+              <div class="stat-label">Valor final en t = 5 s</div>
+              <div class="figure-value" id="stat-synth-t5">0.00</div>
+              <div class="stat-delta">Estado al cierre de ventana</div>
+            </div>
+          </div>
+        </div>
+        <p class="source">Métodos de descomposición de Nilsson (Ej. 12.1), Close (Sec. 3.4) y 1020082582_020 (Fig. 6-17).</p>
+      </div>
+
+      <!-- Verificación Rápida de Conceptos -->
+      <div class="figure-module">
+        <div class="figure-header">
+          <h3 class="chart-title">Comprobación de dominio · Tres problemas aplicados</h3>
+          <p class="chart-sub">Selecciona una respuesta para validar tu comprensión de las secciones 1.2 a 1.6.</p>
+        </div>
+
+        <div class="quiz-grid" id="quiz-container"></div>
+      </div>
+    </section>
+
+    <!-- Referencias -->
+    <footer class="doc-footer">
+      <p class="section-kicker">Fuentes bibliográficas del curso</p>
+      <ul class="bib-list">
+        <li>Hayt, W. H., Kemmerly, J. E., &amp; Durbin, S. M. — <em>Análisis de circuitos en ingeniería</em> (5.ª y 8.ª ed., Caps. 8, 14 y 18).</li>
+        <li>Close, C. M. — <em>The Analysis of Linear Circuits</em> / <em>Circuitos Lineales</em> (Cap. 3: Funciones singulares y representación de señales).</li>
+        <li>Nilsson, J. W., &amp; Riedel, S. A. — <em>Circuitos Eléctricos</em> (Cap. 12: La función escalón y la función impulsiva).</li>
+        <li>Dorf, R. C., &amp; Svoboda, J. A. — <em>Circuitos Eléctricos</em> (8.ª ed., Caps. 8 y 14).</li>
+        <li>Fraile Mora, J. — <em>Circuitos Eléctricos</em> (1.ª ed., Apéndice A.2: Escalón, rampa y delta de Dirac).</li>
+        <li>Edminister, J. A. — <em>Circuitos Eléctricos</em> (Serie Schaum, Cap. 6: Señales y formas de onda).</li>
+        <li>Irwin, J. D. — <em>Análisis básico de circuitos en ingeniería</em> (5.ª ed., Caps. 7 y 15).</li>
+        <li>Apuntes de cátedra: <em>Funciones de Excitación y Respuestas</em> (Cap. 6) y cuadernillo de funciones singulares (pp. 80–82).</li>
+      </ul>
+    </footer>
+  </main>
+
+  <api-shim></api-shim>
+
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <script>
+    /* =========================================================================
+       Estado global e inicialización segura
+       ========================================================================= */
+    const APP_STATE = {
+      ladderT0: 0,
+      ladderMode: 'integrate',
+      customTerms: [
+        { type: 'u', amp: 5, t0: 1 },
+        { type: 'u', amp: -5, t0: 3 }
+      ],
+      quizAnswers: {}
+    };
+
+    const PRESETS = {
+      pulse: [
+        { type: 'u', amp: 5, t0: 1 },
+        { type: 'u', amp: -5, t0: 3 }
+      ],
+      square: [
+        { type: 'u', amp: 2, t0: 0 },
+        { type: 'u', amp: -2, t0: 1 },
+        { type: 'u', amp: 2, t0: 2 },
+        { type: 'u', amp: -2, t0: 3 },
+        { type: 'u', amp: 2, t0: 4 }
+      ],
+      triangle: [
+        { type: 'r', amp: 2, t0: 0 },
+        { type: 'r', amp: -4, t0: 2 },
+        { type: 'r', amp: 2, t0: 4 }
+      ],
+      sawtooth: [
+        { type: 'r', amp: 2, t0: 0 },
+        { type: 'u', amp: -4, t0: 2 },
+        { type: 'u', amp: -4, t0: 4 }
+      ],
+      piecewise: [
+        { type: 'u', amp: 2, t0: 0 },
+        { type: 'r', amp: 1.5, t0: 1 },
+        { type: 'r', amp: -1.5, t0: 3 },
+        { type: 'u', amp: -2, t0: 4 }
+      ]
+    };
+
+    const QUIZ_DATA = [
+      {
+        id: 'q1',
+        prompt: `1. Un interruptor ideal conectado a una batería de 12 V se cierra en t = 0 s y se vuelve a abrir en t = 5 s. ¿Qué expresión modela el voltaje v(t) en bornes de la carga?`,
+        options: [
+          `12·u(t) + 12·u(t − 5)`,
+          `12·[u(t) − u(t − 5)]`,
+          `12·r(t) − 12·r(t − 5)`,
+          `12·δ(t) − 12·δ(t − 5)`
+        ],
+        correct: 1,
+        explain: `Correcto: u(t) activa los 12 V en t = 0, y −u(t − 5) cancela la tensión devolviéndola a 0 V en t = 5 s.`
+      },
+      {
+        id: 'q2',
+        prompt: `2. Al evaluar la integral ∫₋₁³ (2t² + 1)·δ(t − 2) dt utilizando la propiedad de muestreo del impulso, ¿qué resultado se obtiene?`,
+        options: [
+          `0, porque el impulso vale cero en todo punto`,
+          `3, evaluando en el límite superior t = 3`,
+          `9, porque t₀ = 2 ∈ (−1, 3) y f(2) = 2(2)² + 1 = 9`,
+          `19, evaluando en t = 3`
+        ],
+        correct: 2,
+        explain: `Correcto: dado que t₀ = 2 está dentro del intervalo (−1, 3), la integral extrae exactamente f(2) = 2(4) + 1 = 9.`
+      },
+      {
+        id: 'q3',
+        prompt: `3. ¿Qué expresión describe un pulso triangular simétrico que vale 0 para t < 0, sube linealmente hasta 4 en t = 2 s, y baja linealmente hasta volver a 0 en t = 4 s (quedándose en 0 después)?`,
+        options: [
+          `2r(t) − 4r(t − 2) + 2r(t − 4)`,
+          `2r(t) − 2r(t − 2) − 2r(t − 4)`,
+          `4u(t) − 4r(t − 2)`,
+          `2t·u(t) − 4t·u(t − 2)`
+        ],
+        correct: 0,
+        explain: `Correcto: la pendiente inicial es +2; en t = 2 cambia de +2 a −2 (Δm = −4); y en t = 4 cambia de −2 a 0 (Δm = +2).`
+      }
+    ];
+
+    /* =========================================================================
+       Utilidades SVG y matemáticas
+       ========================================================================= */
+    function fmtNum(val, decimals) {
+      const d = typeof decimals === 'number' ? decimals : 2;
+      const clean = Math.abs(val) < 1e-9 ? 0 : val;
+      return clean.toFixed(d);
+    }
+
+    function fmtSigned(val, decimals) {
+      const d = typeof decimals === 'number' ? decimals : 2;
+      const clean = Math.abs(val) < 1e-9 ? 0 : val;
+      return (clean > 0 ? '+' : '') + clean.toFixed(d);
+    }
+
+    function renderLatex(targetId, latex, plainFallback) {
+      const el = document.getElementById(targetId);
+      if (!el) return;
+      if (typeof katex !== 'undefined' && typeof katex.render === 'function') {
+        try {
+          katex.render(latex, el, { throwOnError: false, displayMode: false });
+          return;
+        } catch (err) {
+          /* fallback below */
+        }
+      }
+      el.textContent = plainFallback;
+    }
+
+    function svgEl(tag, attrs) {
+      const node = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      if (attrs) {
+        const keys = Object.keys(attrs);
+        for (let i = 0; i < keys.length; i++) {
+          node.setAttribute(keys[i], String(attrs[keys[i]]));
+        }
+      }
+      return node;
+    }
+
+    function createChartCanvas(containerId, cfg) {
+      const container = document.getElementById(containerId);
+      if (!container) return null;
+      container.innerHTML = '';
+
+      const W = cfg.width || 720;
+      const H = cfg.height || 300;
+      const pad = cfg.pad || { top: 22, right: 64, bottom: 32, left: 44 };
+      const plotW = W - pad.left - pad.right;
+      const plotH = H - pad.top - pad.bottom;
+
+      const xMin = cfg.xMin;
+      const xMax = cfg.xMax;
+      const yMin = cfg.yMin;
+      const yMax = cfg.yMax;
+
+      function mapX(t) {
+        return pad.left + ((t - xMin) / (xMax - xMin)) * plotW;
+      }
+      function mapY(y) {
+        return pad.top + ((yMax - y) / (yMax - yMin)) * plotH;
+      }
+
+      const svg = svgEl('svg', {
+        viewBox: `0 0 ${W} ${H}`,
+        role: 'img',
+        'aria-label': cfg.ariaLabel || `Gráfica de función singular`
+      });
+
+      /* Optional shaded regions layer */
+      const shadeLayer = svgEl('g');
+      svg.appendChild(shadeLayer);
+
+      /* Horizontal gridlines */
+      const yStep = cfg.yStep || 1;
+      for (let yv = Math.ceil(yMin / yStep) * yStep; yv <= yMax + 1e-6; yv += yStep) {
+        const py = mapY(yv);
+        if (Math.abs(yv) < 1e-6) continue;
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: py, x2: W - pad.right, y2: py,
+          class: 'gridline'
+        }));
+        const lbl = svgEl('text', {
+          x: pad.left - 8, y: py + 4,
+          'text-anchor': 'end',
+          class: 'axis-tick'
+        });
+        lbl.textContent = fmtNum(yv, cfg.yDecimals || 0);
+        svg.appendChild(lbl);
+      }
+
+      /* Vertical gridlines */
+      const xStep = cfg.xStep || 1;
+      const yZeroPx = mapY(0);
+      for (let xv = Math.ceil(xMin / xStep) * xStep; xv <= xMax + 1e-6; xv += xStep) {
+        const px = mapX(xv);
+        svg.appendChild(svgEl('line', {
+          x1: px, y1: pad.top, x2: px, y2: H - pad.bottom,
+          class: Math.abs(xv) < 1e-6 ? 't-zero-line' : 'gridline'
+        }));
+        const lbl = svgEl('text', {
+          x: px, y: H - pad.bottom + 18,
+          'text-anchor': 'middle',
+          class: 'axis-tick'
+        });
+        lbl.textContent = fmtNum(xv, cfg.xDecimals || 0);
+        svg.appendChild(lbl);
+      }
+
+      /* Zero baseline */
+      if (yMin <= 0 && yMax >= 0) {
+        svg.appendChild(svgEl('line', {
+          x1: pad.left, y1: yZeroPx, x2: W - pad.right, y2: yZeroPx,
+          class: 'baseline'
+        }));
+        const lbl0 = svgEl('text', {
+          x: pad.left - 8, y: yZeroPx + 4,
+          'text-anchor': 'end',
+          class: 'axis-tick'
+        });
+        lbl0.textContent = '0';
+        svg.appendChild(lbl0);
+      }
+
+      /* Axis unit label */
+      const xAxisLbl = svgEl('text', {
+        x: W - pad.right + 10, y: yZeroPx + 4,
+        class: 'axis-tick'
+      });
+      xAxisLbl.textContent = 't (s)';
+      svg.appendChild(xAxisLbl);
+
+      const plotLayer = svgEl('g');
+      svg.appendChild(plotLayer);
+
+      container.appendChild(svg);
+
+      return { svg, shadeLayer, plotLayer, mapX, mapY, pad, W, H };
+    }
+
+    function drawImpulseArrow(layer, mapX, mapY, tPos, weight, cls, labelCls, isContext) {
+      const px = mapX(tPos);
+      const py0 = mapY(0);
+      const dir = weight >= 0 ? -1 : 1;
+      const arrowLen = isContext ? 54 : 74;
+      const pyTip = py0 + dir * arrowLen;
+      const colorVar = cls === 'series-context' ? 'var(--data-context)' : 'var(--data-1)';
+
+      layer.appendChild(svgEl('line', {
+        x1: px, y1: py0, x2: px, y2: pyTip,
+        stroke: colorVar,
+        'stroke-width': isContext ? '1.8' : '3',
+        'stroke-linecap': 'butt'
+      }));
+
+      /* Arrowhead */
+      const headSize = isContext ? 6 : 8;
+      const pts = `${px},${pyTip + dir * 2} ${px - headSize * 0.65},${pyTip - dir * headSize} ${px + headSize * 0.65},${pyTip - dir * headSize}`;
+      layer.appendChild(svgEl('polygon', {
+        points: pts,
+        fill: colorVar
+      }));
+
+      /* Weight label in parentheses */
+      const txt = svgEl('text', {
+        x: px + 9,
+        y: pyTip + (dir < 0 ? 10 : -4),
+        class: labelCls || 'label-story'
+      });
+      txt.textContent = `(${fmtNum(weight, 1)})`;
+      layer.appendChild(txt);
+    }
+
+    /* =========================================================================
+       1.1 ESCALERA DIFERENCIAL E INTEGRAL
+       ========================================================================= */
+    function setLadderMode(mode) {
+      APP_STATE.ladderMode = mode;
+      const btnInt = document.getElementById('btn-ladder-int');
+      const btnDer = document.getElementById('btn-ladder-der');
+      if (btnInt) btnInt.setAttribute('aria-pressed', mode === 'integrate' ? 'true' : 'false');
+      if (btnDer) btnDer.setAttribute('aria-pressed', mode === 'differentiate' ? 'true' : 'false');
+      renderLadder();
+    }
+
+    function updateLadderPlot(val) {
+      APP_STATE.ladderT0 = parseFloat(val);
+      const ro = document.getElementById('readout-ladder-t0');
+      if (ro) ro.textContent = `t₀ = ${fmtNum(APP_STATE.ladderT0, 1)} s`;
+      renderLadder();
+    }
+
+    function renderLadder() {
+      const t0 = APP_STATE.ladderT0;
+      const isInt = APP_STATE.ladderMode === 'integrate';
+
+      const cardImp = document.getElementById('ladder-card-imp');
+      const cardStep = document.getElementById('ladder-card-step');
+      const cardRamp = document.getElementById('ladder-card-ramp');
+      if (cardImp) cardImp.classList.toggle('active', !isInt);
+      if (cardStep) cardStep.classList.add('active');
+      if (cardRamp) cardRamp.classList.toggle('active', isInt);
+
+      const lblImp = document.getElementById('ladder-lbl-imp');
+      const lblStep = document.getElementById('ladder-lbl-step');
+      const lblRamp = document.getElementById('ladder-lbl-ramp');
+      if (lblImp && lblStep && lblRamp) {
+        if (isInt) {
+          lblImp.textContent = `1. Entrada · δ(t − ${fmtNum(t0,1)})`;
+          lblStep.textContent = `2. ∫ δ = Escalón u(t − ${fmtNum(t0,1)})`;
+          lblRamp.textContent = `3. ∫ u = Rampa r(t − ${fmtNum(t0,1)})`;
+        } else {
+          lblRamp.textContent = `1. Entrada · r(t − ${fmtNum(t0,1)})`;
+          lblStep.textContent = `2. d/dt r = Escalón u(t − ${fmtNum(t0,1)})`;
+          lblImp.textContent = `3. d/dt u = Impulso δ(t − ${fmtNum(t0,1)})`;
+        }
+      }
+
+      /* Plot 1: Impulse */
+      const c1 = createChartCanvas('plot-ladder-imp', {
+        width: 340, height: 190,
+        pad: { top: 20, right: 38, bottom: 26, left: 32 },
+        xMin: -2, xMax: 4, yMin: -0.5, yMax: 2.5,
+        xStep: 1, yStep: 1,
+        ariaLabel: `Impulso unitario en t0 = ${t0}`
+      });
+      if (c1) {
+        c1.plotLayer.appendChild(svgEl('line', {
+          x1: c1.mapX(-2), y1: c1.mapY(0), x2: c1.mapX(4), y2: c1.mapY(0),
+          class: 'series-story'
+        }));
+        drawImpulseArrow(c1.plotLayer, c1.mapX, c1.mapY, t0, 1, 'series-story', 'label-story', false);
+      }
+
+      /* Plot 2: Unit Step */
+      const c2 = createChartCanvas('plot-ladder-step', {
+        width: 340, height: 190,
+        pad: { top: 20, right: 38, bottom: 26, left: 32 },
+        xMin: -2, xMax: 4, yMin: -0.5, yMax: 2.5,
+        xStep: 1, yStep: 1,
+        ariaLabel: `Escalón unitario en t0 = ${t0}`
+      });
+      if (c2) {
+        c2.plotLayer.appendChild(svgEl('line', {
+          x1: c2.mapX(-2), y1: c2.mapY(0), x2: c2.mapX(t0), y2: c2.mapY(0),
+          class: 'series-story'
+        }));
+        c2.plotLayer.appendChild(svgEl('line', {
+          x1: c2.mapX(t0), y1: c2.mapY(0), x2: c2.mapX(t0), y2: c2.mapY(1),
+          class: 'series-jump-dash'
+        }));
+        c2.plotLayer.appendChild(svgEl('line', {
+          x1: c2.mapX(t0), y1: c2.mapY(1), x2: c2.mapX(4), y2: c2.mapY(1),
+          class: 'series-story'
+        }));
+        c2.plotLayer.appendChild(svgEl('circle', { cx: c2.mapX(t0), cy: c2.mapY(0), r: 4, class: 'series-open-dot' }));
+        c2.plotLayer.appendChild(svgEl('circle', { cx: c2.mapX(t0), cy: c2.mapY(1), r: 4, class: 'series-story-end' }));
+        c2.plotLayer.appendChild(svgEl('circle', { cx: c2.mapX(4), cy: c2.mapY(1), r: 4, class: 'series-story-end' }));
+      }
+
+      /* Plot 3: Unit Ramp */
+      const c3 = createChartCanvas('plot-ladder-ramp', {
+        width: 340, height: 190,
+        pad: { top: 20, right: 38, bottom: 26, left: 32 },
+        xMin: -2, xMax: 4, yMin: -0.5, yMax: 4.5,
+        xStep: 1, yStep: 1,
+        ariaLabel: `Rampa unitaria en t0 = ${t0}`
+      });
+      if (c3) {
+        const yEnd = Math.max(0, 4 - t0);
+        const pts = `${c3.mapX(-2)},${c3.mapY(0)} ${c3.mapX(t0)},${c3.mapY(0)} ${c3.mapX(4)},${c3.mapY(yEnd)}`;
+        c3.plotLayer.appendChild(svgEl('polyline', { points: pts, class: 'series-story' }));
+        c3.plotLayer.appendChild(svgEl('circle', { cx: c3.mapX(4), cy: c3.mapY(yEnd), r: 4, class: 'series-story-end' }));
+      }
+    }
+
+    /* =========================================================================
+       1.2 LABORATORIO ESCALÓN UNITARIO
+       ========================================================================= */
+    function updateStepLab() {
+      const sA = document.getElementById('slider-step-a');
+      const sT0 = document.getElementById('slider-step-t0');
+      const selMode = document.getElementById('select-step-mode');
+      const sProbe = document.getElementById('slider-step-probe');
+      if (!sA || !sT0 || !selMode || !sProbe) return;
+
+      const A = parseFloat(sA.value);
+      const t0 = parseFloat(sT0.value);
+      const mode = selMode.value;
+      const tProbe = parseFloat(sProbe.value);
+
+      const roA = document.getElementById('readout-step-a');
+      const roT0 = document.getElementById('readout-step-t0');
+      const roProbe = document.getElementById('readout-step-probe');
+      const circLbl = document.getElementById('circuit-t-label');
+      if (roA) roA.textContent = `${fmtNum(A, 0)} V`;
+      if (roT0) roT0.textContent = `${fmtNum(t0, 1)} s`;
+      if (roProbe) roProbe.textContent = `t = ${fmtNum(tProbe, 2)} s`;
+      if (circLbl) circLbl.textContent = `${fmtNum(tProbe, 2)} s`;
+
+      const chart = createChartCanvas('plot-step', {
+        width: 720, height: 295,
+        xMin: -4, xMax: 5, yMin: -11, yMax: 11,
+        xStep: 1, yStep: 5,
+        ariaLabel: `Comparación entre escalón unitario u(t) y señal modulada`
+      });
+
+      if (chart) {
+        /* Context curve: u(t) */
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(-4), y1: chart.mapY(0), x2: chart.mapX(0), y2: chart.mapY(0),
+          class: 'series-context'
+        }));
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(0), y1: chart.mapY(0), x2: chart.mapX(0), y2: chart.mapY(1),
+          stroke: 'var(--data-context)', 'stroke-width': '1', 'stroke-dasharray': '2 2'
+        }));
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(0), y1: chart.mapY(1), x2: chart.mapX(5), y2: chart.mapY(1),
+          class: 'series-context'
+        }));
+        const ctxLbl = svgEl('text', { x: chart.mapX(5) + 6, y: chart.mapY(1) + 4, class: 'label-context' });
+        ctxLbl.textContent = 'u(t)';
+        chart.plotLayer.appendChild(ctxLbl);
+
+        /* Story curve */
+        const vLeft = mode === 'on' ? 0 : A;
+        const vRight = mode === 'on' ? A : 0;
+
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(-4), y1: chart.mapY(vLeft), x2: chart.mapX(t0), y2: chart.mapY(vLeft),
+          class: 'series-story'
+        }));
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(t0), y1: chart.mapY(vLeft), x2: chart.mapX(t0), y2: chart.mapY(vRight),
+          class: 'series-jump-dash'
+        }));
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(t0), y1: chart.mapY(vRight), x2: chart.mapX(5), y2: chart.mapY(vRight),
+          class: 'series-story'
+        }));
+
+        chart.plotLayer.appendChild(svgEl('circle', { cx: chart.mapX(t0), cy: chart.mapY(vLeft), r: 4.5, class: 'series-open-dot' }));
+        chart.plotLayer.appendChild(svgEl('circle', { cx: chart.mapX(t0), cy: chart.mapY(vRight), r: 4.5, class: 'series-story-end' }));
+        chart.plotLayer.appendChild(svgEl('circle', { cx: chart.mapX(5), cy: chart.mapY(vRight), r: 4.5, class: 'series-story-end' }));
+
+        const stLbl = svgEl('text', { x: chart.mapX(5) + 8, y: chart.mapY(vRight) + 4, class: 'label-story' });
+        stLbl.textContent = 'v(t)';
+        chart.plotLayer.appendChild(stLbl);
+
+        /* Probe vertical marker */
+        const probeVal = (mode === 'on') ? (tProbe > t0 ? A : (tProbe < t0 ? 0 : A / 2)) : (tProbe < t0 ? A : (tProbe > t0 ? 0 : A / 2));
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(tProbe), y1: chart.pad.top, x2: chart.mapX(tProbe), y2: chart.H - chart.pad.bottom,
+          stroke: 'var(--secondary)', 'stroke-width': '1.5', 'stroke-dasharray': '4 3'
+        }));
+        chart.plotLayer.appendChild(svgEl('circle', {
+          cx: chart.mapX(tProbe), cy: chart.mapY(probeVal), r: 5,
+          fill: 'var(--secondary)'
+        }));
+      }
+
+      /* Equation */
+      const shiftStr = t0 === 0 ? 't' : (t0 > 0 ? `t - ${fmtNum(t0, 1)}` : `t + ${fmtNum(Math.abs(t0), 1)}`);
+      const offStr = t0 === 0 ? '-t' : (t0 > 0 ? `${fmtNum(t0, 1)} - t` : `-${fmtNum(Math.abs(t0), 1)} - t`);
+      const latex = mode === 'on'
+        ? `v(t) = ${fmtNum(A, 0)}\\,u(${shiftStr})\\;\\text{V}`
+        : `v(t) = ${fmtNum(A, 0)}\\,u(${offStr})\\;\\text{V}`;
+      const plain = mode === 'on'
+        ? `v(t) = ${fmtNum(A, 0)}·u(${shiftStr}) V`
+        : `v(t) = ${fmtNum(A, 0)}·u(${offStr}) V`;
+      renderLatex('eq-step', latex, plain);
+
+      /* Stats */
+      const vMinus = mode === 'on' ? 0 : A;
+      const vPlus = mode === 'on' ? A : 0;
+      const jump = vPlus - vMinus;
+      const isClosed = mode === 'on' ? (tProbe > t0) : (tProbe < t0);
+      const isAtJump = Math.abs(tProbe - t0) < 1e-6;
+      const evalVal = isAtJump ? null : (isClosed ? A : 0);
+
+      const stMinus = document.getElementById('stat-step-minus');
+      const stPlus = document.getElementById('stat-step-plus');
+      const stJump = document.getElementById('stat-step-jump');
+      const stBar = document.getElementById('stat-step-bar');
+      const stProbe = document.getElementById('stat-step-probe-val');
+      const stState = document.getElementById('stat-step-switch-state');
+
+      if (stMinus) stMinus.textContent = `${fmtNum(vMinus, 0)} V`;
+      if (stPlus) stPlus.textContent = `${fmtNum(vPlus, 0)} V`;
+      if (stJump) stJump.textContent = `${fmtSigned(jump, 0)} V`;
+      if (stBar) stBar.style.width = `${Math.min(100, Math.abs(jump) * 10)}%`;
+      if (stProbe) stProbe.textContent = isAtJump ? 'Indefinido' : `${fmtNum(evalVal, 0)} V`;
+      if (stState) {
+        if (isAtJump) stState.textContent = 'En transición instantánea (t = t₀)';
+        else stState.textContent = isClosed ? 'Interruptor cerrado (conduce)' : 'Interruptor abierto (v = 0)';
+      }
+
+      drawStepCircuit(A, isClosed, isAtJump);
+    }
+
+    function drawStepCircuit(A, isClosed, isAtJump) {
+      const box = document.getElementById('circuit-step-svg');
+      if (!box) return;
+      box.innerHTML = '';
+
+      const svg = svgEl('svg', {
+        viewBox: '0 0 320 120',
+        'aria-hidden': 'true'
+      });
+
+      /* Wires */
+      svg.appendChild(svgEl('polyline', {
+        points: '44,30 44,96 270,96 270,74',
+        fill: 'none', stroke: 'var(--on-surface)', 'stroke-width': '2'
+      }));
+      svg.appendChild(svgEl('line', {
+        x1: 44, y1: 30, x2: 112, y2: 30,
+        stroke: 'var(--on-surface)', 'stroke-width': '2'
+      }));
+      svg.appendChild(svgEl('polyline', {
+        points: '176,30 270,30 270,42',
+        fill: 'none', stroke: 'var(--on-surface)', 'stroke-width': '2'
+      }));
+
+      /* Voltage source circle */
+      svg.appendChild(svgEl('circle', {
+        cx: 44, cy: 63, r: 17,
+        fill: 'var(--background)', stroke: 'var(--on-surface)', 'stroke-width': '2'
+      }));
+      const tPlus = svgEl('text', { x: 44, y: 58, 'text-anchor': 'middle', class: 'axis-tick' });
+      tPlus.textContent = A >= 0 ? '+' : '−';
+      const tMinus = svgEl('text', { x: 44, y: 74, 'text-anchor': 'middle', class: 'axis-tick' });
+      tMinus.textContent = A >= 0 ? '−' : '+';
+      const tVal = svgEl('text', { x: 18, y: 67, 'text-anchor': 'end', class: 'label-story' });
+      tVal.textContent = `${Math.abs(A)}V`;
+      svg.appendChild(tPlus);
+      svg.appendChild(tMinus);
+      svg.appendChild(tVal);
+
+      /* Switch */
+      svg.appendChild(svgEl('circle', { cx: 114, cy: 30, r: 3.5, fill: 'var(--on-surface)' }));
+      svg.appendChild(svgEl('circle', { cx: 174, cy: 30, r: 3.5, fill: 'var(--on-surface)' }));
+      const bladeY = isClosed ? 30 : (isAtJump ? 20 : 10);
+      svg.appendChild(svgEl('line', {
+        x1: 114, y1: 30, x2: 174, y2: bladeY,
+        stroke: isClosed ? 'var(--data-1)' : 'var(--on-surface)',
+        'stroke-width': '3', 'stroke-linecap': 'round'
+      }));
+      const swLbl = svgEl('text', { x: 144, y: 14, 'text-anchor': 'middle', class: 'axis-tick' });
+      swLbl.textContent = isClosed ? 'S (Cerrado)' : 'S (Abierto)';
+      svg.appendChild(swLbl);
+
+      /* Load resistor */
+      svg.appendChild(svgEl('rect', {
+        x: 260, y: 42, width: 20, height: 32,
+        fill: 'var(--background)', stroke: 'var(--on-surface)', 'stroke-width': '2'
+      }));
+      const rLbl = svgEl('text', { x: 250, y: 62, 'text-anchor': 'end', class: 'axis-tick' });
+      rLbl.textContent = 'R';
+      svg.appendChild(rLbl);
+
+      /* Output voltage label */
+      const outLbl = svgEl('text', {
+        x: 290, y: 62,
+        class: isClosed ? 'label-story' : 'label-context'
+      });
+      outLbl.textContent = isClosed ? `${A}V` : '0V';
+      svg.appendChild(outLbl);
+
+      box.appendChild(svg);
+    }
+
+    /* =========================================================================
+       1.3 LABORATORIO RAMPA UNITARIA
+       ========================================================================= */
+    function updateRampLab() {
+      const sA = document.getElementById('slider-ramp-a');
+      const sT0 = document.getElementById('slider-ramp-t0');
+      const chkErr = document.getElementById('chk-ramp-error');
+      if (!sA || !sT0 || !chkErr) return;
+
+      const A = parseFloat(sA.value);
+      const t0 = parseFloat(sT0.value);
+      const showErr = chkErr.checked;
+
+      const roA = document.getElementById('readout-ramp-a');
+      const roT0 = document.getElementById('readout-ramp-t0');
+      if (roA) roA.textContent = fmtNum(A, 1);
+      if (roT0) roT0.textContent = `${fmtNum(t0, 1)} s`;
+
+      const chart = createChartCanvas('plot-ramp', {
+        width: 720, height: 300,
+        xMin: -3, xMax: 5, yMin: -8, yMax: 10,
+        xStep: 1, yStep: 2,
+        ariaLabel: `Función rampa escalada y desplazada`
+      });
+
+      if (chart) {
+        /* Context r(t) */
+        const rPts = `${chart.mapX(-3)},${chart.mapY(0)} ${chart.mapX(0)},${chart.mapY(0)} ${chart.mapX(5)},${chart.mapY(5)}`;
+        chart.plotLayer.appendChild(svgEl('polyline', { points: rPts, class: 'series-context' }));
+        const ctxLbl = svgEl('text', { x: chart.mapX(5) + 6, y: chart.mapY(5) + 4, class: 'label-context' });
+        ctxLbl.textContent = 'r(t)';
+        chart.plotLayer.appendChild(ctxLbl);
+
+        /* Common error: A * t * u(t - t0) */
+        if (showErr) {
+          const yErrStart = A * t0;
+          const yErrEnd = A * 5;
+          chart.plotLayer.appendChild(svgEl('line', {
+            x1: chart.mapX(-3), y1: chart.mapY(0), x2: chart.mapX(t0), y2: chart.mapY(0),
+            class: 'series-compare', 'stroke-dasharray': '5 3'
+          }));
+          chart.plotLayer.appendChild(svgEl('line', {
+            x1: chart.mapX(t0), y1: chart.mapY(0), x2: chart.mapX(t0), y2: chart.mapY(yErrStart),
+            stroke: 'var(--data-2)', 'stroke-width': '1.5', 'stroke-dasharray': '3 3'
+          }));
+          chart.plotLayer.appendChild(svgEl('line', {
+            x1: chart.mapX(t0), y1: chart.mapY(yErrStart), x2: chart.mapX(5), y2: chart.mapY(yErrEnd),
+            class: 'series-compare', 'stroke-dasharray': '5 3'
+          }));
+          chart.plotLayer.appendChild(svgEl('circle', {
+            cx: chart.mapX(t0), cy: chart.mapY(yErrStart), r: 4, fill: 'var(--data-2)'
+          }));
+          const eLbl = svgEl('text', {
+            x: chart.mapX(5) + 8,
+            y: Math.max(chart.pad.top + 12, Math.min(chart.H - chart.pad.bottom, chart.mapY(yErrEnd) + 4)),
+            class: 'label-compare'
+          });
+          eLbl.textContent = 'A·t·u(t−t₀)';
+          chart.plotLayer.appendChild(eLbl);
+        }
+
+        /* Story: A * r(t - t0) */
+        const yEnd = A * (5 - t0);
+        const sPts = `${chart.mapX(-3)},${chart.mapY(0)} ${chart.mapX(t0)},${chart.mapY(0)} ${chart.mapX(5)},${chart.mapY(yEnd)}`;
+        chart.plotLayer.appendChild(svgEl('polyline', { points: sPts, class: 'series-story' }));
+        chart.plotLayer.appendChild(svgEl('circle', { cx: chart.mapX(t0), cy: chart.mapY(0), r: 4, class: 'series-story-end' }));
+        chart.plotLayer.appendChild(svgEl('circle', { cx: chart.mapX(5), cy: chart.mapY(yEnd), r: 4.5, class: 'series-story-end' }));
+
+        const stLbl = svgEl('text', {
+          x: chart.mapX(5) + 8,
+          y: Math.max(chart.pad.top + 12, Math.min(chart.H - chart.pad.bottom, chart.mapY(yEnd) + 4)),
+          class: 'label-story'
+        });
+        stLbl.textContent = 'f(t)';
+        chart.plotLayer.appendChild(stLbl);
+      }
+
+      const shiftStr = t0 === 0 ? 't' : (t0 > 0 ? `t - ${fmtNum(t0, 1)}` : `t + ${fmtNum(Math.abs(t0), 1)}`);
+      const latex = t0 === 0
+        ? `f(t) = ${fmtNum(A, 1)}\\,r(t) = ${fmtNum(A, 1)}\\,t\\,u(t)`
+        : `f(t) = ${fmtNum(A, 1)}\\,r(${shiftStr}) = ${fmtNum(A, 1)}(${shiftStr})\\,u(${shiftStr})`;
+      const plain = `f(t) = ${fmtNum(A, 1)}·r(${shiftStr})`;
+      renderLatex('eq-ramp', latex, plain);
+
+      const errJump = A * t0;
+      const stSlope = document.getElementById('stat-ramp-slope');
+      const stT01 = document.getElementById('stat-ramp-att01');
+      const stErr = document.getElementById('stat-ramp-errjump');
+      const stErrNote = document.getElementById('stat-ramp-errnote');
+      if (stSlope) stSlope.textContent = `${fmtSigned(A, 1)} / s`;
+      if (stT01) stT01.textContent = fmtSigned(A, 2);
+      if (stErr) stErr.textContent = fmtSigned(errJump, 2);
+      if (stErrNote) {
+        stErrNote.textContent = showErr
+          ? `Salto falso en t = ${fmtNum(t0, 1)} s`
+          : `Activa la casilla para ver el salto`;
+      }
+    }
+
+    /* =========================================================================
+       1.4 LABORATORIO IMPULSO UNITARIO
+       ========================================================================= */
+    function updateImpulseLab() {
+      const sDelta = document.getElementById('slider-imp-delta');
+      const sK = document.getElementById('slider-imp-k');
+      const sT0 = document.getElementById('slider-imp-t0');
+      const selApp = document.getElementById('select-imp-approx');
+      if (!sDelta || !sK || !sT0 || !selApp) return;
+
+      const delta = parseFloat(sDelta.value);
+      const K = parseFloat(sK.value);
+      const t0 = parseFloat(sT0.value);
+      const mode = selApp.value;
+
+      const roD = document.getElementById('readout-imp-delta');
+      const roK = document.getElementById('readout-imp-k');
+      const roT0 = document.getElementById('readout-imp-t0');
+      if (roD) roD.textContent = `Δ = ${fmtNum(delta, 2)} s`;
+      if (roK) roK.textContent = `K = ${fmtNum(K, 1)}`;
+      if (roT0) roT0.textContent = `t₀ = ${fmtNum(t0, 1)} s`;
+
+      const peak = K / delta;
+      const yAbsMax = Math.max(8, Math.min(28, Math.ceil(Math.abs(peak) * 1.15)));
+
+      const chart = createChartCanvas('plot-impulse', {
+        width: 720, height: 300,
+        xMin: -3, xMax: 4,
+        yMin: K < 0 ? -yAbsMax : -2,
+        yMax: K >= 0 ? yAbsMax : 2,
+        xStep: 1, yStep: yAbsMax > 14 ? 5 : 2,
+        ariaLabel: `Aproximación de impulso con ancho delta = ${delta} y peso K = ${K}`
+      });
+
+      if (chart) {
+        if (delta <= 0.11) {
+          /* Render ideal arrow symbol */
+          chart.plotLayer.appendChild(svgEl('line', {
+            x1: chart.mapX(-3), y1: chart.mapY(0), x2: chart.mapX(4), y2: chart.mapY(0),
+            class: 'series-story'
+          }));
+          drawImpulseArrow(chart.plotLayer, chart.mapX, chart.mapY, t0, K, 'series-story', 'label-story', false);
+        } else if (mode === 'rect') {
+          const tL = t0 - delta / 2;
+          const tR = t0 + delta / 2;
+          const yClamped = Math.max(chart.pad.top, Math.min(chart.H - chart.pad.bottom, chart.mapY(peak)));
+          const y0 = chart.mapY(0);
+
+          /* Area shade */
+          chart.shadeLayer.appendChild(svgEl('rect', {
+            x: chart.mapX(tL),
+            y: Math.min(y0, yClamped),
+            width: Math.max(1, chart.mapX(tR) - chart.mapX(tL)),
+            height: Math.abs(y0 - yClamped),
+            class: 'area-shade'
+          }));
+
+          const pts = `${chart.mapX(-3)},${y0} ${chart.mapX(tL)},${y0} ${chart.mapX(tL)},${yClamped} ${chart.mapX(tR)},${yClamped} ${chart.mapX(tR)},${y0} ${chart.mapX(4)},${y0}`;
+          chart.plotLayer.appendChild(svgEl('polyline', { points: pts, class: 'series-story' }));
+
+          const lbl = svgEl('text', {
+            x: chart.mapX(tR) + 8,
+            y: yClamped + (K >= 0 ? 12 : -6),
+            class: 'label-story'
+          });
+          lbl.textContent = `Área = ${fmtNum(K, 1)}`;
+          chart.plotLayer.appendChild(lbl);
+        } else {
+          /* Exponential pulse (K/delta) * exp(-(t - t0)/delta) * u(t - t0) */
+          const y0 = chart.mapY(0);
+          let pathD = `M ${chart.mapX(-3)} ${y0} L ${chart.mapX(t0)} ${y0}`;
+          let shadeD = `M ${chart.mapX(t0)} ${y0}`;
+          const steps = 90;
+          for (let i = 0; i <= steps; i++) {
+            const t = t0 + (4 - t0) * (i / steps);
+            const val = (K / delta) * Math.exp(-(t - t0) / delta);
+            const py = Math.max(chart.pad.top, Math.min(chart.H - chart.pad.bottom, chart.mapY(val)));
+            pathD += ` L ${chart.mapX(t)} ${py}`;
+            shadeD += ` L ${chart.mapX(t)} ${py}`;
+          }
+          shadeD += ` L ${chart.mapX(4)} ${y0} Z`;
+          chart.shadeLayer.appendChild(svgEl('path', { d: shadeD, class: 'area-shade' }));
+          chart.plotLayer.appendChild(svgEl('path', { d: pathD, class: 'series-story' }));
+
+          const lbl = svgEl('text', {
+            x: chart.mapX(t0) + 12,
+            y: Math.max(chart.pad.top + 14, Math.min(chart.H - chart.pad.bottom - 10, chart.mapY(peak) + 12)),
+            class: 'label-story'
+          });
+          lbl.textContent = `Área = ${fmtNum(K, 1)}`;
+          chart.plotLayer.appendChild(lbl);
+        }
+      }
+
+      const shiftStr = t0 === 0 ? 't' : (t0 > 0 ? `t - ${fmtNum(t0, 1)}` : `t + ${fmtNum(Math.abs(t0), 1)}`);
+      const latex = delta <= 0.11
+        ? `f(t) \\approx ${fmtNum(K, 1)}\\,\\delta(${shiftStr}) \\quad (\\Delta \\to 0)`
+        : (mode === 'rect'
+          ? `f_\\Delta(t) = \\frac{${fmtNum(K, 1)}}{${fmtNum(delta, 2)}}\\,[u(${shiftStr} + \\tfrac{\\Delta}{2}) - u(${shiftStr} - \\tfrac{\\Delta}{2})]`
+          : `f_\\Delta(t) = \\frac{${fmtNum(K, 1)}}{${fmtNum(delta, 2)}}e^{-(${shiftStr})/${fmtNum(delta, 2)}}\\,u(${shiftStr})`);
+      renderLatex('eq-impulse', latex, `f(t) -> ${fmtNum(K, 1)}·δ(${shiftStr})`);
+
+      const stDelta = document.getElementById('stat-imp-delta');
+      const stReg = document.getElementById('stat-imp-regime');
+      const stH = document.getElementById('stat-imp-height');
+      const stA = document.getElementById('stat-imp-area');
+      const stSym = document.getElementById('stat-imp-symbol');
+      if (stDelta) stDelta.textContent = `${fmtNum(delta, 2)} s`;
+      if (stReg) stReg.textContent = delta <= 0.11 ? 'Límite ideal (flecha)' : 'Pulso de ancho finito';
+      if (stH) stH.textContent = delta <= 0.11 ? (K >= 0 ? '+∞' : '−∞') : fmtSigned(peak, 2);
+      if (stA) stA.textContent = fmtSigned(K, 2);
+      if (stSym) stSym.textContent = `(${fmtNum(K, 1)}) en t = ${fmtNum(t0, 1)}`;
+    }
+
+    /* =========================================================================
+       1.5 LABORATORIO PROPIEDAD DE MUESTREO
+       ========================================================================= */
+    function evalSiftFn(kind, t) {
+      if (kind === 'exp') return 4 * Math.exp(-0.5 * t) + 0.5;
+      if (kind === 'cos') return 3 * Math.cos(1.2 * t) + 1.5;
+      if (kind === 'quad') return 0.4 * t * t - 0.8 * t + 2.5;
+      return 3 * Math.sin((Math.PI / 2) * t + Math.PI / 4);
+    }
+
+    function updateSiftingLab() {
+      const selFn = document.getElementById('select-sift-fn');
+      const sT0 = document.getElementById('slider-sift-t0');
+      const sT1 = document.getElementById('slider-sift-t1');
+      const sT2 = document.getElementById('slider-sift-t2');
+      if (!selFn || !sT0 || !sT1 || !sT2) return;
+
+      const kind = selFn.value;
+      const t0 = parseFloat(sT0.value);
+      let t1 = parseFloat(sT1.value);
+      let t2 = parseFloat(sT2.value);
+      if (t1 > t2) {
+        const tmp = t1;
+        t1 = t2;
+        t2 = tmp;
+      }
+
+      const roT0 = document.getElementById('readout-sift-t0');
+      const roT1 = document.getElementById('readout-sift-t1');
+      const roT2 = document.getElementById('readout-sift-t2');
+      if (roT0) roT0.textContent = `t₀ = ${fmtNum(t0, 2)} s`;
+      if (roT1) roT1.textContent = `t₁ = ${fmtNum(t1, 1)} s`;
+      if (roT2) roT2.textContent = `t₂ = ${fmtNum(t2, 1)} s`;
+
+      const yMax = kind === 'exp' ? 16 : 6;
+      const yMin = kind === 'exp' ? -2 : -5;
+
+      const chart = createChartCanvas('plot-sifting', {
+        width: 720, height: 300,
+        xMin: -3, xMax: 4.5, yMin: yMin, yMax: yMax,
+        xStep: 1, yStep: kind === 'exp' ? 4 : 2,
+        ariaLabel: `Muestreo de f(t) por el impulso en t0 = ${t0}`
+      });
+
+      const sampleVal = evalSiftFn(kind, t0);
+      const isInside = t0 > t1 && t0 < t2;
+      const integralVal = isInside ? sampleVal : 0;
+
+      if (chart) {
+        /* Shaded integration window [t1, t2] */
+        const x1Px = chart.mapX(t1);
+        const x2Px = chart.mapX(t2);
+        chart.shadeLayer.appendChild(svgEl('rect', {
+          x: x1Px, y: chart.pad.top,
+          width: Math.max(2, x2Px - x1Px),
+          height: chart.H - chart.pad.top - chart.pad.bottom,
+          class: 'region-shade'
+        }));
+        const winLbl = svgEl('text', {
+          x: (x1Px + x2Px) / 2, y: chart.pad.top + 14,
+          'text-anchor': 'middle',
+          class: 'label-compare'
+        });
+        winLbl.textContent = `[t₁, t₂]`;
+        chart.shadeLayer.appendChild(winLbl);
+
+        /* Continuous curve f(t) */
+        let d = '';
+        const N = 120;
+        for (let i = 0; i <= N; i++) {
+          const t = -3 + 7.5 * (i / N);
+          const y = evalSiftFn(kind, t);
+          const py = Math.max(chart.pad.top, Math.min(chart.H - chart.pad.bottom, chart.mapY(y)));
+          d += (i === 0 ? 'M ' : ' L ') + `${chart.mapX(t)} ${py}`;
+        }
+        chart.plotLayer.appendChild(svgEl('path', { d: d, class: 'series-compare' }));
+
+        const fnEndY = Math.max(chart.pad.top + 12, Math.min(chart.H - chart.pad.bottom, chart.mapY(evalSiftFn(kind, 4.5)) + 4));
+        const fLbl = svgEl('text', { x: chart.mapX(4.5) + 8, y: fnEndY, class: 'label-compare' });
+        fLbl.textContent = 'f(t)';
+        chart.plotLayer.appendChild(fLbl);
+
+        /* Impulse at t0 with weight f(t0) */
+        drawImpulseArrow(chart.plotLayer, chart.mapX, chart.mapY, t0, sampleVal, 'series-story', 'label-story', false);
+
+        /* Sampled dot on f(t) */
+        const pySample = Math.max(chart.pad.top, Math.min(chart.H - chart.pad.bottom, chart.mapY(sampleVal)));
+        chart.plotLayer.appendChild(svgEl('line', {
+          x1: chart.mapX(t0), y1: chart.mapY(0), x2: chart.mapX(t0), y2: pySample,
+          class: 'series-jump-dash'
+        }));
+        chart.plotLayer.appendChild(svgEl('circle', {
+          cx: chart.mapX(t0), cy: pySample, r: 5, class: 'series-story-end'
+        }));
+      }
+
+      const shiftStr = t0 === 0 ? 't' : (t0 > 0 ? `t - ${fmtNum(t0, 2)}` : `t + ${fmtNum(Math.abs(t0), 2)}`);
+      const latex = `\\int_{${fmtNum(t1, 1)}}^{${fmtNum(t2, 1)}} f(t)\\,\\delta(${shiftStr})\\,dt = ${isInside ? `f(${fmtNum(t0, 2)}) = ${fmtNum(sampleVal, 2)}` : `0 \\; (t_0 \\notin (${fmtNum(t1, 1)}, ${fmtNum(t2, 1)}))`}`;
+      renderLatex('eq-sifting', latex, `Integral = ${fmtNum(integralVal, 2)}`);
+
+      const stFt0 = document.getElementById('stat-sift-ft0');
+      const stIn = document.getElementById('stat-sift-inside');
+      const stInNote = document.getElementById('stat-sift-inside-note');
+      const stInt = document.getElementById('stat-sift-integral');
+      const stIntNote = document.getElementById('stat-sift-int-note');
+
+      if (stFt0) stFt0.textContent = fmtNum(sampleVal, 2);
+      if (stIn) stIn.textContent = isInside
+        ? `Sí (${fmtNum(t1, 1)} < ${fmtNum(t0, 2)} < ${fmtNum(t2, 1)})`
+        : `No (${fmtNum(t0, 2)} fuera)`;
+      if (stInNote) stInNote.textContent = isInside
+        ? `El impulso cae dentro del intervalo`
+        : `El impulso queda fuera de la ventana`;
+      if (stInt) stInt.textContent = fmtNum(integralVal, 2);
+      if (stIntNote) stIntNote.textContent = isInside ? `Igual a f(t₀)` : `La integral se anula`;
+    }
+
+    /* =========================================================================
+       1.6 SINTETIZADOR DE SEÑALES POR SUMA DE FUNCIONES SINGULARES
+       ========================================================================= */
+    function loadSynthPreset(key) {
+      const src = PRESETS[key];
+      if (!src) return;
+      APP_STATE.customTerms = src.map(function (item) {
+        return { type: item.type, amp: item.amp, t0: item.t0 };
+      });
+      renderSynthControls();
+      renderSynthLab();
+      saveAppState();
+    }
+
+    function addSynthTerm() {
+      if (APP_STATE.customTerms.length >= 6) return;
+      APP_STATE.customTerms.push({ type: 'u', amp: 1, t0: 2 });
+      renderSynthControls();
+      renderSynthLab();
+      saveAppState();
+    }
+
+    function removeSynthTerm(idx) {
+      if (APP_STATE.customTerms.length <= 1) return;
+      APP_STATE.customTerms.splice(idx, 1);
+      renderSynthControls();
+      renderSynthLab();
+      saveAppState();
+    }
+
+    function updateSynthTerm(idx, field, val) {
+      const term = APP_STATE.customTerms[idx];
+      if (!term) return;
+      if (field === 'type') {
+        term.type = val;
+      } else {
+        const parsed = parseFloat(val);
+        if (!isNaN(parsed)) {
+          term[field] = parsed;
+        }
+      }
+      renderSynthLab();
+      saveAppState();
+    }
+
+    function renderSynthControls() {
+      const list = document.getElementById('synth-term-list');
+      if (!list) return;
+      list.innerHTML = '';
+
+      for (let i = 0; i < APP_STATE.customTerms.length; i++) {
+        const term = APP_STATE.customTerms[i];
+        const row = document.createElement('div');
+        row.className = 'term-row';
+
+        /* Type field */
+        const fType = document.createElement('div');
+        fType.className = 'term-field';
+        const lType = document.createElement('label');
+        lType.setAttribute('for', `term-type-${i}`);
+        lType.textContent = `Función`;
+        const sType = document.createElement('select');
+        sType.id = `term-type-${i}`;
+        sType.setAttribute('onchange', `updateSynthTerm(${i}, 'type', this.value)`);
+        const opts = [
+          { v: 'u', t: 'u (Escalón)' },
+          { v: 'r', t: 'r (Rampa)' },
+          { v: 'd', t: 'δ (Impulso)' }
+        ];
+        for (let o = 0; o < opts.length; o++) {
+          const optEl = document.createElement('option');
+          optEl.value = opts[o].v;
+          optEl.textContent = opts[o].t;
+          if (term.type === opts[o].v) optEl.selected = true;
+          sType.appendChild(optEl);
+        }
+        fType.appendChild(lType);
+        fType.appendChild(sType);
+
+        /* Amp field */
+        const fAmp = document.createElement('div');
+        fAmp.className = 'term-field';
+        const lAmp = document.createElement('label');
+        lAmp.setAttribute('for', `term-amp-${i}`);
+        lAmp.textContent = `A / K`;
+        const iAmp = document.createElement('input');
+        iAmp.type = 'number';
+        iAmp.step = '0.5';
+        iAmp.min = '-10';
+        iAmp.max = '10';
+        iAmp.id = `term-amp-${i}`;
+        iAmp.value = String(term.amp);
+        iAmp.setAttribute('oninput', `updateSynthTerm(${i}, 'amp', this.value)`);
+        fAmp.appendChild(lAmp);
+        fAmp.appendChild(iAmp);
+
+        /* t0 field */
+        const fT0 = document.createElement('div');
+        fT0.className = 'term-field';
+        const lT0 = document.createElement('label');
+        lT0.setAttribute('for', `term-t0-${i}`);
+        lT0.textContent = `t₀ (s)`;
+        const iT0 = document.createElement('input');
+        iT0.type = 'number';
+        iT0.step = '0.5';
+        iT0.min = '-1';
+        iT0.max = '5';
+        iT0.id = `term-t0-${i}`;
+        iT0.value = String(term.t0);
+        iT0.setAttribute('oninput', `updateSynthTerm(${i}, 't0', this.value)`);
+        fT0.appendChild(lT0);
+        fT0.appendChild(iT0);
+
+        /* Remove button */
+        const btnDel = document.createElement('button');
+        btnDel.type = 'button';
+        btnDel.className = 'btn btn-danger-ghost';
+        btnDel.setAttribute('aria-label', `Eliminar término ${i + 1}`);
+        btnDel.textContent = '×';
+        btnDel.disabled = APP_STATE.customTerms.length <= 1;
+        btnDel.setAttribute('onclick', `removeSynthTerm(${i})`);
+
+        row.appendChild(fType);
+        row.appendChild(fAmp);
+        row.appendChild(fT0);
+        row.appendChild(btnDel);
+        list.appendChild(row);
+      }
+
+      const addBtn = document.getElementById('btn-add-term');
+      if (addBtn) {
+        addBtn.disabled = APP_STATE.customTerms.length >= 6;
+      }
+    }
+
+    function evalTermContinuous(term, t, side) {
+      if (term.type === 'u') {
+        if (Math.abs(t - term.t0) < 1e-7) {
+          return side === 'left' ? 0 : term.amp;
+        }
+        return t > term.t0 ? term.amp : 0;
+      }
+      if (term.type === 'r') {
+        return t > term.t0 ? term.amp * (t - term.t0) : 0;
+      }
+      return 0;
+    }
+
+    function evalSumContinuous(t, side) {
+      let acc = 0;
+      for (let i = 0; i < APP_STATE.customTerms.length; i++) {
+        acc += evalTermContinuous(APP_STATE.customTerms[i], t, side);
+      }
+      return acc;
+    }
+
+    function renderSynthLab() {
+      const terms = APP_STATE.customTerms;
+      const chkComp = document.getElementById('chk-synth-components');
+      const showComp = chkComp ? chkComp.checked : true;
+
+      /* Determine y range dynamically */
+      const xMin = -1;
+      const xMax = 5.5;
+      let yLo = -2;
+      let yHi = 6;
+      const samplePts = [-1, 0, 0.5, 1, 1.5, 2, 2.5, 3, 3.5, 4, 4.5, 5, 5.5];
+      for (let s = 0; s < samplePts.length; s++) {
+        const ts = samplePts[s];
+        const vL = evalSumContinuous(ts, 'left');
+        const vR = evalSumContinuous(ts, 'right');
+        yLo = Math.min(yLo, vL, vR);
+        yHi = Math.max(yHi, vL, vR);
+        if (showComp) {
+          for (let i = 0; i < terms.length; i++) {
+            const cR = evalTermContinuous(terms[i], ts, 'right');
+            yLo = Math.min(yLo, cR);
+            yHi = Math.max(yHi, cR);
+          }
+        }
+      }
+      yLo = Math.floor(yLo - 1);
+      yHi = Math.ceil(yHi + 1);
+      const span = yHi - yLo;
+      const yStep = span > 14 ? 4 : (span > 8 ? 2 : 1);
+
+      const chart = createChartCanvas('plot-synth', {
+        width: 720, height: 320,
+        xMin: xMin, xMax: xMax, yMin: yLo, yMax: yHi,
+        xStep: 1, yStep: yStep,
+        ariaLabel: `Síntesis de señal mediante suma de funciones singulares`
+      });
+
+      if (chart) {
+        /* 1. Draw individual components as dashed blue/context curves if toggled */
+        if (showComp) {
+          for (let i = 0; i < terms.length; i++) {
+            const term = terms[i];
+            if (term.type === 'd') {
+              drawImpulseArrow(chart.plotLayer, chart.mapX, chart.mapY, term.t0, term.amp, 'series-context', 'label-context', true);
+              continue;
+            }
+            const tBreak = Math.max(xMin, Math.min(xMax, term.t0));
+            if (term.type === 'u') {
+              chart.plotLayer.appendChild(svgEl('line', {
+                x1: chart.mapX(xMin), y1: chart.mapY(0), x2: chart.mapX(tBreak), y2: chart.mapY(0),
+                class: 'series-compare', 'stroke-opacity': '0.45', 'stroke-dasharray': '4 3'
+              }));
+              chart.plotLayer.appendChild(svgEl('line', {
+                x1: chart.mapX(tBreak), y1: chart.mapY(term.amp), x2: chart.mapX(xMax), y2: chart.mapY(term.amp),
+                class: 'series-compare', 'stroke-opacity': '0.45', 'stroke-dasharray': '4 3'
+              }));
+            } else if (term.type === 'r') {
+              const yEnd = term.amp * (xMax - term.t0);
+              const pts = `${chart.mapX(xMin)},${chart.mapY(0)} ${chart.mapX(tBreak)},${chart.mapY(0)} ${chart.mapX(xMax)},${chart.mapY(yEnd)}`;
+              chart.plotLayer.appendChild(svgEl('polyline', {
+                points: pts, class: 'series-compare', 'stroke-opacity': '0.45', 'stroke-dasharray': '4 3'
+              }));
+            }
+          }
+        }
+
+        /* 2. Collect critical breakpoints for exact piecewise drawing of sum */
+        const breaksMap = {};
+        breaksMap[String(xMin)] = xMin;
+        breaksMap[String(xMax)] = xMax;
+        for (let i = 0; i < terms.length; i++) {
+          const t0 = terms[i].t0;
+          if (t0 > xMin && t0 < xMax) {
+            breaksMap[String(t0)] = t0;
+          }
+        }
+        const breaks = Object.keys(breaksMap).map(function (k) { return breaksMap[k]; }).sort(function (a, b) { return a - b; });
+
+        for (let b = 0; b < breaks.length - 1; b++) {
+          const tA = breaks[b];
+          const tB = breaks[b + 1];
+          const yA = evalSumContinuous(tA, 'right');
+          const yB = evalSumContinuous(tB, 'left');
+          chart.plotLayer.appendChild(svgEl('line', {
+            x1: chart.mapX(tA), y1: chart.mapY(yA),
+            x2: chart.mapX(tB), y2: chart.mapY(yB),
+            class: 'series-story'
+          }));
+        }
+
+        /* Draw jump markers and impulses on top */
+        for (let b = 1; b < breaks.length - 1; b++) {
+          const tb = breaks[b];
+          const yL = evalSumContinuous(tb, 'left');
+          const yR = evalSumContinuous(tb, 'right');
+          if (Math.abs(yR - yL) > 1e-6) {
+            chart.plotLayer.appendChild(svgEl('line', {
+              x1: chart.mapX(tb), y1: chart.mapY(yL),
+              x2: chart.mapX(tb), y2: chart.mapY(yR),
+              class: 'series-jump-dash'
+            }));
+            chart.plotLayer.appendChild(svgEl('circle', {
+              cx: chart.mapX(tb), cy: chart.mapY(yL), r: 4, class: 'series-open-dot'
+            }));
+            chart.plotLayer.appendChild(svgEl('circle', {
+              cx: chart.mapX(tb), cy: chart.mapY(yR), r: 4, class: 'series-story-end'
+            }));
+          }
+        }
+
+        /* Impulses in the sum */
+        for (let i = 0; i < terms.length; i++) {
+          if (terms[i].type === 'd') {
+            drawImpulseArrow(chart.plotLayer, chart.mapX, chart.mapY, terms[i].t0, terms[i].amp, 'series-story', 'label-story', false);
+          }
+        }
+
+        const yEndTotal = evalSumContinuous(xMax, 'left');
+        chart.plotLayer.appendChild(svgEl('circle', {
+          cx: chart.mapX(xMax), cy: chart.mapY(yEndTotal), r: 4.5, class: 'series-story-end'
+        }));
+        const lblTot = svgEl('text', {
+          x: chart.mapX(xMax) + 8, y: chart.mapY(yEndTotal) + 4,
+          class: 'label-story'
+        });
+        lblTot.textContent = 'f(t)';
+        chart.plotLayer.appendChild(lblTot);
+      }
+
+      /* Build LaTeX equation string */
+      const latexParts = [];
+      for (let i = 0; i < terms.length; i++) {
+        const tm = terms[i];
+        if (Math.abs(tm.amp) < 1e-9) continue;
+        const sign = latexParts.length === 0
+          ? (tm.amp < 0 ? '-' : '')
+          : (tm.amp < 0 ? ' - ' : ' + ');
+        const mag = Math.abs(tm.amp);
+        const magStr = Math.abs(mag - 1) < 1e-9 ? '' : fmtNum(mag, 1).replace(/\.0$/, '');
+        const fnSym = tm.type === 'u' ? 'u' : (tm.type === 'r' ? 'r' : '\\delta');
+        const arg = tm.t0 === 0
+          ? 't'
+          : (tm.t0 > 0 ? `t - ${fmtNum(tm.t0, 1).replace(/\.0$/, '')}` : `t + ${fmtNum(Math.abs(tm.t0), 1).replace(/\.0$/, '')}`);
+        latexParts.push(`${sign}${magStr}\\,${fnSym}(${arg})`);
+      }
+      const latexEq = latexParts.length > 0 ? `f(t) = ${latexParts.join('')}` : `f(t) = 0`;
+      renderLatex('eq-synth', latexEq, latexEq);
+
+      /* Stats */
+      const stCount = document.getElementById('stat-synth-count');
+      const stT0 = document.getElementById('stat-synth-t0');
+      const stT5 = document.getElementById('stat-synth-t5');
+      if (stCount) stCount.textContent = String(terms.length);
+      if (stT0) stT0.textContent = fmtNum(evalSumContinuous(0, 'right'), 2);
+      if (stT5) stT5.textContent = fmtNum(evalSumContinuous(5, 'right'), 2);
+    }
+
+    /* =========================================================================
+       EJERCICIOS DE VERIFICACIÓN RÁPIDA
+       ========================================================================= */
+    function renderQuiz() {
+      const box = document.getElementById('quiz-container');
+      if (!box) return;
+      box.innerHTML = '';
+
+      for (let i = 0; i < QUIZ_DATA.length; i++) {
+        const q = QUIZ_DATA[i];
+        const chosen = APP_STATE.quizAnswers[q.id];
+
+        const item = document.createElement('div');
+        item.className = 'quiz-item';
+
+        const pQ = document.createElement('p');
+        pQ.className = 'quiz-q';
+        pQ.textContent = q.prompt;
+        item.appendChild(pQ);
+
+        const optsWrap = document.createElement('div');
+        optsWrap.className = 'quiz-options';
+
+        for (let j = 0; j < q.options.length; j++) {
+          const btn = document.createElement('button');
+          btn.type = 'button';
+          btn.className = 'quiz-opt';
+          if (typeof chosen === 'number') {
+            if (j === q.correct && chosen === q.correct) btn.classList.add('is-correct');
+            else if (j === chosen && chosen !== q.correct) btn.classList.add('is-wrong');
+          }
+          btn.textContent = q.options[j];
+          btn.setAttribute('onclick', `answerQuiz('${q.id}', ${j})`);
+          optsWrap.appendChild(btn);
+        }
+        item.appendChild(optsWrap);
+
+        const fb = document.createElement('div');
+        fb.className = 'quiz-feedback';
+        if (typeof chosen === 'number') {
+          if (chosen === q.correct) {
+            fb.classList.add('ok');
+            fb.textContent = q.explain;
+          } else {
+            fb.classList.add('err');
+            fb.textContent = `Revisa la definición y los signos de desplazamiento: intenta otra opción.`;
+          }
+        }
+        item.appendChild(fb);
+        box.appendChild(item);
+      }
+    }
+
+    function answerQuiz(qId, optIndex) {
+      APP_STATE.quizAnswers[qId] = optIndex;
+      renderQuiz();
+      saveAppState();
+    }
+
+    /* =========================================================================
+       Persistencia con notebookAppApi (shim)
+       ========================================================================= */
+    async function saveAppState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === 'function') {
+        try {
+          await window.notebookAppApi.setAppState({
+            customTerms: APP_STATE.customTerms,
+            quizAnswers: APP_STATE.quizAnswers
+          });
+        } catch (err) {
+          /* ignore persistence errors in standalone preview */
+        }
+      }
+    }
+
+    async function initApp() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === 'function') {
+        try {
+          const saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === 'object') {
+            if (Array.isArray(saved.customTerms) && saved.customTerms.length > 0) {
+              APP_STATE.customTerms = saved.customTerms.slice(0, 6);
+            }
+            if (saved.quizAnswers && typeof saved.quizAnswers === 'object') {
+              APP_STATE.quizAnswers = saved.quizAnswers;
+            }
+          }
+        } catch (err) {
+          /* ignore */
+        }
+      }
+
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '\\[', right: '\\]', display: true },
+              { left: '\\(', right: '\\)', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          /* ignore */
+        }
+      }
+
+      renderLadder();
+      updateStepLab();
+      updateRampLab();
+      updateImpulseLab();
+      updateSiftingLab();
+      renderSynthControls();
+      renderSynthLab();
+      renderQuiz();
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === 'function') {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener('DOMContentLoaded', initApp);
+  </script>
+</body>
+</html>

@@ -1,0 +1,2681 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="carbon">
+  <title>Unidad VI — Cuadripolos y Redes de dos Puertos</title>
+  <link href="https://fonts.googleapis.com/css2?family=IBM+Plex+Sans:ital,wght@0,100..700;1,100..700&family=IBM+Plex+Mono:ital,wght@0,100;0,200;0,300;0,400;0,500;0,600;0,700;1,100;1,200;1,300;1,400;1,500;1,600;1,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.5.1/dist/chart.umd.min.js"></script>
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* 1. Carbon tokens */
+      --background: #ffffff;
+      --surface-container-low: #f4f4f4;
+      --surface-container: #f4f4f4;
+      --surface-container-high: #e0e0e0;
+
+      --on-surface: #161616;
+      --on-surface-variant: #525252;
+
+      --outline: #8d8d8d;
+      --outline-variant: #e0e0e0;
+
+      --primary: #0f62fe;
+      --on-primary: #ffffff;
+      --primary-container: #d0e2ff;
+      --on-primary-container: #161616;
+      --secondary: #6f6f6f;
+      --tertiary: #198038;
+      --error: #da1e28;
+      --on-error: #ffffff;
+
+      --data-1: #0f62fe;
+      --data-2: #6929c4;
+      --data-3: #005d5d;
+      --data-4: #9f1853;
+      --data-context: #8d8d8d;
+
+      --font-headline: 'IBM Plex Sans', sans-serif;
+      --font-body: 'IBM Plex Sans', sans-serif;
+      --font-label: 'IBM Plex Mono', monospace;
+
+      --rounded: 0.125rem;
+      --rounded-lg: 0.25rem;
+      --rounded-full: 0.75rem;
+
+      --shadow-1: 0 2px 6px rgb(0 0 0 / 0.1);
+      --shadow-2: 0 4px 12px rgb(0 0 0 / 0.12);
+      --rule: 1px solid var(--outline-variant);
+      --field-rule: 1px solid var(--outline);
+      --indicator: 2px solid var(--primary);
+
+      /* 3. Shared tokens */
+      --positive: #198038;
+      --warning: #b28600;
+      --focus: #0f62fe;
+
+      /* Narrative type scale */
+      --display-size: clamp(2.25rem, 1.5rem + 3vw, 3.5rem);
+      --headline-size: clamp(1.625rem, 1.25rem + 1.4vw, 2.25rem);
+      --subhead-size: clamp(1.125rem, 1.05rem + 0.4vw, 1.375rem);
+      --body-size: clamp(1rem, 0.96rem + 0.18vw, 1.0625rem);
+      --label-size: 0.75rem;
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background-color: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.55;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-xl);
+      padding: var(--space-lg) var(--space-lg) var(--space-3xl);
+      max-width: 1180px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    .mono-kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.1em;
+      color: var(--on-surface-variant);
+      margin: 0 0 var(--space-sm);
+    }
+
+    .headline {
+      font-family: var(--font-headline);
+      font-weight: 300;
+      letter-spacing: 0;
+      line-height: 1.15;
+      margin: 0;
+      color: var(--on-surface);
+    }
+    .headline strong { font-weight: 600; }
+
+    .display-title {
+      font-size: var(--display-size);
+      margin-bottom: var(--space-md);
+      max-width: 24ch;
+    }
+
+    .deck {
+      font-size: var(--subhead-size);
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      max-width: 64ch;
+      margin: 0 0 var(--space-lg);
+      line-height: 1.45;
+    }
+
+    h2.section-title {
+      font-size: var(--headline-size);
+      margin-bottom: var(--space-sm);
+    }
+
+    h3.sub-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      line-height: 1.3;
+      margin: 0 0 var(--space-sm);
+      color: var(--on-surface);
+    }
+
+    p {
+      margin: 0 0 var(--space-md);
+      max-width: 65ch;
+    }
+
+    .prose-wide { max-width: 72ch; }
+
+    .section-head {
+      border-bottom: var(--rule);
+      padding-bottom: var(--space-md);
+      margin-bottom: var(--space-lg);
+    }
+
+    .section-block {
+      padding-top: var(--space-xl);
+      border-top: var(--rule);
+    }
+
+    /* Navigation strip */
+    .toc-strip {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-xs);
+      border-bottom: var(--rule);
+      padding-bottom: 0;
+    }
+    .toc-link {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      color: var(--on-surface-variant);
+      text-decoration: none;
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: 2px solid transparent;
+      min-height: 44px;
+      display: inline-flex;
+      align-items: center;
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out), background-color var(--dur-micro) var(--ease-out);
+    }
+    .toc-link:hover {
+      color: var(--on-surface);
+      background-color: var(--surface-container);
+    }
+    .toc-link.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+    }
+
+    /* Carbon flat gray layers */
+    .layer {
+      background: var(--surface-container);
+      border-radius: 0;
+      padding: var(--space-lg);
+    }
+    .layer .layer {
+      background: var(--surface-container-high);
+      padding: var(--space-md);
+    }
+    .layer-tight {
+      background: var(--surface-container);
+      padding: var(--space-md);
+    }
+
+    /* Grids */
+    .split-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+      gap: var(--space-lg);
+      align-items: start;
+    }
+    .equal-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(260px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .param-grid-3 {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(300px, 100%), 1fr));
+      gap: var(--space-md);
+    }
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(150px, 100%), 1fr));
+      gap: var(--space-sm);
+    }
+
+    /* Metric tiles */
+    .tile {
+      background: var(--surface-container);
+      padding: var(--space-md);
+      border-bottom: 2px solid transparent;
+    }
+    .tile.key-tile {
+      border-bottom: var(--indicator);
+    }
+    .tile-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+    .tile-value {
+      font-family: var(--font-label);
+      font-weight: 300;
+      font-size: 1.5rem;
+      line-height: 1.2;
+      color: var(--on-surface);
+      font-variant-numeric: tabular-nums;
+    }
+    .tile-sub {
+      font-size: 0.8125rem;
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+      display: block;
+    }
+
+    /* Buttons */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    .btn {
+      font-family: var(--font-body);
+      font-size: 0.875rem;
+      font-weight: 400;
+      border-radius: 0;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-lg) var(--space-sm) var(--space-md);
+      cursor: pointer;
+      border: 1px solid transparent;
+      display: inline-flex;
+      align-items: center;
+      justify-content: flex-start;
+      text-align: left;
+      transition: background-color var(--dur-micro) var(--ease-out), color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .btn:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    .btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+    }
+    .btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary), var(--on-surface) 20%);
+    }
+    .btn-secondary {
+      background: var(--background);
+      color: var(--primary);
+      border-color: var(--primary);
+    }
+    .btn-secondary:hover:not(:disabled) {
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+    }
+    .btn-tab {
+      background: var(--background);
+      color: var(--on-surface-variant);
+      border: 0;
+      border-bottom: 2px solid var(--outline-variant);
+      padding: var(--space-sm) var(--space-md);
+    }
+    .btn-tab:hover:not(:disabled) {
+      background: var(--surface-container);
+      color: var(--on-surface);
+    }
+    .btn-tab.is-active {
+      color: var(--on-surface);
+      font-weight: 600;
+      border-bottom: var(--indicator);
+      background: var(--surface-container);
+    }
+
+    /* Tags */
+    .tag {
+      display: inline-flex;
+      align-items: center;
+      height: 24px;
+      padding: 0 var(--space-sm);
+      border-radius: var(--rounded-full);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      background: var(--primary-container);
+      color: var(--on-primary-container);
+      white-space: nowrap;
+    }
+    .tag-valid {
+      background: color-mix(in srgb, var(--tertiary) 15%, var(--background));
+      color: var(--tertiary);
+    }
+    .tag-invalid {
+      background: color-mix(in srgb, var(--error) 14%, var(--background));
+      color: var(--error);
+    }
+    .tag-neutral {
+      background: var(--surface-container-high);
+      color: var(--on-surface);
+    }
+
+    /* Notification strips */
+    .notice {
+      background: var(--surface-container);
+      border-left: 3px solid var(--primary);
+      padding: var(--space-md);
+      margin: var(--space-md) 0;
+    }
+    .notice-success { border-left-color: var(--tertiary); }
+    .notice-error { border-left-color: var(--error); }
+    .notice-title {
+      font-weight: 600;
+      font-size: 0.9375rem;
+      margin-bottom: var(--space-xs);
+      display: block;
+    }
+
+    /* Carbon Inputs & Sliders */
+    .control-group {
+      display: flex;
+      flex-direction: column;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+    }
+    .input-pair {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 96px;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    .carbon-input {
+      height: 40px;
+      background: var(--background);
+      border: 0;
+      border-bottom: var(--field-rule);
+      padding: 0 var(--space-sm);
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      width: 100%;
+      border-radius: 0;
+    }
+    .carbon-input:focus {
+      outline: 2px solid var(--focus);
+      outline-offset: 0;
+      border-bottom-color: var(--primary);
+    }
+    input[type="range"].carbon-range {
+      width: 100%;
+      accent-color: var(--primary);
+      height: 40px;
+      cursor: pointer;
+      margin: 0;
+    }
+
+    /* Tables */
+    .carbon-table-wrap {
+      overflow-x: auto;
+      border-bottom: var(--rule);
+    }
+    table.carbon-table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    table.carbon-table th {
+      background: var(--surface-container-high);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      text-align: left;
+      padding: var(--space-sm) var(--space-md);
+      color: var(--on-surface);
+      border-bottom: var(--rule);
+    }
+    table.carbon-table td {
+      padding: var(--space-sm) var(--space-md);
+      border-bottom: var(--rule);
+      vertical-align: top;
+    }
+    table.carbon-table tbody tr:nth-child(even) {
+      background: var(--surface-container-low);
+    }
+    table.carbon-table .num {
+      font-family: var(--font-label);
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+      white-space: nowrap;
+    }
+
+    /* Equation boxes */
+    .eq-box {
+      background: var(--background);
+      border: var(--rule);
+      border-left: 2px solid var(--primary);
+      padding: var(--space-md);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+
+    /* SVG Schematics */
+    .schematic-stage {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .schematic-stage svg {
+      width: 100%;
+      height: auto;
+      display: block;
+    }
+    .svg-label {
+      font-family: var(--font-label);
+      font-size: 12px;
+      fill: var(--on-surface);
+    }
+    .svg-sub {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .svg-blue {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      fill: var(--primary);
+    }
+    .svg-green {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      fill: var(--tertiary);
+    }
+    .svg-red {
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+      fill: var(--error);
+    }
+
+    /* Matrix card */
+    .matrix-display {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+    }
+    .matrix-brackets {
+      display: inline-grid;
+      grid-template-columns: repeat(2, minmax(84px, 1fr));
+      gap: var(--space-sm) var(--space-md);
+      padding: var(--space-sm) var(--space-md);
+      border-left: 2px solid var(--on-surface);
+      border-right: 2px solid var(--on-surface);
+      font-family: var(--font-label);
+      font-size: 1.0625rem;
+      font-variant-numeric: tabular-nums;
+      margin: var(--space-sm) 0;
+    }
+    .matrix-cell {
+      text-align: right;
+      padding: var(--space-xs) 0;
+    }
+
+    /* Lists */
+    .rule-list {
+      list-style: none;
+      margin: 0;
+      padding: 0;
+    }
+    .rule-list li {
+      padding: var(--space-sm) 0;
+      border-top: var(--rule);
+    }
+    .rule-list li:first-child {
+      border-top: 0;
+      padding-top: 0;
+    }
+
+    /* Quiz styles */
+    .quiz-card {
+      background: var(--surface-container);
+      padding: var(--space-lg);
+      border-left: 2px solid var(--outline);
+      transition: border-color var(--dur-short) var(--ease-out);
+    }
+    .quiz-card.is-correct { border-left-color: var(--tertiary); }
+    .quiz-card.is-wrong { border-left-color: var(--error); }
+    .quiz-options {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm);
+      margin: var(--space-md) 0;
+    }
+    .quiz-opt {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-sm) var(--space-md);
+      min-height: 44px;
+      text-align: left;
+      font-family: var(--font-body);
+      font-size: 0.9375rem;
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+    }
+    .quiz-opt:hover {
+      background: var(--surface-container-high);
+    }
+    .quiz-opt.is-selected {
+      background: var(--primary-container);
+      border-color: var(--primary);
+      font-weight: 600;
+    }
+
+    /* Details / Progressive disclosure */
+    details.carbon-details {
+      border-top: var(--rule);
+      border-bottom: var(--rule);
+      padding: var(--space-sm) 0;
+      margin: var(--space-md) 0;
+    }
+    details.carbon-details summary {
+      cursor: pointer;
+      font-weight: 600;
+      font-size: 0.9375rem;
+      color: var(--primary);
+      list-style: none;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    details.carbon-details summary::after {
+      content: '+';
+      font-family: var(--font-label);
+      font-size: 1.125rem;
+    }
+    details.carbon-details[open] summary::after {
+      content: '−';
+    }
+    .details-body {
+      padding-top: var(--space-sm);
+    }
+
+    /* Chart box */
+    .chart-box {
+      background: var(--background);
+      border: var(--rule);
+      padding: var(--space-md);
+      min-height: 340px;
+      position: relative;
+    }
+    .chart-legend {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-md);
+      margin-bottom: var(--space-sm);
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .legend-item {
+      display: inline-flex;
+      align-items: center;
+      gap: var(--space-xs);
+    }
+    .swatch {
+      width: 10px;
+      height: 10px;
+      display: inline-block;
+    }
+    .swatch-1 { background: var(--data-1); }
+    .swatch-2 { background: var(--data-2); }
+
+    /* Responsive adjustments */
+    @media (max-width: 820px) {
+      .split-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 640px) {
+      .page-grid { padding: var(--space-md); gap: var(--space-lg); }
+      .layer { padding: var(--space-md); }
+      .input-pair { grid-template-columns: 1fr; }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header>
+      <p class="mono-kicker">Análisis de Circuitos Eléctricos · Unidad VI</p>
+      <h1 class="headline display-title">Cuadripolos y <strong>Redes de dos Puertos</strong></h1>
+      <p class="deck">Cómo caracterizar, calcular e interpretar redes lineales mediante sus terminales de entrada y salida usando parámetros de admitancia ($Y$), impedancia ($Z$), híbridos ($h$) y sus circuitos equivalentes.</p>
+      <nav class="toc-strip" aria-label="Navegación de secciones">
+        <a class="toc-link is-active" href="#sec-6-1">6.1 Introducción</a>
+        <a class="toc-link" href="#sec-6-2-1">6.2.1 Parámetros Y</a>
+        <a class="toc-link" href="#sec-6-2-2">6.2.2 Parámetros Z</a>
+        <a class="toc-link" href="#sec-6-2-3">6.2.3 Parámetros h</a>
+        <a class="toc-link" href="#lab-workbench">Banco de Pruebas</a>
+        <a class="toc-link" href="#sec-6-2-4">6.2.4 Equivalentes</a>
+        <a class="toc-link" href="#sec-practica">Autoevaluación</a>
+      </nav>
+    </header>
+
+    <!-- 6.1 INTRODUCCIÓN -->
+    <section id="sec-6-1" class="section-block" style="border-top: 0; padding-top: 0;">
+      <div class="section-head">
+        <p class="mono-kicker">Sección 6.1 · Fundamentos</p>
+        <h2 class="headline section-title">Un cuadripolo reduce redes complejas a <strong>cuatro variables terminales</strong></h2>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <p>En el análisis previo de circuitos nos enfocamos en redes de <strong>un solo puerto</strong>: un par de terminales donde el equivalente de Thévenin o Norton resume toda la red interna en una sola impedancia y una fuente. Sin embargo, los amplificadores, transformadores, filtros y líneas de transmisión procesan señales que ingresan por un par de terminales y emergen por otro distinto.</p>
+          <p>Un <strong>puerto</strong> es un par de terminales de acceso sujeto a la <strong>condición de puerto</strong>: la corriente que entra por una terminal del par debe ser exactamente igual a la corriente que sale por la otra ($I_1 = I_1'$ e $I_2 = I_2'$). Por convención estándar, tanto $I_1$ como $I_2$ se definen <em>entrando</em> por las terminales superiores positivas de $V_1$ y $V_2$.</p>
+
+          <div class="layer-tight" style="margin-top: var(--space-md);">
+            <span class="tile-label">Tres reglas del modelo lineal de dos puertos</span>
+            <ul class="rule-list">
+              <li><strong>1. Sin energía almacenada ni fuentes independientes internas:</strong> La red interna solo contiene elementos pasivos lineales ($R, L, C$, transformadores) y se permiten <em>fuentes dependientes</em> (esenciales para modelar transistores y amplificadores operacionales).</li>
+              <li><strong>2. Conservación de corriente por puerto:</strong> En el puerto de entrada (a–b), $I_1$ entra por <em>a</em> y sale por <em>b</em>; en el puerto de salida (c–d), $I_2$ entra por <em>c</em> y sale por <em>d</em>.</li>
+              <li><strong>3. Sin puentes externos entre puertos:</strong> Las fuentes y las cargas se conectan directamente entre las terminales de un mismo puerto; conectar un elemento entre <em>a</em> y <em>c</em> viola el modelo.</li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Explorador interactivo 6.1 -->
+        <div class="layer">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm);">
+            <span class="tile-label" style="margin: 0;">Explorador 6.1 · Condición de puerto</span>
+            <span id="port-status-tag" class="tag tag-valid">VÁLIDO COMO CUADRIPOLO</span>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn btn-tab is-active" id="btn-port-valid" onclick="setPortCase('valid')">Operación estándar</button>
+            <button type="button" class="btn btn-tab" id="btn-port-dep" onclick="setPortCase('dependent')">Con fuente dependiente</button>
+            <button type="button" class="btn btn-tab" id="btn-port-cross" onclick="setPortCase('cross')">Conexión cruzada a–c</button>
+            <button type="button" class="btn btn-tab" id="btn-port-indep" onclick="setPortCase('independent')">Fuente independiente</button>
+          </div>
+
+          <div class="schematic-stage">
+            <svg id="svg-port-rule" viewBox="0 0 460 220" role="img" aria-label="Diagrama de condición de puerto en un cuadripolo">
+              <defs>
+                <marker id="arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+                </marker>
+                <marker id="arrow-red" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--error)"/>
+                </marker>
+                <marker id="arrow-ink" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+                  <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--on-surface)"/>
+                </marker>
+              </defs>
+              <!-- Caja del cuadripolo -->
+              <rect x="135" y="48" width="190" height="124" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="230" y="102" text-anchor="middle" class="svg-label" font-weight="600">RED LINEAL</text>
+              <text id="port-box-sub" x="230" y="120" text-anchor="middle" class="svg-sub">Elementos RLC pasivos</text>
+
+              <!-- Fuente dependiente / independiente opcional -->
+              <g id="port-internal-source" style="display: none;">
+                <polygon id="port-diamond" points="230,130 245,145 230,160 215,145" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+                <circle id="port-circle" cx="230" cy="145" r="14" fill="var(--background)" stroke="var(--error)" stroke-width="1.5" style="display: none;"/>
+                <text id="port-source-lbl" x="230" y="149" text-anchor="middle" class="svg-blue">gV₁</text>
+              </g>
+
+              <!-- Terminales Puerto 1 -->
+              <line x1="65" y1="74" x2="135" y2="74" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="65" y1="146" x2="135" y2="146" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="65" cy="74" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="65" cy="146" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="53" y="78" text-anchor="end" class="svg-label">a</text>
+              <text x="53" y="150" text-anchor="end" class="svg-label">b</text>
+              <text x="58" y="96" text-anchor="middle" class="svg-sub">+</text>
+              <text x="58" y="114" text-anchor="middle" class="svg-label">V₁</text>
+              <text x="58" y="134" text-anchor="middle" class="svg-sub">−</text>
+              <!-- Flechas I1 -->
+              <line x1="80" y1="64" x2="120" y2="64" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+              <text id="lbl-i1-top" x="100" y="57" text-anchor="middle" class="svg-blue">I₁</text>
+              <line x1="120" y1="158" x2="80" y2="158" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+              <text id="lbl-i1-bot" x="100" y="173" text-anchor="middle" class="svg-blue">I₁' = I₁</text>
+
+              <!-- Terminales Puerto 2 -->
+              <line x1="325" y1="74" x2="395" y2="74" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <line x1="325" y1="146" x2="395" y2="146" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="395" cy="74" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <circle cx="395" cy="146" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+              <text x="407" y="78" text-anchor="start" class="svg-label">c</text>
+              <text x="407" y="150" text-anchor="start" class="svg-label">d</text>
+              <text x="402" y="96" text-anchor="middle" class="svg-sub">+</text>
+              <text x="402" y="114" text-anchor="middle" class="svg-label">V₂</text>
+              <text x="402" y="134" text-anchor="middle" class="svg-sub">−</text>
+              <!-- Flechas I2 -->
+              <line x1="380" y1="64" x2="340" y2="64" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+              <text id="lbl-i2-top" x="360" y="57" text-anchor="middle" class="svg-blue">I₂</text>
+              <line x1="340" y1="158" x2="380" y2="158" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#arrow-blue)"/>
+              <text id="lbl-i2-bot" x="360" y="173" text-anchor="middle" class="svg-blue">I₂' = I₂</text>
+
+              <!-- Conexión prohibida a-c -->
+              <g id="port-cross-wire" style="display: none;">
+                <polyline points="65,74 65,24 395,24 395,74" fill="none" stroke="var(--error)" stroke-width="2" stroke-dasharray="5 3"/>
+                <rect x="195" y="12" width="70" height="22" fill="var(--background)" stroke="var(--error)" stroke-width="1.5"/>
+                <text x="230" y="27" text-anchor="middle" class="svg-red">R_ext</text>
+                <line x1="120" y1="19" x2="150" y2="19" stroke="var(--error)" stroke-width="1.5" marker-end="url(#arrow-red)"/>
+                <text x="135" y="12" text-anchor="middle" class="svg-red">I_fuga</text>
+              </g>
+            </svg>
+          </div>
+
+          <div id="port-rule-notice" class="notice notice-success" style="margin-bottom: 0;">
+            <span class="notice-title" id="port-rule-title">Condición de puerto satisfecha</span>
+            <span id="port-rule-desc">La corriente que entra por <em>a</em> sale íntegramente por <em>b</em> ($I_1 = I_1'$), y la de <em>c</em> sale por <em>d</em> ($I_2 = I_2'$). La red queda totalmente caracterizada por 4 parámetros independientes en una matriz $2 \times 2$.</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tabla panorámica de las 6 familias -->
+      <div style="margin-top: var(--space-lg);">
+        <h3 class="sub-title">¿Por qué existen seis conjuntos de parámetros?</h3>
+        <p class="prose-wide">Las cuatro variables terminales ($V_1, I_1, V_2, I_2$) pueden agruparse eligiendo cualquier pareja como variables independientes (excitación) y la otra pareja como variables dependientes (respuesta). Hay $\binom{4}{2} = 6$ formas posibles; en esta unidad dominaremos las tres más utilizadas en análisis de circuitos y electrónica.</p>
+        <div class="carbon-table-wrap">
+          <table class="carbon-table">
+            <thead>
+              <tr>
+                <th>Familia</th>
+                <th>Variables expresadas</th>
+                <th>En función de</th>
+                <th>Condición de prueba</th>
+                <th>Uso principal en ingeniería</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><strong>Admitancia ($Y$)</strong></td>
+                <td class="num">$I_1, I_2$</td>
+                <td class="num">$V_1, V_2$</td>
+                <td>Cortocircuito ($V_1=0, V_2=0$)</td>
+                <td>Conexión en <strong>paralelo</strong>; redes $\Pi$ y análisis nodal.</td>
+              </tr>
+              <tr>
+                <td><strong>Impedancia ($Z$)</strong></td>
+                <td class="num">$V_1, V_2$</td>
+                <td class="num">$I_1, I_2$</td>
+                <td>Circuito abierto ($I_1=0, I_2=0$)</td>
+                <td>Conexión en <strong>serie</strong>; redes T y análisis de mallas.</td>
+              </tr>
+              <tr>
+                <td><strong>Híbridos ($h$)</strong></td>
+                <td class="num">$V_1, I_2$</td>
+                <td class="num">$I_1, V_2$</td>
+                <td>Mixta ($V_2=0$ e $I_1=0$)</td>
+                <td>Modelado de <strong>transistores BJT</strong> en señal pequeña.</td>
+              </tr>
+              <tr>
+                <td>Híbridos inversos ($g$)</td>
+                <td class="num">$I_1, V_2$</td>
+                <td class="num">$V_1, I_2$</td>
+                <td>Mixta ($I_2=0$ y $V_1=0$)</td>
+                <td>Amplificadores de voltaje con realimentación.</td>
+              </tr>
+              <tr>
+                <td>Transmisión ($T$ / $ABCD$)</td>
+                <td class="num">$V_1, I_1$</td>
+                <td class="num">$V_2, -I_2$</td>
+                <td>Salida abierta o en corto</td>
+                <td>Conexión en <strong>cascada</strong> y líneas de transmisión.</td>
+              </tr>
+              <tr>
+                <td>Transmisión inversa ($T'$)</td>
+                <td class="num">$V_2, I_2$</td>
+                <td class="num">$V_1, -I_1$</td>
+                <td>Entrada abierta o en corto</td>
+                <td>Análisis inverso en redes en cascada.</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.2.1 PARÁMETROS Y -->
+    <section id="sec-6-2-1" class="section-block">
+      <div class="section-head">
+        <p class="mono-kicker">Sección 6.2.1 · Parámetros de Admitancia</p>
+        <h2 class="headline section-title">Parámetros <strong>$Y$ (admitancia en cortocircuito)</strong>: superposición de voltajes</h2>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <p>Cuando elegimos los voltajes de puerto $V_1$ y $V_2$ como variables independientes, la linealidad permite expresar las corrientes $I_1$ e $I_2$ como la superposición de las contribuciones de cada puerto:</p>
+          <div class="eq-box">
+            $$I_1 = y_{11} V_1 + y_{12} V_2 \qquad I_2 = y_{21} V_1 + y_{22} V_2 \qquad \Longleftrightarrow \qquad \begin{bmatrix} I_1 \\ I_2 \end{bmatrix} = \begin{bmatrix} y_{11} & y_{12} \\ y_{21} & y_{22} \end{bmatrix} \begin{bmatrix} V_1 \\ V_2 \end{bmatrix}$$
+          </div>
+          <p>Para aislar cada coeficiente $y_{ij}$ (medido en <strong>siemens, S</strong>), forzamos a cero uno de los voltajes mediante un <strong>cortocircuito</strong> en ese puerto:</p>
+          <ul class="rule-list">
+            <li><strong>$y_{11} = \left.\frac{I_1}{V_1}\right|_{V_2=0}$</strong> — <em>Admitancia de entrada en cortocircuito:</em> relación corriente-voltaje en la entrada cuando la salida está cortocircuitada.</li>
+            <li><strong>$y_{21} = \left.\frac{I_2}{V_1}\right|_{V_2=0}$</strong> — <em>Admitancia de transferencia directa:</em> corriente que fluye hacia el cortocircuito de salida por cada volt aplicado en la entrada.</li>
+            <li><strong>$y_{12} = \left.\frac{I_1}{V_2}\right|_{V_1=0}$</strong> — <em>Admitancia de transferencia inversa:</em> corriente en la entrada cortocircuitada al excitar la salida.</li>
+            <li><strong>$y_{22} = \left.\frac{I_2}{V_2}\right|_{V_1=0}$</strong> — <em>Admitancia de salida en cortocircuito:</em> admitancia vista desde la salida con la entrada en cortocircuito.</li>
+          </ul>
+        </div>
+
+        <div class="layer">
+          <span class="tile-label">Interpretación clave y regla de interconexión</span>
+          <p style="font-size: 0.9375rem;"><strong>Reciprocidad:</strong> Si la red contiene únicamente resistores, inductores, capacitores y transformadores (sin fuentes dependientes), se cumple $y_{12} = y_{21}$. En topologías pasivas tipo $\Pi$, ambos parámetros de transferencia son típicamente negativos debido a que la corriente entra por un puerto y sale por el cortocircuito opuesto.</p>
+          <div class="layer" style="margin-top: var(--space-md);">
+            <span class="tile-label">Conexión en paralelo</span>
+            <p style="font-size: 0.9375rem; margin-bottom: var(--space-xs);">Cuando dos cuadripolos $N_a$ y $N_b$ comparten los mismos voltajes terminales ($V_1 = V_{1a} = V_{1b}$ y $V_2 = V_{2a} = V_{2b}$), sus corrientes se suman:</p>
+            <div style="font-family: var(--font-label); font-size: 0.9375rem;">[Y_total] = [Y_a] + [Y_b]</div>
+          </div>
+          <div class="notice" style="margin-bottom: 0;">
+            <span class="notice-title">Precaución práctica</span>
+            En general, $y_{11} \neq 1/z_{11}$ ni $y_{12} \neq 1/z_{12}$. La matriz $[Y]$ es la <strong>inversa matricial</strong> de $[Z]$, no el recíproco elemento a elemento.
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.2.2 PARÁMETROS Z -->
+    <section id="sec-6-2-2" class="section-block">
+      <div class="section-head">
+        <p class="mono-kicker">Sección 6.2.2 · Parámetros de Impedancia</p>
+        <h2 class="headline section-title">Parámetros <strong>$Z$ (impedancia en circuito abierto)</strong>: superposición de corrientes</h2>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <p>En forma dual a los parámetros $Y$, si tomamos las corrientes de puerto $I_1$ e $I_2$ como variables independientes, obtenemos los voltajes $V_1$ y $V_2$ en función de coeficientes con unidades de <strong>ohms ($\Omega$)</strong>:</p>
+          <div class="eq-box">
+            $$V_1 = z_{11} I_1 + z_{12} I_2 \qquad V_2 = z_{21} I_1 + z_{22} I_2 \qquad \Longleftrightarrow \qquad \begin{bmatrix} V_1 \\ V_2 \end{bmatrix} = \begin{bmatrix} z_{11} & z_{12} \\ z_{21} & z_{22} \end{bmatrix} \begin{bmatrix} I_1 \\ I_2 \end{bmatrix}$$
+          </div>
+          <p>Para medir o calcular cada parámetro $z_{ij}$, anulamos una de las corrientes dejando ese puerto en <strong>circuito abierto</strong> ($I_2 = 0$ o $I_1 = 0$):</p>
+          <ul class="rule-list">
+            <li><strong>$z_{11} = \left.\frac{V_1}{I_1}\right|_{I_2=0}$</strong> — <em>Impedancia de entrada en circuito abierto:</em> impedancia vista hacia el puerto 1 con el puerto 2 abierto.</li>
+            <li><strong>$z_{21} = \left.\frac{V_2}{I_1}\right|_{I_2=0}$</strong> — <em>Impedancia de transferencia directa:</em> voltaje inducido en el puerto 2 abierto por unidad de corriente $I_1$.</li>
+            <li><strong>$z_{12} = \left.\frac{V_1}{I_2}\right|_{I_1=0}$</strong> — <em>Impedancia de transferencia inversa:</em> voltaje en el puerto 1 abierto por unidad de corriente $I_2$.</li>
+            <li><strong>$z_{22} = \left.\frac{V_2}{I_2}\right|_{I_1=0}$</strong> — <em>Impedancia de salida en circuito abierto:</em> impedancia vista hacia el puerto 2 con el puerto 1 abierto.</li>
+          </ul>
+        </div>
+
+        <div class="layer">
+          <span class="tile-label">Interpretación clave y límites de existencia</span>
+          <p style="font-size: 0.9375rem;"><strong>Reciprocidad y simetría:</strong> En una red bilateral sin fuentes dependientes se cumple $z_{12} = z_{21}$. Si además la red es eléctricamente simétrica desde ambos puertos, entonces $z_{11} = z_{22}$.</p>
+          <div class="layer" style="margin-top: var(--space-md);">
+            <span class="tile-label">Conexión en serie</span>
+            <p style="font-size: 0.9375rem; margin-bottom: var(--space-xs);">Al conectar dos cuadripolos $N_a$ y $N_b$ en serie (compartiendo corrientes $I_1$ e $I_2$), sus voltajes se suman:</p>
+            <div style="font-family: var(--font-label); font-size: 0.9375rem;">[Z_total] = [Z_a] + [Z_b]</div>
+          </div>
+          <div class="notice notice-error" style="margin-bottom: 0;">
+            <span class="notice-title">¿Cuándo no existen $Z$ o $Y$?</span>
+            Un <strong>transformador ideal</strong> ($V_1 = nV_2$, $I_2 = -nI_1$) no posee matriz $Z$ ni matriz $Y$ finitas porque $V_1$ no puede expresarse independientemente de $V_2$ mediante solo corrientes. Para esos casos se usan parámetros híbridos ($h$) o de transmisión ($ABCD$).
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.2.3 PARÁMETROS H -->
+    <section id="sec-6-2-3" class="section-block">
+      <div class="section-head">
+        <p class="mono-kicker">Sección 6.2.3 · Parámetros Híbridos</p>
+        <h2 class="headline section-title">Parámetros <strong>$h$ (híbridos)</strong>: el estándar para caracterizar transistores</h2>
+      </div>
+
+      <div class="split-grid">
+        <div>
+          <p>En dispositivos electrónicos como el transistor bipolar (BJT), la impedancia de salida es sumamente elevada. Intentar medir $z_{21}$ dejando la salida en circuito abierto ($I_2 = 0$) mientras se mantienen los voltajes de polarización en CD resulta difícil en laboratorio; es mucho más práctico medir una corriente de cortocircuito en la salida ($V_2 = 0$).</p>
+          <p>Por ello, los <strong>parámetros híbridos</strong> eligen como variables independientes a la corriente de entrada $I_1$ y al voltaje de salida $V_2$:</p>
+          <div class="eq-box">
+            $$V_1 = h_{11} I_1 + h_{12} V_2 \qquad I_2 = h_{21} I_1 + h_{22} V_2 \qquad \Longleftrightarrow \qquad \begin{bmatrix} V_1 \\ I_2 \end{bmatrix} = \begin{bmatrix} h_{11} & h_{12} \\ h_{21} & h_{22} \end{bmatrix} \begin{bmatrix} I_1 \\ V_2 \end{bmatrix}$$
+          </div>
+          <p>Reciben el nombre de <em>híbridos</em> porque sus cuatro coeficientes combinan dimensiones físicas distintas:</p>
+          <ul class="rule-list">
+            <li><strong>$h_{11} = h_i = \left.\frac{V_1}{I_1}\right|_{V_2=0}$ ($\Omega$)</strong> — <em>Impedancia de entrada en cortocircuito</em> (input).</li>
+            <li><strong>$h_{21} = h_f = \left.\frac{I_2}{I_1}\right|_{V_2=0}$ (adimensional)</strong> — <em>Ganancia de corriente directa en cortocircuito</em> (forward; equivale a $\beta$ en emisor común).</li>
+            <li><strong>$h_{12} = h_r = \left.\frac{V_1}{V_2}\right|_{I_1=0}$ (adimensional)</strong> — <em>Ganancia de voltaje inversa en circuito abierto</em> (reverse).</li>
+            <li><strong>$h_{22} = h_o = \left.\frac{I_2}{V_2}\right|_{I_1=0}$ (S)</strong> — <em>Admitancia de salida en circuito abierto</em> (output).</li>
+          </ul>
+        </div>
+
+        <div class="layer">
+          <span class="tile-label">Reciprocidad híbrida y aplicación en BJT</span>
+          <p style="font-size: 0.9375rem;"><strong>Signo opuesto en redes pasivas:</strong> En una red bilateral sin fuentes dependientes, la reciprocidad en parámetros $h$ toma la forma <strong>$h_{12} = -h_{21}$</strong>. El signo negativo refleja la inversión entre la ganancia de voltaje inversa y la de corriente directa.</p>
+          <div class="layer" style="margin-top: var(--space-md);">
+            <span class="tile-label">Notación clásica de hojas de datos (BJT)</span>
+            <p style="font-size: 0.875rem; margin-bottom: var(--space-sm);">En transistores de emisor común, los fabricantes suelen reportar valores típicos en torno a:</p>
+            <div style="font-family: var(--font-label); font-size: 0.875rem; display: grid; gap: var(--space-xs);">
+              <div>h_ie = h₁₁ ≈ 1.0 kΩ &nbsp; (impedancia entrada)</div>
+              <div>h_re = h₁₂ ≈ 4×10⁻⁴ &nbsp; (realimentación inversa)</div>
+              <div>h_fe = h₂₁ ≈ 50–300 &nbsp; (ganancia β)</div>
+              <div>h_oe = h₂₂ ≈ 25 µS &nbsp; (admitancia salida)</div>
+            </div>
+          </div>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant); margin-top: var(--space-md); margin-bottom: 0;">Cuando $h_{12} \approx 0$, el puerto de entrada queda desacoplado de las variaciones en la carga de salida.</p>
+        </div>
+      </div>
+    </section>
+
+    <!-- BANCO INTERACTIVO DE PRUEBAS (WORKBENCH) -->
+    <section id="lab-workbench" class="section-block">
+      <div class="section-head">
+        <p class="mono-kicker">Laboratorio Interactivo · Cálculo e Interpretación</p>
+        <h2 class="headline section-title">Banco de pruebas: mide <strong>$Y$, $Z$ y $h$</strong> en vivo sobre el circuito</h2>
+        <p class="prose-wide" style="margin-bottom: 0;">Selecciona una topología de referencia de los textos de ingeniería, ajusta sus componentes y conmuta entre las pruebas de cortocircuito y circuito abierto para observar cómo se obtiene cada parámetro paso a paso.</p>
+      </div>
+
+      <!-- Controles de topología y parámetros -->
+      <div class="layer" style="margin-bottom: var(--space-lg);">
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-md);">
+          <div>
+            <span class="tile-label">1. Topología del cuadripolo</span>
+            <div class="btn-row" id="topo-buttons">
+              <button type="button" class="btn btn-tab is-active" id="btn-topo-t" onclick="selectTopology('t_passive')">Red T pasiva (12 Ω, 3 Ω, 6 Ω)</button>
+              <button type="button" class="btn btn-tab" id="btn-topo-pi" onclick="selectTopology('pi_passive')">Red Π pasiva (5 Ω, 10 Ω, 20 Ω)</button>
+              <button type="button" class="btn btn-tab" id="btn-topo-active" onclick="selectTopology('active_vccs')">Red Π con fuente gₘV₁</button>
+              <button type="button" class="btn btn-tab" id="btn-topo-bjt" onclick="selectTopology('bjt_ce')">Transistor BJT (Emisor Común)</button>
+            </div>
+          </div>
+          <button type="button" class="btn btn-secondary" onclick="resetCurrentTopology()">Restaurar valores de libro</button>
+        </div>
+
+        <!-- Sliders dinámicos -->
+        <div id="workbench-sliders" class="equal-grid"></div>
+      </div>
+
+      <!-- Área principal de pruebas: Esquemático + Matriz y Derivación -->
+      <div class="split-grid">
+        <!-- Columna izquierda: Esquemático de prueba -->
+        <div class="layer">
+          <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-sm);">
+            <span class="tile-label" style="margin: 0;">2. Banco de medición en terminales</span>
+            <div class="btn-row">
+              <button type="button" class="btn btn-tab is-active" id="btn-mode-Y" onclick="setMeasureMode('Y')">Parámetros Y</button>
+              <button type="button" class="btn btn-tab" id="btn-mode-Z" onclick="setMeasureMode('Z')">Parámetros Z</button>
+              <button type="button" class="btn btn-tab" id="btn-mode-H" onclick="setMeasureMode('H')">Parámetros h</button>
+            </div>
+          </div>
+
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn btn-secondary" id="btn-step-1" onclick="setMeasureStep(1)">Prueba 1: Excitación en Puerto 1</button>
+            <button type="button" class="btn btn-secondary" id="btn-step-2" onclick="setMeasureStep(2)">Prueba 2: Excitación en Puerto 2</button>
+          </div>
+
+          <div class="schematic-stage">
+            <svg id="svg-workbench" viewBox="0 0 540 280" role="img" aria-label="Esquemático del banco de pruebas del cuadripolo"></svg>
+          </div>
+
+          <div id="workbench-test-caption" class="notice" style="margin-bottom: 0;">
+            <span class="notice-title" id="test-caption-title">Prueba en Puerto 1</span>
+            <span id="test-caption-body">Cargando condiciones de prueba…</span>
+          </div>
+        </div>
+
+        <!-- Columna derecha: Matriz calculada, reciprocidad y paso a paso -->
+        <div class="layer">
+          <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap; margin-bottom: var(--space-sm);">
+            <span class="tile-label" style="margin: 0;" id="matrix-panel-label">3. Matriz resultante</span>
+            <span id="reciprocity-tag" class="tag tag-valid">RED RECÍPROCA</span>
+          </div>
+
+          <div class="matrix-display">
+            <div id="matrix-eq-title" style="font-family: var(--font-label); font-size: 0.875rem; color: var(--on-surface-variant);"></div>
+            <div class="matrix-brackets" aria-live="polite">
+              <div class="matrix-cell" id="m-11">—</div>
+              <div class="matrix-cell" id="m-12">—</div>
+              <div class="matrix-cell" id="m-21">—</div>
+              <div class="matrix-cell" id="m-22">—</div>
+            </div>
+            <div style="display: flex; justify-content: space-between; flex-wrap: wrap; gap: var(--space-sm); font-family: var(--font-label); font-size: 0.8125rem; color: var(--on-surface-variant); border-top: var(--rule); padding-top: var(--space-sm);">
+              <span id="matrix-det">Δ = —</span>
+              <span id="matrix-recip-detail">Reciprocidad: —</span>
+            </div>
+          </div>
+
+          <div class="layer" style="margin-top: var(--space-md);">
+            <span class="tile-label">Cálculo e interpretación de la prueba activa</span>
+            <div id="step-derivations" style="font-family: var(--font-label); font-size: 0.84rem; display: grid; gap: var(--space-sm);"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 6.2.4 MODELADO DE CIRCUITOS EQUIVALENTES Y CONVERSIÓN -->
+    <section id="sec-6-2-4" class="section-block">
+      <div class="section-head">
+        <p class="mono-kicker">Sección 6.2.4 · Modelado y Equivalencia</p>
+        <h2 class="headline section-title">Circuitos equivalentes: <strong>un mismo comportamiento terminal</strong> en tres modelos</h2>
+        <p class="prose-wide" style="margin-bottom: 0;">Cualquier red lineal de dos puertos puede sustituirse por un circuito equivalente canónico construido a partir de sus parámetros $Y$, $Z$ o $h$. Si existen todos los conjuntos de parámetros, las matrices se convierten directamente entre sí y producen exactamente los mismos voltajes y corrientes al conectar una fuente y una carga.</p>
+      </div>
+
+      <!-- Selector de circuito equivalente y tabla de conversión simultánea -->
+      <div class="split-grid">
+        <div class="layer">
+          <span class="tile-label">Modelado del circuito equivalente (valores del banco actual)</span>
+          <div class="btn-row" style="margin-bottom: var(--space-md);">
+            <button type="button" class="btn btn-tab is-active" id="btn-eq-Y" onclick="setEquivModel('Y')">Modelo Y (VCCS)</button>
+            <button type="button" class="btn btn-tab" id="btn-eq-Z" onclick="setEquivModel('Z')">Modelo Z (CCVS)</button>
+            <button type="button" class="btn btn-tab" id="btn-eq-H" onclick="setEquivModel('H')">Modelo h (Híbrido)</button>
+            <button type="button" class="btn btn-tab" id="btn-eq-PI" onclick="setEquivModel('PI')">Pasivo T / Π</button>
+          </div>
+
+          <div class="schematic-stage">
+            <svg id="svg-equivalent" viewBox="0 0 540 250" role="img" aria-label="Circuito equivalente del cuadripolo"></svg>
+          </div>
+
+          <p id="equiv-caption" style="font-size: 0.9375rem; margin-top: var(--space-md); margin-bottom: 0;"></p>
+        </div>
+
+        <div class="layer">
+          <span class="tile-label">Conversión simultánea entre matrices ($Y \leftrightarrow Z \leftrightarrow h$)</span>
+          <p style="font-size: 0.875rem; color: var(--on-surface-variant);">Las tres representaciones describen la misma red física. Al modificar los componentes en el banco superior, todas las matrices se recalculan en tiempo real.</p>
+
+          <div class="param-grid-3" style="grid-template-columns: 1fr;">
+            <div class="matrix-display">
+              <span class="tile-label">Matriz [Y] (Admitancia en S o mS)</span>
+              <div style="font-family: var(--font-label); font-size: 0.9375rem;" id="conv-Y">—</div>
+            </div>
+            <div class="matrix-display">
+              <span class="tile-label">Matriz [Z] (Impedancia en Ω)</span>
+              <div style="font-family: var(--font-label); font-size: 0.9375rem;" id="conv-Z">—</div>
+            </div>
+            <div class="matrix-display">
+              <span class="tile-label">Matriz [h] (Híbrida: Ω, –, –, S)</span>
+              <div style="font-family: var(--font-label); font-size: 0.9375rem;" id="conv-H">—</div>
+            </div>
+          </div>
+
+          <details class="carbon-details" style="margin-bottom: 0;">
+            <summary>Ver fórmulas de conversión algebraica</summary>
+            <div class="details-body" style="font-size: 0.875rem;">
+              <p style="margin-bottom: var(--space-xs);">Con determinantes $\Delta Z = z_{11}z_{22} - z_{12}z_{21}$, $\Delta Y = y_{11}y_{22} - y_{12}y_{21}$ y $\Delta h = h_{11}h_{22} - h_{12}h_{21}$:</p>
+              <div style="overflow-x: auto;">
+                $$[Y] = \frac{1}{\Delta Z}\begin{bmatrix} z_{22} & -z_{12} \\ -z_{21} & z_{11} \end{bmatrix}, \qquad [Z] = \begin{bmatrix} \frac{\Delta h}{h_{22}} & \frac{h_{12}}{h_{22}} \\ -\frac{h_{21}}{h_{22}} & \frac{1}{h_{22}} \end{bmatrix}$$
+                $$[h] = \begin{bmatrix} \frac{\Delta Z}{z_{22}} & \frac{z_{12}}{z_{22}} \\ -\frac{z_{21}}{z_{22}} & \frac{1}{z_{22}} \end{bmatrix} = \begin{bmatrix} \frac{1}{y_{11}} & -\frac{y_{12}}{y_{11}} \\ \frac{y_{21}}{y_{11}} & \frac{\Delta Y}{y_{11}} \end{bmatrix}$$
+              </div>
+            </div>
+          </details>
+        </div>
+      </div>
+
+      <!-- Simulador de Cuadripolo Terminado -->
+      <div class="layer" style="margin-top: var(--space-lg);">
+        <div class="section-head" style="margin-bottom: var(--space-md);">
+          <span class="tile-label">Simulador de red terminada (Fuente + Cuadripolo + Carga)</span>
+          <h3 class="sub-title" style="margin-bottom: 0;">Conecta una fuente $(V_s, R_g)$ y una carga $R_L$ para predecir el desempeño completo</h3>
+        </div>
+
+        <div class="param-grid-3" style="margin-bottom: var(--space-lg);">
+          <div class="control-group">
+            <label class="control-label" for="input-vs">Voltaje de fuente V_s (V)</label>
+            <div class="input-pair">
+              <input type="range" class="carbon-range" id="slider-vs" min="0.001" max="24" step="0.001" value="12" oninput="syncTermSlider('vs', this.value)">
+              <input type="number" class="carbon-input" id="input-vs" min="0.001" max="100" step="0.001" value="12" oninput="syncTermNumber('vs', this.value)">
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="input-rg">Resistencia interna R_g (Ω)</label>
+            <div class="input-pair">
+              <input type="range" class="carbon-range" id="slider-rg" min="0" max="2000" step="1" value="1" oninput="syncTermSlider('rg', this.value)">
+              <input type="number" class="carbon-input" id="input-rg" min="0" max="10000" step="1" value="1" oninput="syncTermNumber('rg', this.value)">
+            </div>
+          </div>
+          <div class="control-group">
+            <label class="control-label" for="input-rl">Resistencia de carga R_L (Ω)</label>
+            <div class="input-pair">
+              <input type="range" class="carbon-range" id="slider-rl" min="1" max="10000" step="1" value="4" oninput="syncTermSlider('rl', this.value)">
+              <input type="number" class="carbon-input" id="input-rl" min="0.5" max="50000" step="1" value="4" oninput="syncTermNumber('rl', this.value)">
+            </div>
+          </div>
+        </div>
+
+        <div class="kpi-grid" style="margin-bottom: var(--space-lg);">
+          <div class="tile key-tile">
+            <span class="tile-label">Impedancia Z_ent</span>
+            <div class="tile-value" id="kpi-zent">—</div>
+            <span class="tile-sub">Vista desde la fuente</span>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Impedancia Z_sal</span>
+            <div class="tile-value" id="kpi-zsal">—</div>
+            <span class="tile-sub">Thévenin en salida</span>
+          </div>
+          <div class="tile key-tile">
+            <span class="tile-label">Ganancia A_v = V₂/V₁</span>
+            <div class="tile-value" id="kpi-av">—</div>
+            <span class="tile-sub">Signo indica fase</span>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Ganancia A_i = I₂/I₁</span>
+            <div class="tile-value" id="kpi-ai">—</div>
+            <span class="tile-sub">Relación de puertos</span>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Puerto 1 (V₁ / I₁)</span>
+            <div class="tile-value" id="kpi-p1">—</div>
+            <span class="tile-sub" id="kpi-p1-sub">—</span>
+          </div>
+          <div class="tile">
+            <span class="tile-label">Puerto 2 (V₂ / P_L)</span>
+            <div class="tile-value" id="kpi-p2">—</div>
+            <span class="tile-sub" id="kpi-p2-sub">—</span>
+          </div>
+        </div>
+
+        <div class="chart-box">
+          <div style="display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: var(--space-sm); margin-bottom: var(--space-xs);">
+            <h4 style="font-family: var(--font-headline); font-weight: 600; font-size: 1rem; margin: 0;">Barrido de resistencia de carga R_L: magnitud de ganancia |A_v| e impedancia de entrada Z_ent</h4>
+            <span class="tile-label" style="margin: 0;">R_L en escala logarítmica (1 Ω – 10 kΩ)</span>
+          </div>
+          <div class="chart-legend">
+            <span class="legend-item"><span class="swatch swatch-1"></span>|A_v| = |V₂ / V₁| (adimensional)</span>
+            <span class="legend-item"><span class="swatch swatch-2"></span>Z_ent (Ω)</span>
+          </div>
+          <div style="height: 270px; position: relative;">
+            <canvas id="load-sweep-chart"></canvas>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- AUTOEVALUACIÓN GUIADA -->
+    <section id="sec-practica" class="section-block">
+      <div class="section-head">
+        <p class="mono-kicker">Práctica Guiada · Verificación de Aprendizaje</p>
+        <h2 class="headline section-title">Comprueba tu dominio de <strong>$Y$, $Z$, $h$ y equivalentes</strong></h2>
+        <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: var(--space-md);">
+          <p style="margin: 0;">Resuelve estos cuatro ejercicios clásicos extraídos de los textos de referencia. Tu progreso se guarda automáticamente.</p>
+          <div class="btn-row">
+            <span class="tag tag-neutral" id="quiz-score-tag">Puntaje: 0 / 4</span>
+            <button type="button" class="btn btn-secondary" id="btn-reset-quiz" onclick="resetQuiz(this)">Reiniciar práctica</button>
+          </div>
+        </div>
+      </div>
+
+      <div id="quiz-container" style="display: grid; gap: var(--space-md);"></div>
+    </section>
+
+    <!-- FUENTES -->
+    <footer class="section-block" style="padding-top: var(--space-lg);">
+      <span class="tile-label">Fuentes de referencia utilizadas</span>
+      <p style="font-size: 0.875rem; color: var(--on-surface-variant); max-width: 78ch; margin-bottom: 0;">
+        Contenido y ejemplos numéricos fundamentados en: W. H. Hayt, J. E. Kemmerly y S. M. Durbin, <em>Análisis de circuitos en ingeniería</em> (5.ª y 8.ª ed.); J. D. Irwin, <em>Análisis básico de circuitos en ingeniería</em>; J. W. Nilsson y S. A. Riedel, <em>Circuitos eléctricos</em>; R. C. Dorf y J. A. Svoboda, <em>Circuitos eléctricos</em>; R. L. Boylestad, <em>Introducción al análisis de circuitos</em>; J. A. Edminister, <em>Circuitos eléctricos</em> (Serie Schaum); y C. M. Close, <em>The Analysis of Linear Circuits</em>.
+      </p>
+    </footer>
+
+  </div>
+
+  <api-shim></api-shim>
+  <script>
+    // =========================================================================
+    // ESTADO GLOBAL Y CONSTANTES (Sin comillas simples sin escapar)
+    // =========================================================================
+    var appState = {
+      portCase: `valid`,
+      topology: `t_passive`,
+      measureMode: `Y`,
+      measureStep: 1,
+      equivModel: `Y`,
+      params: {
+        t_passive: { r1: 12, r2: 3, r3: 6 },
+        pi_passive: { ra: 5, rc: 10, rb: 20 },
+        active_vccs: { r1: 500, rf: 2000, r2: 10000, gm: 40 },
+        bjt_ce: { hi: 1000, hr: 4, hf: 50, ho: 25 }
+      },
+      term: {
+        vs: 12,
+        rg: 1,
+        rl: 4
+      },
+      quizAnswers: {}
+    };
+
+    var DEFAULT_PARAMS = {
+      t_passive: { r1: 12, r2: 3, r3: 6 },
+      pi_passive: { ra: 5, rc: 10, rb: 20 },
+      active_vccs: { r1: 500, rf: 2000, r2: 10000, gm: 40 },
+      bjt_ce: { hi: 1000, hr: 4, hf: 50, ho: 25 }
+    };
+
+    var TOPO_CONTROLS = {
+      t_passive: [
+        { key: `r1`, label: `Resistencia serie entrada R₁ (Ω)`, min: 1, max: 50, step: 0.5 },
+        { key: `r2`, label: `Resistencia serie salida R₂ (Ω)`, min: 1, max: 50, step: 0.5 },
+        { key: `r3`, label: `Resistencia derivación central R₃ (Ω)`, min: 1, max: 50, step: 0.5 }
+      ],
+      pi_passive: [
+        { key: `ra`, label: `Resistencia paralelo entrada R_A (Ω)`, min: 1, max: 50, step: 0.5 },
+        { key: `rc`, label: `Resistencia puente serie R_C (Ω)`, min: 1, max: 50, step: 0.5 },
+        { key: `rb`, label: `Resistencia paralelo salida R_B (Ω)`, min: 1, max: 50, step: 0.5 }
+      ],
+      active_vccs: [
+        { key: `r1`, label: `Resistencia entrada R₁ (Ω)`, min: 100, max: 2000, step: 50 },
+        { key: `rf`, label: `Resistencia realimentación R_f (Ω)`, min: 500, max: 5000, step: 100 },
+        { key: `r2`, label: `Resistencia salida R₂ (Ω)`, min: 1000, max: 20000, step: 500 },
+        { key: `gm`, label: `Transconductancia gₘ (mS)`, min: 0, max: 60, step: 1 }
+      ],
+      bjt_ce: [
+        { key: `hi`, label: `Impedancia entrada hᵢ = h₁₁ (Ω)`, min: 200, max: 5000, step: 50 },
+        { key: `hr`, label: `Factor inverso hᵣ = h₁₂ (×10⁻⁴)`, min: 0, max: 20, step: 0.5 },
+        { key: `hf`, label: `Ganancia de corriente h_f = h₂₁`, min: 10, max: 300, step: 5 },
+        { key: `ho`, label: `Admitancia salida hₒ = h₂₂ (µS)`, min: 0, max: 100, step: 1 }
+      ]
+    };
+
+    var QUIZ_QUESTIONS = [
+      {
+        id: `q1`,
+        source: `Hayt / Irwin · Red Π resistiva`,
+        prompt: `En una red Π pasiva con R_A = 5 Ω (entrada), R_C = 10 Ω (puente) y R_B = 20 Ω (salida), ¿cuáles son los parámetros y₁₁ y y₁₂?`,
+        options: [
+          `y₁₁ = 0.30 S, y₁₂ = −0.10 S`,
+          `y₁₁ = 0.15 S, y₁₂ = +0.10 S`,
+          `y₁₁ = 15.0 S, y₁₂ = −10.0 S`,
+          `y₁₁ = 0.20 S, y₁₂ = −0.05 S`
+        ],
+        correct: 0,
+        explanation: `Al cortocircuitar el puerto 2 (V₂ = 0), la resistencia de 10 Ω queda en paralelo con la de 5 Ω: y₁₁ = 1/5 + 1/10 = 0.30 S. La corriente I₁ con V₁ = 0 y V₂ = 1 V entra hacia el nodo izquierdo y sale del cortocircuito en sentido opuesto a I₁: y₁₂ = −1/10 = −0.10 S.`
+      },
+      {
+        id: `q2`,
+        source: `Dorf / Irwin · Red T resistiva`,
+        prompt: `Una red T tiene R₁ = 12 Ω, R₂ = 3 Ω y rama común R₃ = 6 Ω. Si su matriz Z es [18, 6; 6, 9] Ω, ¿por qué y₁₁ NO es igual a 1/18 S?`,
+        options: [
+          `Porque y₁₁ se mide con la salida en circuito abierto, igual que z₁₁`,
+          `Porque [Y] es la inversa matricial [Z]⁻¹: y₁₁ = z₂₂ / ΔZ = 9 / 126 = 1/14 S`,
+          `Porque una red T no posee parámetros de admitancia`,
+          `Porque R₃ se multiplica por dos al invertir la matriz`
+        ],
+        correct: 1,
+        explanation: `Al pasar de Z a Y cambia la condición de frontera (de circuito abierto I₂ = 0 a cortocircuito V₂ = 0). Matemáticamente [Y] = [Z]⁻¹, donde ΔZ = 18(9) − 6(6) = 126 Ω², dando y₁₁ = z₂₂ / ΔZ = 9/126 = 1/14 S.`
+      },
+      {
+        id: `q3`,
+        source: `Hayt · Reciprocidad en parámetros h`,
+        prompt: `Se mide un cuadripolo pasivo lineal (sin fuentes dependientes) y se obtiene h₂₁ = −0.40. Sin hacer más mediciones, ¿qué valor debe tener h₁₂?`,
+        options: [
+          `h₁₂ = −0.40 Ω`,
+          `h₁₂ = +0.40 (adimensional)`,
+          `h₁₂ = −2.50 (recíproco)`,
+          `h₁₂ = 0 necesariamente`
+        ],
+        correct: 1,
+        explanation: `En toda red bilateral pasiva sin fuentes dependientes, la reciprocidad se manifiesta en los parámetros híbridos como h₁₂ = −h₂₁. Por lo tanto, si h₂₁ = −0.40, entonces h₁₂ = +0.40.`
+      },
+      {
+        id: `q4`,
+        source: `Boylestad · Transistor BJT con carga`,
+        prompt: `Un transistor en emisor común tiene h_i = 1 kΩ, h_r = 4×10⁻⁴, h_f = 50 y h_o = 25 µS, conectado a una carga R_L = 2 kΩ. ¿Cuál es su ganancia de corriente A_i = I₂ / I₁?`,
+        options: [
+          `A_i = 50.00 exactamente`,
+          `A_i = 47.62`,
+          `A_i = 25.00`,
+          `A_i = −99.01`
+        ],
+        correct: 1,
+        explanation: `Usando A_i = h_f / (1 + h_o·R_L) = 50 / (1 + 25×10⁻⁶ · 2000) = 50 / 1.050 = 47.62. Parte de la corriente controlada h_f·I₁ se desvía por la admitancia interna h_o en paralelo con la carga.`
+      }
+    ];
+
+    var loadChartInstance = null;
+
+    // =========================================================================
+    // PERSISTENCIA CON NOTEBOOKAPPAPI
+    // =========================================================================
+    function saveState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.setAppState === `function`) {
+        try {
+          window.notebookAppApi.setAppState(appState);
+        } catch (err) {
+          // Ignorar en modo standalone
+        }
+      }
+    }
+
+    async function loadInitialState() {
+      if (window.notebookAppApi && typeof window.notebookAppApi.getAppState === `function`) {
+        try {
+          var saved = await window.notebookAppApi.getAppState();
+          if (saved && typeof saved === `object`) {
+            if (saved.portCase) appState.portCase = saved.portCase;
+            if (saved.topology && DEFAULT_PARAMS[saved.topology]) appState.topology = saved.topology;
+            if (saved.measureMode) appState.measureMode = saved.measureMode;
+            if (saved.measureStep) appState.measureStep = saved.measureStep;
+            if (saved.equivModel) appState.equivModel = saved.equivModel;
+            if (saved.params) {
+              Object.keys(DEFAULT_PARAMS).forEach(function (k) {
+                if (saved.params[k]) {
+                  appState.params[k] = Object.assign({}, DEFAULT_PARAMS[k], saved.params[k]);
+                }
+              });
+            }
+            if (saved.term) appState.term = Object.assign({}, appState.term, saved.term);
+            if (saved.quizAnswers) appState.quizAnswers = saved.quizAnswers;
+          }
+        } catch (err) {
+          // Continuar con estado por defecto
+        }
+      }
+    }
+
+    // =========================================================================
+    // FORMATEO NUMÉRICO Y UTILIDADES
+    // =========================================================================
+    function fmtNum(val, decimals) {
+      if (val === null || val === undefined || !isFinite(val)) return `No existe`;
+      var d = typeof decimals === `number` ? decimals : 3;
+      if (Math.abs(val) < 1e-12) return `0`;
+      if (Math.abs(val) >= 10000 || (Math.abs(val) > 0 && Math.abs(val) < 0.001)) {
+        return val.toExponential(2);
+      }
+      return Number(val.toFixed(d)).toString();
+    }
+
+    function fmtOhms(val) {
+      if (val === null || !isFinite(val)) return `∞ (No existe)`;
+      if (Math.abs(val) >= 1000) return fmtNum(val / 1000, 2) + ` kΩ`;
+      return fmtNum(val, 2) + ` Ω`;
+    }
+
+    function fmtSiemens(val) {
+      if (val === null || !isFinite(val)) return `No existe`;
+      if (Math.abs(val) === 0) return `0 S`;
+      if (Math.abs(val) < 1e-3) return fmtNum(val * 1e6, 1) + ` µS`;
+      if (Math.abs(val) < 0.05) return fmtNum(val * 1000, 2) + ` mS`;
+      return fmtNum(val, 4) + ` S`;
+    }
+
+    // =========================================================================
+    // CÁLCULO EXACTO DE MATRICES Y, Z, H PARA CADA TOPOLOGÍA
+    // =========================================================================
+    function computeNetworkMatrices() {
+      var topo = appState.topology;
+      var p = appState.params[topo];
+      var Y = null;
+      var Z = null;
+      var H = null;
+      var isPassive = false;
+      var isReciprocal = false;
+
+      if (topo === `t_passive`) {
+        isPassive = true;
+        isReciprocal = true;
+        var z11 = p.r1 + p.r3;
+        var z12 = p.r3;
+        var z21 = p.r3;
+        var z22 = p.r2 + p.r3;
+        Z = { m11: z11, m12: z12, m21: z21, m22: z22, det: z11 * z22 - z12 * z21 };
+        Y = {
+          m11: z22 / Z.det,
+          m12: -z12 / Z.det,
+          m21: -z21 / Z.det,
+          m22: z11 / Z.det
+        };
+        Y.det = Y.m11 * Y.m22 - Y.m12 * Y.m21;
+        H = {
+          m11: Z.det / z22,
+          m12: z12 / z22,
+          m21: -z21 / z22,
+          m22: 1 / z22
+        };
+        H.det = H.m11 * H.m22 - H.m12 * H.m21;
+      } else if (topo === `pi_passive`) {
+        isPassive = true;
+        isReciprocal = true;
+        var y11 = 1 / p.ra + 1 / p.rc;
+        var y12 = -1 / p.rc;
+        var y21 = -1 / p.rc;
+        var y22 = 1 / p.rb + 1 / p.rc;
+        Y = { m11: y11, m12: y12, m21: y21, m22: y22, det: y11 * y22 - y12 * y21 };
+        Z = {
+          m11: y22 / Y.det,
+          m12: -y12 / Y.det,
+          m21: -y21 / Y.det,
+          m22: y11 / Y.det
+        };
+        Z.det = Z.m11 * Z.m22 - Z.m12 * Z.m21;
+        H = {
+          m11: 1 / y11,
+          m12: -y12 / y11,
+          m21: y21 / y11,
+          m22: Y.det / y11
+        };
+        H.det = H.m11 * H.m22 - H.m12 * H.m21;
+      } else if (topo === `active_vccs`) {
+        var gmS = p.gm * 1e-3;
+        isPassive = Math.abs(gmS) < 1e-12;
+        isReciprocal = isPassive;
+        var ay11 = 1 / p.r1 + 1 / p.rf;
+        var ay12 = -1 / p.rf;
+        var ay21 = gmS - 1 / p.rf;
+        var ay22 = 1 / p.rf + 1 / p.r2;
+        Y = { m11: ay11, m12: ay12, m21: ay21, m22: ay22, det: ay11 * ay22 - ay12 * ay21 };
+        if (Math.abs(Y.det) > 1e-15) {
+          Z = {
+            m11: ay22 / Y.det,
+            m12: -ay12 / Y.det,
+            m21: -ay21 / Y.det,
+            m22: ay11 / Y.det
+          };
+          Z.det = Z.m11 * Z.m22 - Z.m12 * Z.m21;
+        } else {
+          Z = { m11: Infinity, m12: Infinity, m21: Infinity, m22: Infinity, det: Infinity };
+        }
+        H = {
+          m11: 1 / ay11,
+          m12: -ay12 / ay11,
+          m21: ay21 / ay11,
+          m22: Y.det / ay11
+        };
+        H.det = H.m11 * H.m22 - H.m12 * H.m21;
+      } else if (topo === `bjt_ce`) {
+        var h11 = p.hi;
+        var h12 = p.hr * 1e-4;
+        var h21 = p.hf;
+        var h22 = p.ho * 1e-6;
+        isPassive = false;
+        isReciprocal = Math.abs(h12 + h21) < 1e-9;
+        H = { m11: h11, m12: h12, m21: h21, m22: h22, det: h11 * h22 - h12 * h21 };
+        Y = {
+          m11: 1 / h11,
+          m12: -h12 / h11,
+          m21: h21 / h11,
+          m22: H.det / h11
+        };
+        Y.det = Y.m11 * Y.m22 - Y.m12 * Y.m21;
+        if (Math.abs(h22) > 1e-12) {
+          Z = {
+            m11: H.det / h22,
+            m12: h12 / h22,
+            m21: -h21 / h22,
+            m22: 1 / h22
+          };
+          Z.det = Z.m11 * Z.m22 - Z.m12 * Z.m21;
+        } else {
+          Z = { m11: Infinity, m12: Infinity, m21: Infinity, m22: Infinity, det: Infinity };
+        }
+      }
+
+      return { Y: Y, Z: Z, H: H, isPassive: isPassive, isReciprocal: isReciprocal };
+    }
+
+    // =========================================================================
+    // EXPLORADOR 6.1: CONDICIÓN DE PUERTO
+    // =========================================================================
+    function setPortCase(caseId) {
+      appState.portCase = caseId;
+      var ids = [`valid`, `dependent`, `cross`, `independent`];
+      var btnMap = {
+        valid: `btn-port-valid`,
+        dependent: `btn-port-dep`,
+        cross: `btn-port-cross`,
+        independent: `btn-port-indep`
+      };
+      ids.forEach(function (id) {
+        var b = document.getElementById(btnMap[id]);
+        if (b) b.classList.toggle(`is-active`, id === caseId);
+      });
+
+      var tag = document.getElementById(`port-status-tag`);
+      var boxSub = document.getElementById(`port-box-sub`);
+      var intSrc = document.getElementById(`port-internal-source`);
+      var diamond = document.getElementById(`port-diamond`);
+      var circle = document.getElementById(`port-circle`);
+      var srcLbl = document.getElementById(`port-source-lbl`);
+      var crossWire = document.getElementById(`port-cross-wire`);
+      var lblI1Bot = document.getElementById(`lbl-i1-bot`);
+      var lblI2Bot = document.getElementById(`lbl-i2-bot`);
+      var notice = document.getElementById(`port-rule-notice`);
+      var nTitle = document.getElementById(`port-rule-title`);
+      var nDesc = document.getElementById(`port-rule-desc`);
+
+      if (!tag || !notice) return;
+
+      if (caseId === `valid`) {
+        tag.textContent = `VÁLIDO COMO CUADRIPOLO`;
+        tag.className = `tag tag-valid`;
+        boxSub.textContent = `Elementos RLC pasivos`;
+        intSrc.style.display = `none`;
+        crossWire.style.display = `none`;
+        lblI1Bot.textContent = `I₁' = I₁`;
+        lblI2Bot.textContent = `I₂' = I₂`;
+        notice.className = `notice notice-success`;
+        nTitle.textContent = `Condición de puerto satisfecha`;
+        nDesc.innerHTML = `La corriente que entra por <em>a</em> sale íntegramente por <em>b</em> (I₁ = I₁'), y la de <em>c</em> sale por <em>d</em> (I₂ = I₂'). La red queda caracterizada por 4 parámetros en una matriz 2×2.`;
+      } else if (caseId === `dependent`) {
+        tag.textContent = `VÁLIDO (RED ACTIVA LINEAL)`;
+        tag.className = `tag tag-valid`;
+        boxSub.textContent = `RLC + Fuente dependiente`;
+        intSrc.style.display = `block`;
+        diamond.style.display = `block`;
+        circle.style.display = `none`;
+        srcLbl.textContent = `gₘV₁`;
+        srcLbl.setAttribute(`class`, `svg-blue`);
+        crossWire.style.display = `none`;
+        lblI1Bot.textContent = `I₁' = I₁`;
+        lblI2Bot.textContent = `I₂' = I₂`;
+        notice.className = `notice notice-success`;
+        nTitle.textContent = `Se permiten fuentes dependientes`;
+        nDesc.innerHTML = `Las fuentes controladas (como gₘV₁ o βI₁) mantienen la proporcionalidad lineal con las entradas: si V₁ = 0 y V₂ = 0, las respuestas son nulas. No obstante, rompen la reciprocidad (y₁₂ ≠ y₂₁).`;
+      } else if (caseId === `cross`) {
+        tag.textContent = `INVÁLIDO (VIOLA CONDICIÓN DE PUERTO)`;
+        tag.className = `tag tag-invalid`;
+        boxSub.textContent = `Elementos RLC pasivos`;
+        intSrc.style.display = `none`;
+        crossWire.style.display = `block`;
+        lblI1Bot.textContent = `I₁' ≠ I₁`;
+        lblI2Bot.textContent = `I₂' ≠ I₂`;
+        notice.className = `notice notice-error`;
+        nTitle.textContent = `Conexión cruzada entre terminales a y c`;
+        nDesc.innerHTML = `Al colocar R_ext entre <em>a</em> y <em>c</em>, parte de I₁ se desvía hacia el puerto 2 sin regresar por <em>b</em>. Ya no se cumple I₁ = I₁' y las ecuaciones de dos puertos dejan de ser válidas; se requiere análisis nodal o de mallas general.`;
+      } else if (caseId === `independent`) {
+        tag.textContent = `INVÁLIDO (FUENTE INDEPENDIENTE INTERNA)`;
+        tag.className = `tag tag-invalid`;
+        boxSub.textContent = `Contiene fuente fija V₀`;
+        intSrc.style.display = `block`;
+        diamond.style.display = `none`;
+        circle.style.display = `block`;
+        srcLbl.textContent = `10 V`;
+        srcLbl.setAttribute(`class`, `svg-red`);
+        crossWire.style.display = `none`;
+        lblI1Bot.textContent = `I₁' = I₁`;
+        lblI2Bot.textContent = `I₂' = I₂`;
+        notice.className = `notice notice-error`;
+        nTitle.textContent = `Fuente independiente oculta dentro de la red`;
+        nDesc.innerHTML = `Si existe una fuente independiente de 10 V en el interior, al cortocircuitar ambos puertos (V₁ = 0, V₂ = 0) circularán corrientes no nulas. Las ecuaciones homogéneas I = [Y]V fallan porque falta un término constante adicional.`;
+      }
+      saveState();
+    }
+
+    // =========================================================================
+    // WORKBENCH: TOPOLOGÍAS Y CONTROLES
+    // =========================================================================
+    function renderSliders() {
+      var container = document.getElementById(`workbench-sliders`);
+      if (!container) return;
+      var topo = appState.topology;
+      var controls = TOPO_CONTROLS[topo];
+      var p = appState.params[topo];
+
+      var html = ``;
+      controls.forEach(function (c) {
+        var val = p[c.key];
+        html += `
+          <div class="control-group">
+            <label class="control-label" for="input-${c.key}">${c.label}</label>
+            <div class="input-pair">
+              <input type="range" class="carbon-range" id="slider-${c.key}" min="${c.min}" max="${c.max}" step="${c.step}" value="${val}" oninput="syncParamFromSlider('${c.key}', this.value)">
+              <input type="number" class="carbon-input" id="input-${c.key}" min="${c.min}" max="${c.max * 2}" step="${c.step}" value="${val}" oninput="syncParamFromNumber('${c.key}', this.value)">
+            </div>
+          </div>
+        `;
+      });
+      container.innerHTML = html;
+    }
+
+    function selectTopology(topo) {
+      appState.topology = topo;
+      var map = {
+        t_passive: `btn-topo-t`,
+        pi_passive: `btn-topo-pi`,
+        active_vccs: `btn-topo-active`,
+        bjt_ce: `btn-topo-bjt`
+      };
+      Object.keys(map).forEach(function (k) {
+        var b = document.getElementById(map[k]);
+        if (b) b.classList.toggle(`is-active`, k === topo);
+      });
+
+      // Ajustar terminación sugerida acorde a la escala de impedancia de la topología
+      if (topo === `t_passive` || topo === `pi_passive`) {
+        appState.term = { vs: 12, rg: 1, rl: 4 };
+      } else if (topo === `active_vccs`) {
+        appState.term = { vs: 1, rg: 100, rl: 500 };
+      } else if (topo === `bjt_ce`) {
+        appState.term = { vs: 0.01, rg: 500, rl: 2000 };
+      }
+      syncTermInputsUI();
+      renderSliders();
+      updateAllViews();
+      saveState();
+    }
+
+    function resetCurrentTopology() {
+      var topo = appState.topology;
+      appState.params[topo] = Object.assign({}, DEFAULT_PARAMS[topo]);
+      renderSliders();
+      updateAllViews();
+      saveState();
+    }
+
+    function syncParamFromSlider(key, val) {
+      var num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.params[appState.topology][key] = num;
+      var inputEl = document.getElementById(`input-` + key);
+      if (inputEl) inputEl.value = num;
+      updateAllViews();
+      saveState();
+    }
+
+    function syncParamFromNumber(key, val) {
+      var num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      appState.params[appState.topology][key] = num;
+      var sliderEl = document.getElementById(`slider-` + key);
+      if (sliderEl) sliderEl.value = num;
+      updateAllViews();
+      saveState();
+    }
+
+    function setMeasureMode(mode) {
+      appState.measureMode = mode;
+      [`Y`, `Z`, `H`].forEach(function (m) {
+        var b = document.getElementById(`btn-mode-` + m);
+        if (b) b.classList.toggle(`is-active`, m === mode);
+      });
+      updateAllViews();
+      saveState();
+    }
+
+    function setMeasureStep(step) {
+      appState.measureStep = step;
+      var b1 = document.getElementById(`btn-step-1`);
+      var b2 = document.getElementById(`btn-step-2`);
+      if (b1) b1.classList.toggle(`btn-primary`, step === 1);
+      if (b1) b1.classList.toggle(`btn-secondary`, step !== 1);
+      if (b2) b2.classList.toggle(`btn-primary`, step === 2);
+      if (b2) b2.classList.toggle(`btn-secondary`, step !== 2);
+      updateWorkbenchTest();
+      saveState();
+    }
+
+    function setEquivModel(model) {
+      appState.equivModel = model;
+      [`Y`, `Z`, `H`, `PI`].forEach(function (m) {
+        var b = document.getElementById(`btn-eq-` + m);
+        if (b) b.classList.toggle(`is-active`, m === model);
+      });
+      renderEquivalentCircuit();
+      saveState();
+    }
+
+    // =========================================================================
+    // DIBUJO SVG DEL BANCO DE PRUEBAS
+    // =========================================================================
+    function buildTopologyInnerSVG(topo, p) {
+      if (topo === `t_passive`) {
+        return `
+          <!-- Red T -->
+          <line x1="140" y1="80" x2="185" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="185" y="68" width="54" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="212" y="84" text-anchor="middle" class="svg-label">${p.r1} Ω</text>
+          <text x="212" y="61" text-anchor="middle" class="svg-sub">R₁</text>
+          <line x1="239" y1="80" x2="301" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="270" cy="80" r="3" fill="var(--on-surface)"/>
+          <rect x="301" y="68" width="54" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="328" y="84" text-anchor="middle" class="svg-label">${p.r2} Ω</text>
+          <text x="328" y="61" text-anchor="middle" class="svg-sub">R₂</text>
+          <line x1="355" y1="80" x2="400" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <!-- Rama derivacion central R3 -->
+          <line x1="270" y1="80" x2="270" y2="112" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="248" y="112" width="44" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="270" y="143" text-anchor="middle" class="svg-label">${p.r3} Ω</text>
+          <text x="300" y="143" text-anchor="start" class="svg-sub">R₃</text>
+          <line x1="270" y1="166" x2="270" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="270" cy="200" r="3" fill="var(--on-surface)"/>
+          <line x1="140" y1="200" x2="400" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+        `;
+      } else if (topo === `pi_passive`) {
+        return `
+          <!-- Red Pi -->
+          <line x1="140" y1="80" x2="243" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="190" cy="80" r="3" fill="var(--on-surface)"/>
+          <rect x="243" y="68" width="54" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="270" y="84" text-anchor="middle" class="svg-label">${p.rc} Ω</text>
+          <text x="270" y="61" text-anchor="middle" class="svg-sub">R_C</text>
+          <line x1="297" y1="80" x2="400" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="350" cy="80" r="3" fill="var(--on-surface)"/>
+          <!-- RA izq -->
+          <line x1="190" y1="80" x2="190" y2="112" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="168" y="112" width="44" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="190" y="143" text-anchor="middle" class="svg-label">${p.ra} Ω</text>
+          <text x="218" y="143" text-anchor="start" class="svg-sub">R_A</text>
+          <line x1="190" y1="166" x2="190" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="190" cy="200" r="3" fill="var(--on-surface)"/>
+          <!-- RB der -->
+          <line x1="350" y1="80" x2="350" y2="112" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="328" y="112" width="44" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="350" y="143" text-anchor="middle" class="svg-label">${p.rb} Ω</text>
+          <text x="322" y="143" text-anchor="end" class="svg-sub">R_B</text>
+          <line x1="350" y1="166" x2="350" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="350" cy="200" r="3" fill="var(--on-surface)"/>
+          <line x1="140" y1="200" x2="400" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+        `;
+      } else if (topo === `active_vccs`) {
+        return `
+          <!-- Red Pi Activa con VCCS -->
+          <line x1="140" y1="80" x2="235" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="180" cy="80" r="3" fill="var(--on-surface)"/>
+          <rect x="235" y="68" width="60" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="265" y="84" text-anchor="middle" class="svg-label">${p.rf} Ω</text>
+          <text x="265" y="61" text-anchor="middle" class="svg-sub">R_f</text>
+          <line x1="295" y1="80" x2="400" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="325" cy="80" r="3" fill="var(--on-surface)"/>
+          <circle cx="378" cy="80" r="3" fill="var(--on-surface)"/>
+          <!-- R1 izq -->
+          <line x1="180" y1="80" x2="180" y2="112" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="156" y="112" width="48" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="180" y="143" text-anchor="middle" class="svg-label">${p.r1}Ω</text>
+          <text x="209" y="143" text-anchor="start" class="svg-sub">R₁</text>
+          <line x1="180" y1="166" x2="180" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="180" cy="200" r="3" fill="var(--on-surface)"/>
+          <!-- VCCS gm*V1 -->
+          <line x1="325" y1="80" x2="325" y2="118" stroke="var(--primary)" stroke-width="1.5"/>
+          <polygon points="325,118 343,140 325,162 307,140" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="325" y1="126" x2="325" y2="152" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#wb-arrow-blue)"/>
+          <text x="303" y="144" text-anchor="end" class="svg-blue">${p.gm}m·V₁</text>
+          <line x1="325" y1="162" x2="325" y2="200" stroke="var(--primary)" stroke-width="1.5"/>
+          <circle cx="325" cy="200" r="3" fill="var(--on-surface)"/>
+          <!-- R2 der -->
+          <line x1="378" y1="80" x2="378" y2="112" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="355" y="112" width="46" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="378" y="143" text-anchor="middle" class="svg-label">${p.r2 >= 1000 ? (p.r2/1000) + `k` : p.r2}</text>
+          <text x="378" y="182" text-anchor="middle" class="svg-sub">R₂</text>
+          <line x1="378" y1="166" x2="378" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="378" cy="200" r="3" fill="var(--on-surface)"/>
+          <line x1="140" y1="200" x2="400" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+        `;
+      } else {
+        // BJT Emisor Común (Modelo híbrido interno)
+        return `
+          <!-- Entrada hi y hr*V2 -->
+          <line x1="140" y1="80" x2="162" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="162" y="68" width="56" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="190" y="84" text-anchor="middle" class="svg-label">${p.hi}Ω</text>
+          <text x="190" y="61" text-anchor="middle" class="svg-sub">hᵢ</text>
+          <line x1="218" y1="80" x2="238" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <line x1="238" y1="80" x2="238" y2="118" stroke="var(--primary)" stroke-width="1.5"/>
+          <polygon points="238,118 256,140 238,162 220,140" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="238" y="135" text-anchor="middle" class="svg-blue">+</text>
+          <text x="238" y="153" text-anchor="middle" class="svg-blue">−</text>
+          <text x="216" y="144" text-anchor="end" class="svg-blue">hᵣV₂</text>
+          <line x1="238" y1="162" x2="238" y2="200" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="140" y1="200" x2="238" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <!-- Salida hf*I1 y ho -->
+          <line x1="305" y1="80" x2="400" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <line x1="305" y1="200" x2="400" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="305" cy="80" r="3" fill="var(--on-surface)"/>
+          <circle cx="372" cy="80" r="3" fill="var(--on-surface)"/>
+          <line x1="305" y1="80" x2="305" y2="118" stroke="var(--primary)" stroke-width="1.5"/>
+          <polygon points="305,118 323,140 305,162 287,140" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="305" y1="126" x2="305" y2="152" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#wb-arrow-blue)"/>
+          <text x="283" y="144" text-anchor="end" class="svg-blue">${p.hf}I₁</text>
+          <line x1="305" y1="162" x2="305" y2="200" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="372" y1="80" x2="372" y2="112" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="350" y="112" width="44" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="372" y="143" text-anchor="middle" class="svg-label">${p.ho}µS</text>
+          <text x="372" y="182" text-anchor="middle" class="svg-sub">hₒ</text>
+          <line x1="372" y1="166" x2="372" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+        `;
+      }
+    }
+
+    function updateWorkbenchTest() {
+      var nets = computeNetworkMatrices();
+      var mode = appState.measureMode;
+      var step = appState.measureStep;
+      var topo = appState.topology;
+      var p = appState.params[topo];
+
+      // Sincronizar botones de paso
+      var b1 = document.getElementById(`btn-step-1`);
+      var b2 = document.getElementById(`btn-step-2`);
+      if (b1) {
+        b1.classList.toggle(`btn-primary`, step === 1);
+        b1.classList.toggle(`btn-secondary`, step !== 1);
+      }
+      if (b2) {
+        b2.classList.toggle(`btn-primary`, step === 2);
+        b2.classList.toggle(`btn-secondary`, step !== 2);
+      }
+
+      // Calcular condiciones terminales de prueba
+      var leftType = `open`;
+      var rightType = `open`;
+      var v1Str = ``, i1Str = ``, v2Str = ``, i2Str = ``;
+      var derivHTML = ``;
+      var capTitle = ``, capBody = ``;
+
+      if (mode === `Y`) {
+        if (step === 1) {
+          leftType = `vsource`;
+          rightType = `short`;
+          v1Str = `1 V`;
+          v2Str = `0 V (Corto)`;
+          i1Str = fmtSiemens(nets.Y.m11).replace(`S`, `A`);
+          i2Str = fmtSiemens(nets.Y.m21).replace(`S`, `A`);
+          capTitle = `Prueba Y — Paso 1: V₁ = 1 V con Puerto 2 en cortocircuito (V₂ = 0)`;
+          capBody = `Al cortocircuitar la salida, el segundo término (y·V₂) desaparece. Midiendo las corrientes resultantes obtenemos directamente y₁₁ e y₂₁.`;
+          derivHTML = `
+            <div><strong>y₁₁ = I₁ / V₁ |_(V₂=0)</strong> = ${fmtSiemens(nets.Y.m11)}</div>
+            <div><strong>y₂₁ = I₂ / V₁ |_(V₂=0)</strong> = ${fmtSiemens(nets.Y.m21)}</div>
+            <div style="color: var(--on-surface-variant);">Corriente medida en corto de salida: I₂ = ${i2Str}</div>
+          `;
+        } else {
+          leftType = `short`;
+          rightType = `vsource`;
+          v1Str = `0 V (Corto)`;
+          v2Str = `1 V`;
+          i1Str = fmtSiemens(nets.Y.m12).replace(`S`, `A`);
+          i2Str = fmtSiemens(nets.Y.m22).replace(`S`, `A`);
+          capTitle = `Prueba Y — Paso 2: V₂ = 1 V con Puerto 1 en cortocircuito (V₁ = 0)`;
+          capBody = `Cortocircuitamos la entrada y aplicamos 1 V a la salida. Las corrientes medidas entregan la admitancia de salida y₂₂ y la transferencia inversa y₁₂.`;
+          derivHTML = `
+            <div><strong>y₂₂ = I₂ / V₂ |_(V₁=0)</strong> = ${fmtSiemens(nets.Y.m22)}</div>
+            <div><strong>y₁₂ = I₁ / V₂ |_(V₁=0)</strong> = ${fmtSiemens(nets.Y.m12)}</div>
+            <div style="color: var(--on-surface-variant);">Corriente reflejada en entrada: I₁ = ${i1Str}</div>
+          `;
+        }
+      } else if (mode === `Z`) {
+        if (step === 1) {
+          leftType = `isource`;
+          rightType = `open`;
+          i1Str = `1 A`;
+          i2Str = `0 A (Abierto)`;
+          v1Str = isFinite(nets.Z.m11) ? fmtOhms(nets.Z.m11).replace(`Ω`, `V`) : `∞`;
+          v2Str = isFinite(nets.Z.m21) ? fmtOhms(nets.Z.m21).replace(`Ω`, `V`) : `∞`;
+          capTitle = `Prueba Z — Paso 1: I₁ = 1 A con Puerto 2 en circuito abierto (I₂ = 0)`;
+          capBody = `Al dejar abierto el puerto 2, la corriente I₂ es cero. La tensión en bornes del puerto 1 da z₁₁ y la tensión a circuito abierto en el puerto 2 da z₂₁.`;
+          derivHTML = `
+            <div><strong>z₁₁ = V₁ / I₁ |_(I₂=0)</strong> = ${fmtOhms(nets.Z.m11)}</div>
+            <div><strong>z₂₁ = V₂ / I₁ |_(I₂=0)</strong> = ${fmtOhms(nets.Z.m21)}</div>
+            <div style="color: var(--on-surface-variant);">Si hₒ = 0 en un BJT ideal, el circuito abierto impide definir Z.</div>
+          `;
+        } else {
+          leftType = `open`;
+          rightType = `isource`;
+          i1Str = `0 A (Abierto)`;
+          i2Str = `1 A`;
+          v1Str = isFinite(nets.Z.m12) ? fmtOhms(nets.Z.m12).replace(`Ω`, `V`) : `∞`;
+          v2Str = isFinite(nets.Z.m22) ? fmtOhms(nets.Z.m22).replace(`Ω`, `V`) : `∞`;
+          capTitle = `Prueba Z — Paso 2: I₂ = 1 A con Puerto 1 en circuito abierto (I₁ = 0)`;
+          capBody = `Con la entrada abierta (I₁ = 0) inyectamos 1 A en la salida para medir la impedancia de salida z₂₂ y el voltaje inverso z₁₂.`;
+          derivHTML = `
+            <div><strong>z₂₂ = V₂ / I₂ |_(I₁=0)</strong> = ${fmtOhms(nets.Z.m22)}</div>
+            <div><strong>z₁₂ = V₁ / I₂ |_(I₁=0)</strong> = ${fmtOhms(nets.Z.m12)}</div>
+          `;
+        }
+      } else {
+        // Modo H
+        if (step === 1) {
+          leftType = `isource`;
+          rightType = `short`;
+          i1Str = `1 A`;
+          v2Str = `0 V (Corto)`;
+          v1Str = fmtOhms(nets.H.m11).replace(`Ω`, `V`);
+          i2Str = fmtNum(nets.H.m21, 3) + ` A`;
+          capTitle = `Prueba h — Paso 1: I₁ = 1 A con Puerto 2 en cortocircuito (V₂ = 0)`;
+          capBody = `Anulando V₂ mediante un cortocircuito en la salida obtenemos la impedancia de entrada h₁₁ (hᵢ) y la ganancia de corriente directa h₂₁ (h_f).`;
+          derivHTML = `
+            <div><strong>h₁₁ = V₁ / I₁ |_(V₂=0)</strong> = ${fmtOhms(nets.H.m11)}</div>
+            <div><strong>h₂₁ = I₂ / I₁ |_(V₂=0)</strong> = ${fmtNum(nets.H.m21, 3)}</div>
+            <div style="color: var(--on-surface-variant);">Medición directa sin necesidad de abrir la salida de alta impedancia.</div>
+          `;
+        } else {
+          leftType = `open`;
+          rightType = `vsource`;
+          i1Str = `0 A (Abierto)`;
+          v2Str = `1 V`;
+          v1Str = fmtNum(nets.H.m12, 4) + ` V`;
+          i2Str = fmtSiemens(nets.H.m22).replace(`S`, `A`);
+          capTitle = `Prueba h — Paso 2: V₂ = 1 V con Puerto 1 en circuito abierto (I₁ = 0)`;
+          capBody = `Dejando la entrada abierta (I₁ = 0) y aplicando 1 V en la salida medimos la realimentación inversa de voltaje h₁₂ (hᵣ) y la admitancia de salida h₂₂ (hₒ).`;
+          derivHTML = `
+            <div><strong>h₁₂ = V₁ / V₂ |_(I₁=0)</strong> = ${fmtNum(nets.H.m12, 5)}</div>
+            <div><strong>h₂₂ = I₂ / V₂ |_(I₁=0)</strong> = ${fmtSiemens(nets.H.m22)}</div>
+          `;
+        }
+      }
+
+      // Render SVG del banco de pruebas
+      var svgEl = document.getElementById(`svg-workbench`);
+      if (svgEl) {
+        var leftHTML = ``;
+        if (leftType === `vsource`) {
+          leftHTML = `
+            <line x1="65" y1="80" x2="140" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="65" y1="200" x2="140" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="65" y1="80" x2="65" y2="118" stroke="var(--primary)" stroke-width="2"/>
+            <circle cx="65" cy="140" r="22" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="65" y="133" text-anchor="middle" class="svg-blue">+</text>
+            <text x="65" y="145" text-anchor="middle" class="svg-blue">1 V</text>
+            <text x="65" y="156" text-anchor="middle" class="svg-blue">−</text>
+            <line x1="65" y1="162" x2="65" y2="200" stroke="var(--primary)" stroke-width="2"/>
+            <text x="36" y="144" text-anchor="end" class="svg-blue">V₁</text>
+          `;
+        } else if (leftType === `isource`) {
+          leftHTML = `
+            <line x1="65" y1="80" x2="140" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="65" y1="200" x2="140" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="65" y1="80" x2="65" y2="118" stroke="var(--primary)" stroke-width="2"/>
+            <circle cx="65" cy="140" r="22" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="65" y1="154" x2="65" y2="128" stroke="var(--primary)" stroke-width="2" marker-end="url(#wb-arrow-blue)"/>
+            <line x1="65" y1="162" x2="65" y2="200" stroke="var(--primary)" stroke-width="2"/>
+            <text x="36" y="144" text-anchor="end" class="svg-blue">1 A</text>
+          `;
+        } else if (leftType === `short`) {
+          leftHTML = `
+            <line x1="75" y1="80" x2="140" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="75" y1="200" x2="140" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="75" y1="80" x2="75" y2="200" stroke="var(--tertiary)" stroke-width="2.5"/>
+            <text x="65" y="136" text-anchor="end" class="svg-green">CORTO</text>
+            <text x="65" y="152" text-anchor="end" class="svg-green">V₁ = 0</text>
+          `;
+        } else {
+          leftHTML = `
+            <line x1="85" y1="80" x2="140" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="85" y1="200" x2="140" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="85" cy="80" r="4" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="85" cy="200" r="4" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="75" y="136" text-anchor="end" class="svg-sub">ABIERTO</text>
+            <text x="75" y="152" text-anchor="end" class="svg-sub">I₁ = 0</text>
+          `;
+        }
+
+        var rightHTML = ``;
+        if (rightType === `vsource`) {
+          rightHTML = `
+            <line x1="400" y1="80" x2="475" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="400" y1="200" x2="475" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="475" y1="80" x2="475" y2="118" stroke="var(--primary)" stroke-width="2"/>
+            <circle cx="475" cy="140" r="22" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <text x="475" y="133" text-anchor="middle" class="svg-blue">+</text>
+            <text x="475" y="145" text-anchor="middle" class="svg-blue">1 V</text>
+            <text x="475" y="156" text-anchor="middle" class="svg-blue">−</text>
+            <line x1="475" y1="162" x2="475" y2="200" stroke="var(--primary)" stroke-width="2"/>
+            <text x="504" y="144" text-anchor="start" class="svg-blue">V₂</text>
+          `;
+        } else if (rightType === `isource`) {
+          rightHTML = `
+            <line x1="400" y1="80" x2="475" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="400" y1="200" x2="475" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="475" y1="80" x2="475" y2="118" stroke="var(--primary)" stroke-width="2"/>
+            <circle cx="475" cy="140" r="22" fill="var(--primary-container)" stroke="var(--primary)" stroke-width="2"/>
+            <line x1="475" y1="154" x2="475" y2="128" stroke="var(--primary)" stroke-width="2" marker-end="url(#wb-arrow-blue)"/>
+            <line x1="475" y1="162" x2="475" y2="200" stroke="var(--primary)" stroke-width="2"/>
+            <text x="504" y="144" text-anchor="start" class="svg-blue">1 A</text>
+          `;
+        } else if (rightType === `short`) {
+          rightHTML = `
+            <line x1="400" y1="80" x2="465" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="400" y1="200" x2="465" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="465" y1="80" x2="465" y2="200" stroke="var(--tertiary)" stroke-width="2.5"/>
+            <text x="475" y="136" text-anchor="start" class="svg-green">CORTO</text>
+            <text x="475" y="152" text-anchor="start" class="svg-green">V₂ = 0</text>
+          `;
+        } else {
+          rightHTML = `
+            <line x1="400" y1="80" x2="455" y2="80" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="400" y1="200" x2="455" y2="200" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="455" cy="80" r="4" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="455" cy="200" r="4" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="465" y="136" text-anchor="start" class="svg-sub">ABIERTO</text>
+            <text x="465" y="152" text-anchor="start" class="svg-sub">I₂ = 0</text>
+          `;
+        }
+
+        svgEl.innerHTML = `
+          <defs>
+            <marker id="wb-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+              <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+            </marker>
+          </defs>
+          <!-- Marco del cuadripolo -->
+          <rect x="140" y="34" width="260" height="190" fill="none" stroke="var(--outline-variant)" stroke-width="1" stroke-dasharray="4 3"/>
+          <text x="270" y="25" text-anchor="middle" class="svg-sub">CUADRIPOLO INTERNO</text>
+          ${buildTopologyInnerSVG(topo, p)}
+          ${leftHTML}
+          ${rightHTML}
+          <!-- Lecturas en puertos -->
+          <line x1="96" y1="68" x2="128" y2="68" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#wb-arrow-blue)"/>
+          <text x="112" y="59" text-anchor="middle" class="svg-blue">I₁ = ${i1Str}</text>
+          <text x="112" y="220" text-anchor="middle" class="svg-label">V₁ = ${v1Str}</text>
+
+          <line x1="444" y1="68" x2="412" y2="68" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#wb-arrow-blue)"/>
+          <text x="428" y="59" text-anchor="middle" class="svg-blue">I₂ = ${i2Str}</text>
+          <text x="428" y="220" text-anchor="middle" class="svg-label">V₂ = ${v2Str}</text>
+        `;
+      }
+
+      // Actualizar textos y matriz
+      var ct = document.getElementById(`test-caption-title`);
+      var cb = document.getElementById(`test-caption-body`);
+      var sd = document.getElementById(`step-derivations`);
+      if (ct) ct.textContent = capTitle;
+      if (cb) cb.textContent = capBody;
+      if (sd) sd.innerHTML = derivHTML;
+
+      // Mostrar matriz activa
+      var mat = nets[mode];
+      var m11 = document.getElementById(`m-11`);
+      var m12 = document.getElementById(`m-12`);
+      var m21 = document.getElementById(`m-21`);
+      var m22 = document.getElementById(`m-22`);
+      var eqT = document.getElementById(`matrix-eq-title`);
+      var detEl = document.getElementById(`matrix-det`);
+      var rTag = document.getElementById(`reciprocity-tag`);
+      var rDet = document.getElementById(`matrix-recip-detail`);
+
+      if (mode === `Y`) {
+        if (eqT) eqT.textContent = `[I] = [Y] · [V]`;
+        if (m11) m11.textContent = fmtSiemens(mat.m11);
+        if (m12) m12.textContent = fmtSiemens(mat.m12);
+        if (m21) m21.textContent = fmtSiemens(mat.m21);
+        if (m22) m22.textContent = fmtSiemens(mat.m22);
+        if (detEl) detEl.textContent = `ΔY = ` + fmtNum(mat.det, 5) + ` S²`;
+        if (rDet) rDet.textContent = nets.isReciprocal ? `y₁₂ = y₂₁ (Recíproca)` : `y₁₂ ≠ y₂₁ (No recíproca)`;
+      } else if (mode === `Z`) {
+        if (eqT) eqT.textContent = `[V] = [Z] · [I]`;
+        if (m11) m11.textContent = fmtOhms(mat.m11);
+        if (m12) m12.textContent = fmtOhms(mat.m12);
+        if (m21) m21.textContent = fmtOhms(mat.m21);
+        if (m22) m22.textContent = fmtOhms(mat.m22);
+        if (detEl) detEl.textContent = isFinite(mat.det) ? `ΔZ = ` + fmtNum(mat.det, 2) + ` Ω²` : `ΔZ = No existe`;
+        if (rDet) rDet.textContent = !isFinite(mat.m11) ? `Z indefinida (hₒ=0)` : (nets.isReciprocal ? `z₁₂ = z₂₁ (Recíproca)` : `z₁₂ ≠ z₂₁ (No recíproca)`);
+      } else {
+        if (eqT) eqT.textContent = `[V₁, I₂]ᵀ = [h] · [I₁, V₂]ᵀ`;
+        if (m11) m11.textContent = fmtOhms(mat.m11);
+        if (m12) m12.textContent = fmtNum(mat.m12, 4);
+        if (m21) m21.textContent = fmtNum(mat.m21, 3);
+        if (m22) m22.textContent = fmtSiemens(mat.m22);
+        if (detEl) detEl.textContent = `Δh = ` + fmtNum(mat.det, 4);
+        if (rDet) rDet.textContent = nets.isReciprocal ? `h₁₂ = −h₂₁ (Recíproca)` : `h₁₂ ≠ −h₂₁ (No recíproca)`;
+      }
+
+      if (rTag) {
+        if (nets.isReciprocal) {
+          rTag.textContent = `RED RECÍPROCA`;
+          rTag.className = `tag tag-valid`;
+        } else {
+          rTag.textContent = `NO RECÍPROCA (ACTIVA)`;
+          rTag.className = `tag tag-neutral`;
+        }
+      }
+    }
+
+    // =========================================================================
+    // SECCIÓN 6.2.4: CIRCUITOS EQUIVALENTES Y CONVERSIÓN
+    // =========================================================================
+    function renderEquivalentCircuit() {
+      var nets = computeNetworkMatrices();
+      var model = appState.equivModel;
+      var svg = document.getElementById(`svg-equivalent`);
+      var cap = document.getElementById(`equiv-caption`);
+      if (!svg || !cap) return;
+
+      var inner = ``;
+      if (model === `Y`) {
+        var Y = nets.Y;
+        inner = `
+          <!-- Modelo Y con 2 fuentes VCCS -->
+          <line x1="65" y1="65" x2="225" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <line x1="65" y1="190" x2="225" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="65" cy="65" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="65" cy="190" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="54" y="69" text-anchor="end" class="svg-label">V₁</text>
+          <!-- y11 -->
+          <circle cx="130" cy="65" r="3" fill="var(--on-surface)"/>
+          <circle cx="130" cy="190" r="3" fill="var(--on-surface)"/>
+          <line x1="130" y1="65" x2="130" y2="98" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="106" y="98" width="48" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="130" y="129" text-anchor="middle" class="svg-label">${fmtSiemens(Y.m11)}</text>
+          <text x="130" y="170" text-anchor="middle" class="svg-sub">y₁₁</text>
+          <line x1="130" y1="152" x2="130" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <!-- y12*V2 -->
+          <line x1="225" y1="65" x2="225" y2="103" stroke="var(--primary)" stroke-width="1.5"/>
+          <polygon points="225,103 243,125 225,147 207,125" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="225" y1="112" x2="225" y2="138" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#eq-arrow-blue)"/>
+          <text x="225" y="168" text-anchor="middle" class="svg-blue">y₁₂V₂ (${fmtSiemens(Y.m12)}·V₂)</text>
+          <line x1="225" y1="147" x2="225" y2="190" stroke="var(--primary)" stroke-width="1.5"/>
+
+          <!-- Puerto 2 -->
+          <line x1="315" y1="65" x2="475" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <line x1="315" y1="190" x2="475" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="475" cy="65" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="475" cy="190" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="486" y="69" text-anchor="start" class="svg-label">V₂</text>
+          <!-- y21*V1 -->
+          <line x1="315" y1="65" x2="315" y2="103" stroke="var(--primary)" stroke-width="1.5"/>
+          <polygon points="315,103 333,125 315,147 297,125" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="315" y1="112" x2="315" y2="138" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#eq-arrow-blue)"/>
+          <text x="315" y="168" text-anchor="middle" class="svg-blue">y₂₁V₁ (${fmtSiemens(Y.m21)}·V₁)</text>
+          <line x1="315" y1="147" x2="315" y2="190" stroke="var(--primary)" stroke-width="1.5"/>
+          <!-- y22 -->
+          <circle cx="410" cy="65" r="3" fill="var(--on-surface)"/>
+          <circle cx="410" cy="190" r="3" fill="var(--on-surface)"/>
+          <line x1="410" y1="65" x2="410" y2="98" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="386" y="98" width="48" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="410" y="129" text-anchor="middle" class="svg-label">${fmtSiemens(Y.m22)}</text>
+          <text x="410" y="170" text-anchor="middle" class="svg-sub">y₂₂</text>
+          <line x1="410" y1="152" x2="410" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+        `;
+        cap.textContent = `Modelo general de parámetros Y: dos ecuaciones nodales (LCK) en cada puerto. Cada puerto se representa mediante su admitancia propia en paralelo con una fuente de corriente controlada por el voltaje del otro puerto.`;
+      } else if (model === `Z`) {
+        var Z = nets.Z;
+        if (!isFinite(Z.m11)) {
+          inner = `<text x="270" y="125" text-anchor="middle" class="svg-red">La matriz Z no existe para este circuito (h₂₂ = 0 S implica Z₂₂ → ∞).</text>`;
+          cap.textContent = `Cuando la admitancia de salida en circuito abierto h₂₂ es cero (fuente de corriente ideal), la matriz Z diverge y debe usarse el modelo h o Y.`;
+        } else {
+          inner = `
+            <!-- Modelo Z con 2 fuentes CCVS -->
+            <line x1="65" y1="65" x2="105" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <rect x="105" y="53" width="60" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="135" y="69" text-anchor="middle" class="svg-label">${fmtOhms(Z.m11)}</text>
+            <text x="135" y="46" text-anchor="middle" class="svg-sub">z₁₁</text>
+            <line x1="165" y1="65" x2="215" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="215" y1="65" x2="215" y2="105" stroke="var(--primary)" stroke-width="1.5"/>
+            <polygon points="215,105 233,127 215,149 197,127" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="215" y="122" text-anchor="middle" class="svg-blue">+</text>
+            <text x="215" y="140" text-anchor="middle" class="svg-blue">−</text>
+            <text x="192" y="131" text-anchor="end" class="svg-blue">z₁₂I₂</text>
+            <text x="192" y="145" text-anchor="end" class="svg-sub">(${fmtOhms(Z.m12)}·I₂)</text>
+            <line x1="215" y1="149" x2="215" y2="190" stroke="var(--primary)" stroke-width="1.5"/>
+            <line x1="65" y1="190" x2="215" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="65" cy="65" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="65" cy="190" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="54" y="69" text-anchor="end" class="svg-label">V₁</text>
+
+            <!-- Puerto 2 -->
+            <line x1="325" y1="65" x2="375" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <rect x="375" y="53" width="60" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="405" y="69" text-anchor="middle" class="svg-label">${fmtOhms(Z.m22)}</text>
+            <text x="405" y="46" text-anchor="middle" class="svg-sub">z₂₂</text>
+            <line x1="435" y1="65" x2="475" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="325" y1="65" x2="325" y2="105" stroke="var(--primary)" stroke-width="1.5"/>
+            <polygon points="325,105 343,127 325,149 307,127" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+            <text x="325" y="122" text-anchor="middle" class="svg-blue">+</text>
+            <text x="325" y="140" text-anchor="middle" class="svg-blue">−</text>
+            <text x="348" y="131" text-anchor="start" class="svg-blue">z₂₁I₁</text>
+            <text x="348" y="145" text-anchor="start" class="svg-sub">(${fmtOhms(Z.m21)}·I₁)</text>
+            <line x1="325" y1="149" x2="325" y2="190" stroke="var(--primary)" stroke-width="1.5"/>
+            <line x1="325" y1="190" x2="475" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="475" cy="65" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="475" cy="190" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="486" y="69" text-anchor="start" class="svg-label">V₂</text>
+          `;
+          cap.textContent = `Modelo general de parámetros Z: dos mallas independientes (LVK). En cada puerto aparece la impedancia propia en serie con una fuente de voltaje controlada por la corriente del puerto contrario.`;
+        }
+      } else if (model === `H`) {
+        var H = nets.H;
+        inner = `
+          <!-- Modelo H híbrido (Thevenin en entrada, Norton en salida) -->
+          <line x1="65" y1="65" x2="105" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="105" y="53" width="60" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="135" y="69" text-anchor="middle" class="svg-label">${fmtOhms(H.m11)}</text>
+          <text x="135" y="46" text-anchor="middle" class="svg-sub">h₁₁ (hᵢ)</text>
+          <line x1="165" y1="65" x2="215" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <line x1="215" y1="65" x2="215" y2="105" stroke="var(--primary)" stroke-width="1.5"/>
+          <polygon points="215,105 233,127 215,149 197,127" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+          <text x="215" y="122" text-anchor="middle" class="svg-blue">+</text>
+          <text x="215" y="140" text-anchor="middle" class="svg-blue">−</text>
+          <text x="192" y="131" text-anchor="end" class="svg-blue">h₁₂V₂</text>
+          <text x="192" y="145" text-anchor="end" class="svg-sub">(${fmtNum(H.m12, 4)}·V₂)</text>
+          <line x1="215" y1="149" x2="215" y2="190" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="65" y1="190" x2="215" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="65" cy="65" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="65" cy="190" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="54" y="69" text-anchor="end" class="svg-label">V₁</text>
+
+          <!-- Puerto 2 Norton -->
+          <line x1="315" y1="65" x2="475" y2="65" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <line x1="315" y1="190" x2="475" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="475" cy="65" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <circle cx="475" cy="190" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="486" y="69" text-anchor="start" class="svg-label">V₂</text>
+          <line x1="315" y1="65" x2="315" y2="103" stroke="var(--primary)" stroke-width="1.5"/>
+          <polygon points="315,103 333,125 315,147 297,125" fill="var(--background)" stroke="var(--primary)" stroke-width="1.5"/>
+          <line x1="315" y1="112" x2="315" y2="138" stroke="var(--primary)" stroke-width="1.5" marker-end="url(#eq-arrow-blue)"/>
+          <text x="315" y="168" text-anchor="middle" class="svg-blue">h₂₁I₁ (${fmtNum(H.m21, 2)}·I₁)</text>
+          <line x1="315" y1="147" x2="315" y2="190" stroke="var(--primary)" stroke-width="1.5"/>
+          <circle cx="410" cy="65" r="3" fill="var(--on-surface)"/>
+          <circle cx="410" cy="190" r="3" fill="var(--on-surface)"/>
+          <line x1="410" y1="65" x2="410" y2="98" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <rect x="386" y="98" width="48" height="54" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+          <text x="410" y="129" text-anchor="middle" class="svg-label">${fmtSiemens(H.m22)}</text>
+          <text x="410" y="170" text-anchor="middle" class="svg-sub">h₂₂ (hₒ)</text>
+          <line x1="410" y1="152" x2="410" y2="190" stroke="var(--on-surface)" stroke-width="1.5"/>
+        `;
+        cap.textContent = `Modelo híbrido (h): circuito Thévenin en la entrada (LVK: V₁ = h₁₁I₁ + h₁₂V₂) y circuito Norton en la salida (LCK: I₂ = h₂₁I₁ + h₂₂V₂). Es el circuito equivalente estándar del transistor BJT.`;
+      } else {
+        // Equivalente Pasivo T y Pi si es recíproco
+        if (!nets.isReciprocal) {
+          inner = `
+            <text x="270" y="115" text-anchor="middle" class="svg-red">Red no recíproca: no existe equivalente puramente pasivo (T o Π).</text>
+            <text x="270" y="138" text-anchor="middle" class="svg-sub">Se requiere al menos una fuente dependiente (como en el modelo Y, Z o h).</text>
+          `;
+          cap.textContent = `Un circuito equivalente puramente pasivo (de tres impedancias en T o en Π) solo puede existir cuando la red cumple reciprocidad (z₁₂ = z₂₁ e y₁₂ = y₂₁).`;
+        } else {
+          var Zp = nets.Z;
+          var za = Zp.m11 - Zp.m12;
+          var zb = Zp.m22 - Zp.m12;
+          var zc = Zp.m12;
+          inner = `
+            <!-- Equivalente T pasivo de 3 impedancias -->
+            <line x1="65" y1="75" x2="135" y2="75" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <rect x="135" y="63" width="76" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="173" y="79" text-anchor="middle" class="svg-label">${fmtOhms(za)}</text>
+            <text x="173" y="55" text-anchor="middle" class="svg-sub">z₁₁ − z₁₂</text>
+            <line x1="211" y1="75" x2="329" y2="75" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="270" cy="75" r="3.5" fill="var(--on-surface)"/>
+            <rect x="329" y="63" width="76" height="24" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="367" y="79" text-anchor="middle" class="svg-label">${fmtOhms(zb)}</text>
+            <text x="367" y="55" text-anchor="middle" class="svg-sub">z₂₂ − z₁₂</text>
+            <line x1="405" y1="75" x2="475" y2="75" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <line x1="270" y1="75" x2="270" y2="108" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <rect x="236" y="108" width="68" height="52" fill="var(--surface-container)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="270" y="138" text-anchor="middle" class="svg-label">${fmtOhms(zc)}</text>
+            <text x="312" y="138" text-anchor="start" class="svg-sub">z₁₂ = z₂₁</text>
+            <line x1="270" y1="160" x2="270" y2="195" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="270" cy="195" r="3.5" fill="var(--on-surface)"/>
+            <line x1="65" y1="195" x2="475" y2="195" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="65" cy="75" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="65" cy="195" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="475" cy="75" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <circle cx="475" cy="195" r="3.5" fill="var(--background)" stroke="var(--on-surface)" stroke-width="1.5"/>
+            <text x="54" y="79" text-anchor="end" class="svg-label">V₁</text>
+            <text x="486" y="79" text-anchor="start" class="svg-label">V₂</text>
+          `;
+          cap.textContent = `Red T equivalente sin fuentes dependientes: válida exclusivamente para redes bilaterales recíprocas. Sus tres impedancias son (z₁₁ − z₁₂), (z₂₂ − z₁₂) y la rama común z₁₂.`;
+        }
+      }
+
+      svg.innerHTML = `
+        <defs>
+          <marker id="eq-arrow-blue" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="6" markerHeight="6" orient="auto-start-reverse">
+            <path d="M 0 1 L 10 5 L 0 9 z" fill="var(--primary)"/>
+          </marker>
+        </defs>
+        ${inner}
+      `;
+    }
+
+    function updateConversionMatrices() {
+      var nets = computeNetworkMatrices();
+      var cy = document.getElementById(`conv-Y`);
+      var cz = document.getElementById(`conv-Z`);
+      var ch = document.getElementById(`conv-H`);
+      if (cy) {
+        cy.innerHTML = `[ ${fmtSiemens(nets.Y.m11)} &nbsp; ${fmtSiemens(nets.Y.m12)} ]<br>[ ${fmtSiemens(nets.Y.m21)} &nbsp; ${fmtSiemens(nets.Y.m22)} ]`;
+      }
+      if (cz) {
+        cz.innerHTML = isFinite(nets.Z.m11)
+          ? `[ ${fmtOhms(nets.Z.m11)} &nbsp; ${fmtOhms(nets.Z.m12)} ]<br>[ ${fmtOhms(nets.Z.m21)} &nbsp; ${fmtOhms(nets.Z.m22)} ]`
+          : `No existe (admitancia de salida hₒ = 0 S)`;
+      }
+      if (ch) {
+        ch.innerHTML = `[ ${fmtOhms(nets.H.m11)} &nbsp; ${fmtNum(nets.H.m12, 4)} ]<br>[ ${fmtNum(nets.H.m21, 3)} &nbsp; ${fmtSiemens(nets.H.m22)} ]`;
+      }
+    }
+
+    // =========================================================================
+    // SIMULADOR DE CUADRIPOLO TERMINADO Y GRÁFICA CHART.JS
+    // =========================================================================
+    function solveTerminated(H, vs, rg, rl) {
+      var denomAi = 1 + H.m22 * rl;
+      var ai = H.m21 / denomAi;
+      var zent = H.m11 - (H.m12 * H.m21 * rl) / denomAi;
+      var i1 = vs / (rg + zent);
+      var v1 = i1 * zent;
+      var i2 = ai * i1;
+      var v2 = -i2 * rl;
+      var av = Math.abs(v1) > 1e-15 ? v2 / v1 : 0;
+      var zsalDen = H.m22 * (H.m11 + rg) - H.m12 * H.m21;
+      var zsal = Math.abs(zsalDen) > 1e-15 ? (H.m11 + rg) / zsalDen : Infinity;
+      var pl = (v2 * v2) / rl;
+      return { ai: ai, zent: zent, i1: i1, v1: v1, i2: i2, v2: v2, av: av, zsal: zsal, pl: pl };
+    }
+
+    function syncTermInputsUI() {
+      [`vs`, `rg`, `rl`].forEach(function (k) {
+        var s = document.getElementById(`slider-` + k);
+        var i = document.getElementById(`input-` + k);
+        if (s) s.value = appState.term[k];
+        if (i) i.value = appState.term[k];
+      });
+    }
+
+    function syncTermSlider(key, val) {
+      var num = parseFloat(val);
+      if (isNaN(num)) return;
+      appState.term[key] = num;
+      var inp = document.getElementById(`input-` + key);
+      if (inp) inp.value = num;
+      updateTerminatedView();
+      saveState();
+    }
+
+    function syncTermNumber(key, val) {
+      var num = parseFloat(val);
+      if (isNaN(num) || num < 0) return;
+      if (key === `rl` && num <= 0) num = 0.5;
+      appState.term[key] = num;
+      var sld = document.getElementById(`slider-` + key);
+      if (sld) sld.value = Math.min(parseFloat(sld.max), Math.max(parseFloat(sld.min), num));
+      updateTerminatedView();
+      saveState();
+    }
+
+    function fmtCurrent(val) {
+      if (Math.abs(val) < 1e-3) return fmtNum(val * 1e6, 1) + ` µA`;
+      if (Math.abs(val) < 0.1) return fmtNum(val * 1000, 2) + ` mA`;
+      return fmtNum(val, 3) + ` A`;
+    }
+
+    function fmtPower(val) {
+      if (val < 1e-3) return fmtNum(val * 1e6, 1) + ` µW`;
+      if (val < 0.1) return fmtNum(val * 1000, 2) + ` mW`;
+      return fmtNum(val, 3) + ` W`;
+    }
+
+    function updateTerminatedView() {
+      var nets = computeNetworkMatrices();
+      var H = nets.H;
+      var t = appState.term;
+      var res = solveTerminated(H, t.vs, t.rg, t.rl);
+
+      var kZent = document.getElementById(`kpi-zent`);
+      var kZsal = document.getElementById(`kpi-zsal`);
+      var kAv = document.getElementById(`kpi-av`);
+      var kAi = document.getElementById(`kpi-ai`);
+      var kP1 = document.getElementById(`kpi-p1`);
+      var kP1s = document.getElementById(`kpi-p1-sub`);
+      var kP2 = document.getElementById(`kpi-p2`);
+      var kP2s = document.getElementById(`kpi-p2-sub`);
+
+      if (kZent) kZent.textContent = fmtOhms(res.zent);
+      if (kZsal) kZsal.textContent = fmtOhms(res.zsal);
+      if (kAv) kAv.textContent = fmtNum(res.av, 3);
+      if (kAi) kAi.textContent = fmtNum(res.ai, 3);
+      if (kP1) kP1.textContent = fmtNum(res.v1, 3) + ` V`;
+      if (kP1s) kP1s.textContent = `I₁ = ` + fmtCurrent(res.i1);
+      if (kP2) kP2.textContent = fmtNum(res.v2, 3) + ` V`;
+      if (kP2s) kP2s.textContent = `P_L = ` + fmtPower(res.pl);
+
+      updateLoadChart(H, t.vs, t.rg);
+    }
+
+    function updateLoadChart(H, vs, rg) {
+      var canvas = document.getElementById(`load-sweep-chart`);
+      if (!canvas || typeof Chart === `undefined`) return;
+
+      var rlPoints = [1, 2, 5, 10, 20, 50, 100, 200, 500, 1000, 2000, 5000, 10000];
+      var labels = rlPoints.map(function (r) { return r >= 1000 ? (r / 1000) + `k` : String(r); });
+      var avData = [];
+      var zentData = [];
+
+      rlPoints.forEach(function (rl) {
+        var r = solveTerminated(H, vs, rg, rl);
+        avData.push(Number(Math.abs(r.av).toFixed(4)));
+        zentData.push(Number(r.zent.toFixed(2)));
+      });
+
+      var cs = getComputedStyle(document.documentElement);
+      var cData1 = cs.getPropertyValue(`--data-1`).trim();
+      var cData2 = cs.getPropertyValue(`--data-2`).trim();
+      var cGrid = cs.getPropertyValue(`--outline-variant`).trim();
+      var cAxis = cs.getPropertyValue(`--on-surface-variant`).trim();
+      var cInk = cs.getPropertyValue(`--on-surface`).trim();
+
+      if (loadChartInstance) {
+        loadChartInstance.data.labels = labels;
+        loadChartInstance.data.datasets[0].data = avData;
+        loadChartInstance.data.datasets[1].data = zentData;
+        loadChartInstance.update(`none`);
+        return;
+      }
+
+      loadChartInstance = new Chart(canvas.getContext(`2d`), {
+        type: `line`,
+        data: {
+          labels: labels,
+          datasets: [
+            {
+              label: `|A_v|`,
+              data: avData,
+              borderColor: cData1,
+              backgroundColor: cData1,
+              borderWidth: 2,
+              pointRadius: 3,
+              tension: 0.15,
+              yAxisID: `y`
+            },
+            {
+              label: `Z_ent (Ω)`,
+              data: zentData,
+              borderColor: cData2,
+              backgroundColor: cData2,
+              borderWidth: 2,
+              pointRadius: 3,
+              tension: 0.15,
+              yAxisID: `y1`
+            }
+          ]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          interaction: { mode: `index`, intersect: false },
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              backgroundColor: cInk,
+              cornerRadius: 0,
+              titleFont: { family: `IBM Plex Mono` },
+              bodyFont: { family: `IBM Plex Mono` }
+            }
+          },
+          scales: {
+            x: {
+              title: {
+                display: true,
+                text: `Resistencia de carga R_L (Ω)`,
+                color: cAxis,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              },
+              grid: { color: cGrid },
+              ticks: { color: cAxis, font: { family: `IBM Plex Mono`, size: 11 } }
+            },
+            y: {
+              type: `linear`,
+              position: `left`,
+              title: {
+                display: true,
+                text: `|A_v|`,
+                color: cData1,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              },
+              grid: { color: cGrid },
+              ticks: { color: cData1, font: { family: `IBM Plex Mono`, size: 11 } }
+            },
+            y1: {
+              type: `linear`,
+              position: `right`,
+              title: {
+                display: true,
+                text: `Z_ent (Ω)`,
+                color: cData2,
+                font: { family: `IBM Plex Mono`, size: 11 }
+              },
+              grid: { drawOnChartArea: false },
+              ticks: { color: cData2, font: { family: `IBM Plex Mono`, size: 11 } }
+            }
+          }
+        }
+      });
+    }
+
+    function updateAllViews() {
+      updateWorkbenchTest();
+      renderEquivalentCircuit();
+      updateConversionMatrices();
+      updateTerminatedView();
+    }
+
+    // =========================================================================
+    // AUTOEVALUACIÓN GUIADA
+    // =========================================================================
+    function renderQuiz() {
+      var container = document.getElementById(`quiz-container`);
+      if (!container) return;
+
+      var correctCount = 0;
+      var html = ``;
+      QUIZ_QUESTIONS.forEach(function (q, idx) {
+        var ans = appState.quizAnswers[q.id];
+        var answered = typeof ans === `number`;
+        var isRight = answered && ans === q.correct;
+        if (isRight) correctCount++;
+
+        var cardCls = `quiz-card`;
+        if (answered) cardCls += isRight ? ` is-correct` : ` is-wrong`;
+
+        html += `
+          <div class="${cardCls}">
+            <div style="display: flex; justify-content: space-between; align-items: center; gap: var(--space-sm); flex-wrap: wrap;">
+              <span class="tile-label" style="margin: 0;">Ejercicio ${idx + 1} · ${q.source}</span>
+              ${answered ? (isRight ? `<span class="tag tag-valid">CORRECTO</span>` : `<span class="tag tag-invalid">REVISAR</span>`) : `<span class="tag tag-neutral">PENDIENTE</span>`}
+            </div>
+            <p style="font-weight: 600; margin-top: var(--space-sm); margin-bottom: var(--space-sm);">${q.prompt}</p>
+            <div class="quiz-options">
+        `;
+        q.options.forEach(function (opt, oIdx) {
+          var optCls = `quiz-opt` + (ans === oIdx ? ` is-selected` : ``);
+          html += `<button type="button" class="${optCls}" onclick="answerQuiz('${q.id}', ${oIdx})">${opt}</button>`;
+        });
+        html += `</div>`;
+        if (answered) {
+          html += `
+            <div class="notice ${isRight ? `notice-success` : `notice-error`}" style="margin-bottom: 0;">
+              <span class="notice-title">${isRight ? `Respuesta correcta` : `Solución paso a paso`}</span>
+              <span>${q.explanation}</span>
+            </div>
+          `;
+        }
+        html += `</div>`;
+      });
+
+      container.innerHTML = html;
+      var scoreTag = document.getElementById(`quiz-score-tag`);
+      if (scoreTag) {
+        scoreTag.textContent = `Puntaje: ${correctCount} / ${QUIZ_QUESTIONS.length}`;
+        scoreTag.className = correctCount === QUIZ_QUESTIONS.length ? `tag tag-valid` : `tag tag-neutral`;
+      }
+    }
+
+    function answerQuiz(qId, optionIdx) {
+      appState.quizAnswers[qId] = optionIdx;
+      renderQuiz();
+      saveState();
+    }
+
+    function resetQuiz(btn) {
+      if (btn && btn.dataset.armed !== `true`) {
+        btn.dataset.armed = `true`;
+        btn.textContent = `Confirmar reinicio`;
+        return;
+      }
+      if (btn) {
+        btn.dataset.armed = `false`;
+        btn.textContent = `Reiniciar práctica`;
+      }
+      appState.quizAnswers = {};
+      renderQuiz();
+      saveState();
+    }
+
+    // =========================================================================
+    // NAVEGACIÓN ACTIVA AL DESPLAZARSE
+    // =========================================================================
+    function initSectionObserver() {
+      var links = document.querySelectorAll(`.toc-link`);
+      if (!(`IntersectionObserver` in window) || !links.length) return;
+      var observer = new IntersectionObserver(function (entries) {
+        entries.forEach(function (entry) {
+          if (entry.isIntersecting) {
+            var id = entry.target.getAttribute(`id`);
+            links.forEach(function (lnk) {
+              lnk.classList.toggle(`is-active`, lnk.getAttribute(`href`) === `#` + id);
+            });
+          }
+        });
+      }, { rootMargin: `-20% 0px -65% 0px`, threshold: 0.05 });
+
+      document.querySelectorAll(`section[id]`).forEach(function (sec) {
+        observer.observe(sec);
+      });
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN
+    // =========================================================================
+    async function initApp() {
+      await loadInitialState();
+
+      // Sincronizar UI con estado restaurado
+      setPortCase(appState.portCase);
+      selectTopology(appState.topology);
+      setMeasureMode(appState.measureMode);
+      setMeasureStep(appState.measureStep);
+      setEquivModel(appState.equivModel);
+      renderQuiz();
+      initSectionObserver();
+
+      if (typeof renderMathInElement === `function`) {
+        try {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: `$$`, right: `$$`, display: true },
+              { left: `$`, right: `$`, display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (err) {
+          // Continuar si KaTeX falla
+        }
+      }
+
+      if (window.notebookAppApi && typeof window.notebookAppApi.notifyAppReady === `function`) {
+        window.notebookAppApi.notifyAppReady();
+      }
+    }
+
+    document.addEventListener(`DOMContentLoaded`, initApp);
+  </script>
+</body>
+</html>

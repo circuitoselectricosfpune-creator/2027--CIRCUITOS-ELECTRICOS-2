@@ -1,0 +1,3098 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="artifact-type" content="narrative">
+  <meta name="design-style" content="figure">
+  <title>Unidad II — Solución Clásica de Circuitos</title>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:ital,wght@0,400..900;1,400..900&family=Newsreader:ital,opsz,wght@0,6..72,200..800;1,6..72,200..800&family=Roboto+Mono:wght@100..700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.css">
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/katex.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/katex@0.18.2/dist/contrib/auto-render.min.js"></script>
+
+  <style>
+    :root {
+      color-scheme: light;
+
+      /* Page and surfaces (Figure) */
+      --background: #ffffff;
+      --surface-container-low: #f7f7f7;
+      --surface-container: #f2f2f2;
+      --surface-container-high: #ececec;
+
+      /* Ink */
+      --on-surface: #121212;
+      --on-surface-variant: #5f5f5f;
+
+      /* Rules */
+      --outline: #8a8a8a;
+      --outline-variant: #e3e3e3;
+
+      /* Accents */
+      --primary: #121212;
+      --on-primary: #ffffff;
+      --primary-container: #e8e8e8;
+      --on-primary-container: #121212;
+      --secondary: #1f5fa8;
+      --tertiary: #b43c0b;
+      --error: #b42318;
+      --on-error: #ffffff;
+
+      /* Data series */
+      --data-1: #e8590c;
+      --data-2: #2f6db5;
+      --data-3: #1b8a6b;
+      --data-4: #8e5bb5;
+      --data-context: #c4c4c4;
+
+      /* Semantic */
+      --positive: #1b8a6b;
+      --warning: #b45309;
+      --focus: #1f5fa8;
+
+      /* Fonts */
+      --font-headline: 'Schibsted Grotesk', sans-serif;
+      --font-body: 'Newsreader', serif;
+      --font-label: 'Roboto Mono', monospace;
+
+      /* Shape */
+      --rounded: 0.25rem;
+      --rounded-lg: 0;
+      --rounded-full: 0.25rem;
+
+      /* Style effects */
+      --ink-rule: 1px solid var(--on-surface);
+      --ink-rule-heavy: 2px solid var(--on-surface);
+      --hairline: 1px solid var(--outline-variant);
+      --grid-dash: 2 3;
+      --story-stroke: 3px;
+      --compare-stroke: 2px;
+      --context-stroke: 1.4px;
+      --bar-height: 6px;
+      --highlight-1: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-1) 15%, var(--background)) 60%);
+      --highlight-2: linear-gradient(transparent 60%, color-mix(in srgb, var(--data-2) 15%, var(--background)) 60%);
+
+      /* Narrative type scale */
+      --display-size: clamp(2.5rem, 1.5rem + 4vw, 4.5rem);
+      --headline-size: clamp(1.625rem, 1.2rem + 1.8vw, 2.35rem);
+      --subhead-size: clamp(1.1875rem, 1.05rem + 0.5vw, 1.4rem);
+      --body-size: clamp(1.0625rem, 1rem + 0.2vw, 1.15rem);
+      --label-size: clamp(0.75rem, 0.72rem + 0.12vw, 0.8125rem);
+
+      /* Spacing scale (4pt base) */
+      --space-xs: 0.25rem;
+      --space-sm: 0.5rem;
+      --space-md: 1rem;
+      --space-lg: 1.5rem;
+      --space-xl: 2.5rem;
+      --space-2xl: 4rem;
+      --space-3xl: 6rem;
+
+      /* Motion */
+      --ease-out: cubic-bezier(0.16, 1, 0.3, 1);
+      --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+      --dur-micro: 120ms;
+      --dur-short: 220ms;
+      --dur-long: 420ms;
+    }
+
+    /* Base reset */
+    *, *::before, *::after { box-sizing: border-box; }
+    html, body {
+      overflow-x: clip;
+      margin: 0;
+      padding: 0;
+      background: var(--background);
+      color: var(--on-surface);
+      font-family: var(--font-body);
+      font-size: var(--body-size);
+      line-height: 1.6;
+      -webkit-font-smoothing: antialiased;
+    }
+    header { position: static !important; }
+
+    .page-grid {
+      display: grid;
+      gap: var(--space-lg);
+      padding: var(--space-xl) var(--space-lg) var(--space-3xl);
+      max-width: 1120px;
+      margin: 0 auto;
+      overflow: hidden;
+    }
+    .page-grid * { min-width: 0; }
+
+    /* Focus rings */
+    :focus-visible {
+      outline: 2px solid var(--focus);
+      outline-offset: 2px;
+    }
+
+    /* Typography */
+    h1, h2, h3, h4 {
+      font-family: var(--font-headline);
+      color: var(--on-surface);
+      margin: 0;
+    }
+    h1 {
+      font-size: var(--display-size);
+      font-weight: 800;
+      letter-spacing: -0.025em;
+      line-height: 1.05;
+      max-width: 18ch;
+    }
+    h2 {
+      font-size: var(--headline-size);
+      font-weight: 700;
+      letter-spacing: -0.02em;
+      line-height: 1.12;
+      max-width: 34ch;
+    }
+    h3 {
+      font-size: var(--subhead-size);
+      font-weight: 600;
+      letter-spacing: -0.015em;
+      line-height: 1.25;
+    }
+    p {
+      margin: 0 0 var(--space-md) 0;
+      max-width: 65ch;
+    }
+    ul, ol {
+      margin: 0 0 var(--space-md) 0;
+      padding-left: var(--space-lg);
+      max-width: 65ch;
+    }
+    li { margin-bottom: var(--space-xs); }
+    strong { font-weight: 600; }
+
+    .kicker {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--tertiary);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .deck {
+      font-family: var(--font-body);
+      font-style: italic;
+      font-weight: 400;
+      font-size: clamp(1.125rem, 1.05rem + 0.35vw, 1.35rem);
+      line-height: 1.45;
+      color: var(--on-surface-variant);
+      max-width: 58ch;
+      margin-top: var(--space-sm);
+    }
+
+    /* Figure color-keyed highlights */
+    .hl-1 {
+      background: var(--highlight-1);
+      color: var(--tertiary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+    .hl-2 {
+      background: var(--highlight-2);
+      color: var(--secondary);
+      font-weight: 500;
+      padding: 0 var(--space-xs);
+    }
+
+    /* Mono values & labels */
+    .mono {
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+    }
+    .figure-value {
+      font-family: var(--font-label);
+      font-weight: 500;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.02em;
+      font-size: clamp(1.375rem, 1.15rem + 0.8vw, 1.85rem);
+      color: var(--on-surface);
+      line-height: 1.15;
+    }
+    .chart-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: var(--subhead-size);
+      margin-bottom: var(--space-xs);
+    }
+    .chart-sub, .source {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+    }
+    .source { margin-top: var(--space-sm); }
+
+    /* Masthead & Syllabus Index */
+    .masthead {
+      padding-bottom: var(--space-xl);
+      border-bottom: var(--ink-rule-heavy);
+    }
+    .syllabus-index {
+      margin-top: var(--space-xl);
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+    }
+    .syllabus-index-title {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.08em;
+      color: var(--on-surface-variant);
+      margin-bottom: var(--space-md);
+    }
+    .index-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(220px, 100%), 1fr));
+      gap: var(--space-sm) var(--space-lg);
+    }
+    .index-link {
+      display: flex;
+      align-items: baseline;
+      gap: var(--space-sm);
+      text-decoration: none;
+      color: var(--on-surface);
+      padding: var(--space-xs) 0;
+      border-bottom: var(--hairline);
+      transition: color var(--dur-micro) var(--ease-out), border-color var(--dur-micro) var(--ease-out);
+      min-height: 44px;
+    }
+    .index-link:hover {
+      color: var(--secondary);
+      border-bottom-color: var(--secondary);
+    }
+    .index-num {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      color: var(--tertiary);
+      flex-shrink: 0;
+    }
+    .index-name {
+      font-family: var(--font-headline);
+      font-size: 0.9375rem;
+      font-weight: 500;
+      line-height: 1.3;
+    }
+
+    /* Section framing */
+    .chapter {
+      padding-top: var(--space-2xl);
+      border-top: var(--hairline);
+      display: grid;
+      gap: var(--space-lg);
+    }
+    .chapter:first-of-type {
+      border-top: none;
+      padding-top: var(--space-lg);
+    }
+    .chapter-head {
+      max-width: 66ch;
+    }
+    .prose-block {
+      max-width: 65ch;
+    }
+
+    /* Asymmetric split layout for prose + figure/tool */
+    .split-layout {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+    .split-layout-wide {
+      display: grid;
+      grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr);
+      gap: var(--space-xl);
+      align-items: start;
+    }
+
+    /* Figure panel (only faint fill for tool sidebars / interactive rigs) */
+    .lab-panel {
+      background: var(--surface-container-low);
+      padding: var(--space-lg);
+      border-top: var(--ink-rule);
+      border-bottom: var(--hairline);
+      border-radius: var(--rounded-lg);
+      display: grid;
+      gap: var(--space-md);
+    }
+    .figure-frame {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-md);
+      display: grid;
+      gap: var(--space-sm);
+    }
+
+    /* Controls: Buttons, tabs, inputs, sliders */
+    .btn-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: var(--space-sm);
+      align-items: end;
+    }
+    button {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.875rem;
+      min-height: 44px;
+      padding: var(--space-sm) var(--space-md);
+      border-radius: var(--rounded);
+      border: 1px solid var(--outline);
+      background: var(--background);
+      color: var(--on-surface);
+      cursor: pointer;
+      transition: background-color var(--dur-micro) var(--ease-out),
+                  color var(--dur-micro) var(--ease-out),
+                  border-color var(--dur-micro) var(--ease-out);
+    }
+    button:hover:not(:disabled) {
+      border-color: var(--on-surface);
+      background: var(--surface-container);
+    }
+    button:active:not(:disabled) {
+      background: var(--primary-container);
+    }
+    button:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
+    button.btn-primary {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+    button.btn-primary:hover:not(:disabled) {
+      background: color-mix(in srgb, var(--primary) 82%, var(--surface-container-high));
+      border-color: var(--primary);
+    }
+    button.is-selected {
+      background: var(--primary);
+      color: var(--on-primary);
+      border-color: var(--primary);
+    }
+
+    .chip {
+      display: inline-block;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      padding: var(--space-xs) var(--space-sm);
+      background: var(--surface-container);
+      color: var(--on-surface-variant);
+      border-radius: var(--rounded-full);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+    }
+    .chip-story {
+      background: color-mix(in srgb, var(--data-1) 14%, var(--background));
+      color: var(--tertiary);
+    }
+    .chip-compare {
+      background: color-mix(in srgb, var(--data-2) 14%, var(--background));
+      color: var(--secondary);
+    }
+    .chip-positive {
+      background: color-mix(in srgb, var(--positive) 14%, var(--background));
+      color: var(--positive);
+    }
+
+    /* Form controls */
+    .controls-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(210px, 100%), 1fr));
+      gap: var(--space-md);
+      align-items: end;
+    }
+    .control-field {
+      display: grid;
+      gap: var(--space-xs);
+    }
+    .control-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      text-transform: uppercase;
+      letter-spacing: 0.05em;
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: var(--space-sm);
+    }
+    .dual-input {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr) 5.2rem;
+      gap: var(--space-sm);
+      align-items: center;
+    }
+    input[type="range"] {
+      width: 100%;
+      accent-color: var(--primary);
+      cursor: pointer;
+      min-height: 44px;
+      margin: 0;
+    }
+    input[type="number"], select, textarea {
+      font-family: var(--font-label);
+      font-size: 0.875rem;
+      color: var(--on-surface);
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-sm) var(--space-sm);
+      min-height: 44px;
+      width: 100%;
+    }
+    input[type="number"] {
+      text-align: right;
+      font-variant-numeric: tabular-nums;
+    }
+    input[type="number"]:focus, select:focus, textarea:focus {
+      border-color: var(--on-surface);
+    }
+    .checkbox-field {
+      display: flex;
+      align-items: center;
+      gap: var(--space-sm);
+      min-height: 44px;
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface);
+      cursor: pointer;
+    }
+    .checkbox-field input[type="checkbox"] {
+      width: 20px;
+      height: 20px;
+      accent-color: var(--primary);
+      cursor: pointer;
+    }
+    .inline-msg {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--error);
+      min-height: 1.2em;
+    }
+
+    /* Ink-ruled stat blocks */
+    .stats-row {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(min(170px, 100%), 1fr));
+      gap: var(--space-lg);
+      margin-top: var(--space-sm);
+    }
+    .stat {
+      border-top: var(--ink-rule);
+      padding-top: var(--space-sm);
+      border-radius: var(--rounded-lg);
+    }
+    .stat-label {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      display: block;
+      margin-bottom: var(--space-xs);
+    }
+    .stat-delta {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--tertiary);
+      margin-top: var(--space-xs);
+      display: block;
+    }
+    .stat-delta.compare { color: var(--secondary); }
+    .stat-delta.positive { color: var(--positive); }
+    .stat-bar {
+      height: var(--bar-height);
+      background: var(--surface-container-high);
+      margin-top: var(--space-sm);
+      overflow: hidden;
+    }
+    .stat-bar > span {
+      display: block;
+      height: 100%;
+      background: var(--data-1);
+      transition: width var(--dur-short) var(--ease-out);
+    }
+    .stat-bar > span.bar-compare { background: var(--data-2); }
+    .stat-bar > span.bar-positive { background: var(--data-3); }
+
+    /* Callouts & Formula Blocks */
+    .equation-band {
+      border-left: 3px solid var(--on-surface);
+      padding: var(--space-sm) var(--space-md);
+      background: var(--surface-container-low);
+      margin: var(--space-md) 0;
+      overflow-x: auto;
+    }
+    .equation-caption {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      color: var(--on-surface-variant);
+      margin-top: var(--space-xs);
+    }
+
+    /* Tables (Figure rules: no vertical lines, no zebra fills) */
+    .table-wrap {
+      overflow-x: auto;
+      width: 100%;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.9375rem;
+    }
+    thead th {
+      font-family: var(--font-label);
+      font-size: var(--label-size);
+      font-weight: 500;
+      text-transform: uppercase;
+      letter-spacing: 0.06em;
+      color: var(--on-surface-variant);
+      text-align: left;
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--ink-rule);
+    }
+    tbody td {
+      padding: var(--space-sm) var(--space-md) var(--space-sm) 0;
+      border-bottom: var(--hairline);
+      vertical-align: top;
+    }
+    th.num, td.num {
+      text-align: right;
+      font-family: var(--font-label);
+      font-variant-numeric: tabular-nums;
+      padding-right: 0;
+      padding-left: var(--space-md);
+    }
+
+    /* SVG Chart styling */
+    .chart-box {
+      width: 100%;
+      min-height: 290px;
+      position: relative;
+    }
+    .schematic-box {
+      width: 100%;
+      min-height: 200px;
+    }
+    svg.viz {
+      width: 100%;
+      height: auto;
+      display: block;
+      overflow: visible;
+    }
+    .gridline {
+      stroke: var(--outline-variant);
+      stroke-width: 1;
+      stroke-dasharray: var(--grid-dash);
+    }
+    .baseline {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .axis-tick {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface-variant);
+    }
+    .series-context {
+      stroke: var(--data-context);
+      stroke-width: var(--context-stroke);
+      fill: none;
+    }
+    .series-compare {
+      stroke: var(--data-2);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .series-story {
+      stroke: var(--data-1);
+      stroke-width: var(--story-stroke);
+      fill: none;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+    .series-positive {
+      stroke: var(--data-3);
+      stroke-width: var(--compare-stroke);
+      fill: none;
+      stroke-linecap: round;
+    }
+    .series-story-end { fill: var(--data-1); }
+    .series-compare-end { fill: var(--data-2); }
+    .label-story {
+      fill: var(--tertiary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-compare {
+      fill: var(--secondary);
+      font-family: var(--font-label);
+      font-size: 12px;
+      font-weight: 500;
+    }
+    .label-context {
+      fill: var(--on-surface-variant);
+      font-family: var(--font-label);
+      font-size: 11px;
+    }
+    .annot-leader {
+      stroke: var(--on-surface);
+      stroke-width: 1;
+    }
+    .annot-text {
+      font-family: var(--font-label);
+      font-size: 11px;
+      fill: var(--on-surface);
+    }
+
+    /* Circuit schematic SVG classes */
+    .ckt-wire { stroke: var(--on-surface); stroke-width: 2; fill: none; stroke-linecap: round; stroke-linejoin: round; }
+    .ckt-wire-muted { stroke: var(--outline); stroke-width: 1.5; fill: none; stroke-dasharray: 4 3; }
+    .ckt-wire-story { stroke: var(--data-1); stroke-width: 2.5; fill: none; stroke-linecap: round; }
+    .ckt-wire-compare { stroke: var(--data-2); stroke-width: 2.2; fill: none; stroke-linecap: round; }
+    .ckt-comp { stroke: var(--on-surface); stroke-width: 2; fill: var(--background); }
+    .ckt-label { font-family: var(--font-label); font-size: 12px; fill: var(--on-surface); font-weight: 500; }
+    .ckt-sub { font-family: var(--font-label); font-size: 11px; fill: var(--on-surface-variant); }
+    .ckt-node { fill: var(--on-surface); }
+
+    /* Stepper list for 2.4 */
+    .step-list {
+      display: grid;
+      gap: var(--space-sm);
+    }
+    .step-btn {
+      text-align: left;
+      display: grid;
+      gap: var(--space-xs);
+      padding: var(--space-md);
+      background: var(--background);
+      border: var(--hairline);
+      border-left: 3px solid var(--outline-variant);
+      border-radius: 0;
+      min-height: 44px;
+    }
+    .step-btn.is-selected {
+      background: var(--background);
+      color: var(--on-surface);
+      border-color: var(--outline-variant);
+      border-left: 3px solid var(--data-1);
+    }
+    .step-btn-title {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      color: var(--on-surface);
+    }
+    .step-btn-desc {
+      font-family: var(--font-body);
+      font-weight: 400;
+      font-size: 0.92rem;
+      color: var(--on-surface-variant);
+      line-height: 1.4;
+    }
+
+    /* SPICE Netlist editor */
+    .netlist-pre {
+      font-family: var(--font-label);
+      font-size: 0.8125rem;
+      line-height: 1.5;
+      background: var(--background);
+      border: 1px solid var(--outline);
+      border-radius: var(--rounded);
+      padding: var(--space-md);
+      margin: 0;
+      white-space: pre-wrap;
+      color: var(--on-surface);
+    }
+
+    /* Collapsible details */
+    details.note-box {
+      border-top: var(--hairline);
+      border-bottom: var(--hairline);
+      padding: var(--space-sm) 0;
+      max-width: 65ch;
+    }
+    details.note-box summary {
+      font-family: var(--font-headline);
+      font-weight: 600;
+      font-size: 0.95rem;
+      cursor: pointer;
+      min-height: 44px;
+      display: flex;
+      align-items: center;
+      color: var(--secondary);
+    }
+    details.note-box[open] summary {
+      margin-bottom: var(--space-sm);
+    }
+
+    /* Sources footer */
+    .sources-footer {
+      margin-top: var(--space-xl);
+      padding-top: var(--space-lg);
+      border-top: var(--ink-rule-heavy);
+      font-size: 0.9375rem;
+      color: var(--on-surface-variant);
+    }
+
+    /* Responsive container & mobile rules */
+    .lab-container { container-type: inline-size; }
+    @container (max-width: 680px) {
+      .split-layout, .split-layout-wide {
+        grid-template-columns: 1fr;
+      }
+    }
+    @media (max-width: 640px) {
+      .page-grid {
+        padding: var(--space-lg) var(--space-md) var(--space-2xl);
+      }
+      .split-layout, .split-layout-wide {
+        grid-template-columns: 1fr;
+        gap: var(--space-lg);
+      }
+      .lab-panel {
+        padding: var(--space-md);
+      }
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      *, *::before, *::after {
+        animation-duration: 0.01ms !important;
+        transition-duration: 0.01ms !important;
+        scroll-behavior: auto !important;
+      }
+    }
+  </style>
+</head>
+<body>
+  <main class="page-grid">
+
+    <!-- MASTHEAD -->
+    <header class="masthead">
+      <span class="kicker">Unidad II · Análisis de Circuitos en el Dominio del Tiempo</span>
+      <h1>Solución Clásica de Circuitos</h1>
+      <p class="deck">
+        Cómo la energía almacenada en capacitores e inductores transforma las ecuaciones algebraicas en ecuaciones diferenciales, y cómo predecir cada transitorio mediante constantes de tiempo, equivalentes de Thévenin, conservación eléctrica y simulación numérica.
+      </p>
+
+      <nav class="syllabus-index" aria-label="Índice de temas de la Unidad II">
+        <div class="syllabus-index-title">Mapa temático de la unidad (2.1 – 2.9)</div>
+        <div class="index-grid">
+          <a class="index-link" href="#sec-2-1"><span class="index-num">2.1</span><span class="index-name">Introducción al análisis clásico</span></a>
+          <a class="index-link" href="#sec-2-2"><span class="index-num">2.2</span><span class="index-name">Circuitos RL y RC: respuesta libre y τ</span></a>
+          <a class="index-link" href="#sec-2-3"><span class="index-num">2.3</span><span class="index-name">Respuesta libre a funciones singulares</span></a>
+          <a class="index-link" href="#sec-2-4"><span class="index-num">2.4</span><span class="index-name">Equivalentes de Thévenin y Norton</span></a>
+          <a class="index-link" href="#sec-2-5"><span class="index-num">2.5</span><span class="index-name">Evaluación de condiciones iniciales</span></a>
+          <a class="index-link" href="#sec-2-6"><span class="index-num">2.6</span><span class="index-name">Ecuaciones diferenciales de circuitos</span></a>
+          <a class="index-link" href="#sec-2-7"><span class="index-num">2.7</span><span class="index-name">Condiciones finales en régimen de CD</span></a>
+          <a class="index-link" href="#sec-2-8"><span class="index-num">2.8</span><span class="index-name">Conservación del momento eléctrico</span></a>
+          <a class="index-link" href="#sec-2-9"><span class="index-num">2.9</span><span class="index-name">Modelado y simulación por computadora</span></a>
+        </div>
+      </nav>
+    </header>
+
+    <!-- 2.1 INTRODUCCIÓN -->
+    <section class="chapter" id="sec-2-1">
+      <div class="chapter-head">
+        <span class="kicker">2.1 · Introducción</span>
+        <h2>Toda respuesta transitoria une la naturaleza interna del circuito con el empuje externo de las fuentes</h2>
+      </div>
+
+      <div class="lab-container">
+        <div class="split-layout">
+          <div class="prose-block">
+            <p>
+              Mientras un circuito contenga únicamente resistores, las leyes de Kirchhoff producen ecuaciones algebraicas y las formas de onda de salida reproducen fielmente la forma de la excitación. Al incorporar elementos que almacenan energía —<strong>capacitores</strong> en campo eléctrico ($i = C\frac{dv}{dt}$) e <strong>inductores</strong> en campo magnético ($v = L\frac{di}{dt}$)—, la relación entre tensión y corriente pasa al dominio de las <strong>ecuaciones diferenciales e integrodiferenciales lineales</strong>.
+            </p>
+            <p>
+              El <strong>análisis clásico</strong> resuelve estas ecuaciones directamente en el dominio del tiempo $t$, sin transformar primero al dominio fasorial ($j\omega$) ni al plano complejo de Laplace ($s$). Cuando ocurre una conmutación en $t = 0$, la <span class="hl-1">respuesta completa $x(t)$</span> se descompone en dos términos con significado físico preciso:
+            </p>
+            <ul>
+              <li><span class="hl-2">Respuesta natural o libre $x_n(t)$</span>: depende exclusivamente de la topología y valores de $R, L, C$ del circuito («su naturaleza»), y enlaza la energía almacenada inicial con el estado final. En redes reales con disipación resistiva, se extingue con el tiempo y también se denomina <em>respuesta transitoria</em>.</li>
+              <li><strong>Respuesta forzada $x_f(t)$</strong>: es la solución particular impuesta por las fuentes independientes activas para $t &gt; 0$; refleja la forma matemática de la excitación y permanece cuando el transitorio desaparece.</li>
+            </ul>
+            <div class="equation-band">
+              $$x(t) = \underbrace{x_n(t)}_{\text{homogénea / libre}} + \underbrace{x_f(t)}_{\text{particular / forzada}}$$
+              <div class="equation-caption">Principio fundamental de superposición entre respuesta libre y forzada en redes lineales invariantes en el tiempo.</div>
+            </div>
+          </div>
+
+          <div class="figure-frame">
+            <div class="chart-title">Anatomía de la respuesta completa en un circuito conmutado</div>
+            <div class="chart-sub">Respuesta normalizada x(t) frente al tiempo t/τ para una conexión a fuente constante</div>
+            <div class="chart-box" id="chart-2-1" style="min-height: 290px;"></div>
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Orden de la EDO</span>
+                <span class="figure-value">n ≤ N_L + N_C</span>
+                <span class="stat-delta compare">Elementos irreducibles</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">En t = 0⁺</span>
+                <span class="figure-value">x_n(0⁺) + x_f</span>
+                <span class="stat-delta">Garantiza continuidad</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">En t ≥ 5τ</span>
+                <span class="figure-value">x(t) ≈ x_f</span>
+                <span class="stat-delta positive">Transitorio &lt; 0.67%</span>
+              </div>
+            </div>
+            <div class="source">Fuente: Elaboración propia a partir de Hayt, Kemmerly y Durbin (Cap. 8) y Close (Cap. 4).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.2 CIRCUITOS RL Y RC: RESPUESTA LIBRE Y CONSTANTE DE TIEMPO -->
+    <section class="chapter" id="sec-2-2">
+      <div class="chapter-head">
+        <span class="kicker">2.2 · Circuitos de primer orden</span>
+        <h2>La constante de tiempo τ fija la escala universal de descarga en cualquier circuito RL o RC</h2>
+      </div>
+
+      <div class="lab-container">
+        <div class="split-layout">
+          <div class="prose-block">
+            <p>
+              Cuando un capacitor cargado a $V_0$ o un inductor con corriente inicial $I_0$ queda conectado únicamente a una red resistiva equivalente $R$ (sin fuentes independientes), la energía almacenada se disipa progresivamente en calor. La ecuación diferencial homogénea resultante es de primer orden y tiene siempre una solución exponencial decreciente:
+            </p>
+            <div class="equation-band">
+              $$\text{RC: } v_C(t) = V_0\,e^{-t/\tau}, \;\; \tau = R C \qquad\qquad \text{RL: } i_L(t) = I_0\,e^{-t/\tau}, \;\; \tau = \frac{L}{R}$$
+              <div class="equation-caption">Dualidad exacta entre el circuito RC paralelo/serie y el circuito RL sin fuentes.</div>
+            </div>
+            <p>
+              El parámetro $\tau$ (medido en segundos) recibe el nombre de <strong>constante de tiempo</strong> o <em>constante de relajación</em>. Posee dos interpretaciones geométricas exactas visibles en el laboratorio adjunto:
+            </p>
+            <ol>
+              <li>En $t = \tau$, la <span class="hl-1">curva exponencial real</span> cae a $e^{-1} \approx 0.3679$ (<strong>36.8%</strong> de su valor inicial).</li>
+              <li>La <span class="hl-2">recta tangente en $t = 0$</span>, cuya pendiente es $-X_0/\tau$, intercepta el eje horizontal exactamente en $t = \tau$.</li>
+            </ol>
+            <p>
+              Aunque matemáticamente la exponencial nunca llega a cero, en ingeniería eléctrica se adopta $t = 5\tau$ como criterio práctico de extinción del transitorio ($e^{-5} \approx 0.0067$, es decir, <strong>0.67%</strong> del valor inicial). A $10\tau$, resta menos de $0.0045\%$.
+            </p>
+          </div>
+
+          <div class="lab-panel">
+            <div class="btn-row" role="group" aria-label="Tipo de circuito de primer orden">
+              <button type="button" id="btn-22-rc" class="is-selected" onclick="setMode22('RC')">Circuito RC (Tensión v_C)</button>
+              <button type="button" id="btn-22-rl" onclick="setMode22('RL')">Circuito RL (Corriente i_L)</button>
+            </div>
+
+            <div class="controls-grid">
+              <div class="control-field">
+                <label class="control-label" for="num-22-r">
+                  <span>Resistencia R</span><span class="mono">Ω</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-22-r" min="100" max="10000" step="100" value="2000" oninput="sync22FromSlider('r', this.value)">
+                  <input type="number" id="num-22-r" min="100" max="10000" step="100" value="2000" oninput="sync22FromNumber('r', this.value)">
+                </div>
+              </div>
+
+              <div class="control-field" id="ctrl-22-c">
+                <label class="control-label" for="num-22-c">
+                  <span>Capacitancia C</span><span class="mono">µF</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-22-c" min="1" max="50" step="1" value="5" oninput="sync22FromSlider('c', this.value)">
+                  <input type="number" id="num-22-c" min="1" max="50" step="1" value="5" oninput="sync22FromNumber('c', this.value)">
+                </div>
+              </div>
+
+              <div class="control-field" id="ctrl-22-l" style="display: none;">
+                <label class="control-label" for="num-22-l">
+                  <span>Inductancia L</span><span class="mono">mH</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-22-l" min="10" max="500" step="10" value="100" oninput="sync22FromSlider('l', this.value)">
+                  <input type="number" id="num-22-l" min="10" max="500" step="10" value="100" oninput="sync22FromNumber('l', this.value)">
+                </div>
+              </div>
+
+              <div class="control-field">
+                <label class="control-label" for="num-22-x0">
+                  <span id="lbl-22-x0">Tensión inicial V₀</span><span class="mono" id="unit-22-x0">V</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-22-x0" min="1" max="24" step="1" value="10" oninput="sync22FromSlider('x0', this.value)">
+                  <input type="number" id="num-22-x0" min="1" max="24" step="1" value="10" oninput="sync22FromNumber('x0', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-title" id="title-2-2">Descarga exponencial RC: v(t) = 10·e^(-t/10.0 ms)</div>
+            <div class="chart-sub" id="sub-2-2">Curva en naranja; tangente inicial en azul (corta en τ); líneas grises muestran 0.5τ y 2τ de referencia</div>
+            <div class="chart-box" id="chart-2-2" style="min-height: 290px;"></div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Constante τ</span>
+                <span class="figure-value" id="stat-22-tau">10.0 ms</span>
+                <span class="stat-delta compare" id="stat-22-rate">Pendiente: -1000 V/s</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">En t = 1τ (36.8%)</span>
+                <span class="figure-value" id="stat-22-t1">3.68 V</span>
+                <div class="stat-bar"><span style="width: 36.8%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">En t = 5τ (0.67%)</span>
+                <span class="figure-value" id="stat-22-t5">0.067 V</span>
+                <div class="stat-bar"><span style="width: 2%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Energía disipada W₀</span>
+                <span class="figure-value" id="stat-22-w0">250 µJ</span>
+                <span class="stat-delta positive">100% convertida en calor</span>
+              </div>
+            </div>
+            <div class="source">Basado en Schaum (Ej. 7.1 y 7.2, p. 151) y Nilsson (Fig. 7.6 y 7.12).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.3 RESPUESTA LIBRE A LAS FUNCIONES SINGULARES -->
+    <section class="chapter" id="sec-2-3">
+      <div class="chapter-head">
+        <span class="kicker">2.3 · Funciones singulares</span>
+        <h2>Un impulso unitario deposita energía en t = 0 y revela directamente la respuesta libre del circuito</h2>
+      </div>
+
+      <div class="lab-container">
+        <div class="split-layout">
+          <div class="prose-block">
+            <p>
+              Las <strong>funciones singulares</strong> representan excitaciones con discontinuidades abruptas en su amplitud o derivada. Las dos fundamentales en el análisis clásico son el <strong>escalón unitario</strong> $u(t)$ —que modela el cierre súbito de un interruptor conectando una fuente continua— y el <strong>impulso unitario</strong> $\delta(t)$ —el límite de un pulso rectangular de duración $\Delta \to 0$ y amplitud $1/\Delta$ con área total unitaria—.
+            </p>
+            <p>
+              Al aplicar un impulso de corriente $i_s(t) = \delta(t)\,\text{A}$ a un circuito $RC$ paralelo inicialmente descargado, la totalidad de la carga $Q = \int_{0^-}^{0^+} \delta(t)\,dt = 1\,\text{C}$ se inyecta instantáneamente en el capacitor, elevando su tensión de $0$ a $v_C(0^+) = \frac{1}{C}\,\text{V}$. Como la fuente vuelve a anularse para todo $t &gt; 0$, la respuesta resultante $h(t)$ es idéntica a la <strong>respuesta libre</strong> del circuito:
+            </p>
+            <div class="equation-band">
+              $$h(t) = \frac{1}{C}e^{-t/RC}\,u(t) \qquad\text{y}\qquad r(t) = \int_{0^-}^t h(\lambda)\,d\lambda = R\left(1 - e^{-t/RC}\right)u(t)$$
+              <div class="equation-caption">Relación integral entre la respuesta al impulso unitario h(t) y la respuesta al escalón unitario r(t).</div>
+            </div>
+            <p>
+              En el gráfico interactivo, reduce la anchura $\Delta$ de un pulso de corriente de área constante $1\,\text{A}\cdot\text{s}$: observarás cómo la <span class="hl-1">tensión generada por el pulso finito</span> converge exactamente sobre la <span class="hl-2">respuesta libre al impulso $h(t)$</span>.
+            </p>
+          </div>
+
+          <div class="lab-panel">
+            <div class="btn-row" role="group" aria-label="Modo de excitación singular">
+              <button type="button" id="btn-23-pulse" class="is-selected" onclick="setMode23('pulse')">Pulso finito → Impulso δ(t)</button>
+              <button type="button" id="btn-23-step" onclick="setMode23('step')">Respuesta al escalón u(t)</button>
+            </div>
+
+            <div class="controls-grid" id="ctrl-23-wrap">
+              <div class="control-field" id="ctrl-23-delta">
+                <label class="control-label" for="num-23-delta">
+                  <span>Anchura del pulso Δ (con τ = 1.0 s)</span><span class="mono">s</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-23-delta" min="0.05" max="1.2" step="0.05" value="0.45" oninput="sync23FromSlider(this.value)">
+                  <input type="number" id="num-23-delta" min="0.05" max="1.2" step="0.05" value="0.45" oninput="sync23FromNumber(this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="chart-title" id="title-2-3">Convergencia de un pulso de área unitaria hacia la respuesta libre h(t)</div>
+            <div class="chart-sub" id="sub-2-3">Circuito RC paralelo normalizado (R = 1 Ω, C = 1 F, τ = 1 s). Área de corriente Q = 1 C constante.</div>
+            <div class="chart-box" id="chart-2-3" style="min-height: 290px;"></div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label" id="stat-23-lbl1">Amplitud del pulso (1/Δ)</span>
+                <span class="figure-value" id="stat-23-v1">2.22 A</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label" id="stat-23-lbl2">Pico v_C alcanzado</span>
+                <span class="figure-value" id="stat-23-v2">0.805 V</span>
+                <span class="stat-delta" id="stat-23-delta2">Límite δ(t): 1.000 V</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Energía tras t = Δ</span>
+                <span class="figure-value" id="stat-23-v3">0.324 J</span>
+                <span class="stat-delta positive">Decae libremente para t &gt; Δ</span>
+              </div>
+            </div>
+            <div class="source">Fuente: Close, Cap. 3.2 y 3.3 («Resposta às Funções Singulares», pp. 123–131).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.4 EQUIVALENTES DE THÉVENIN Y NORTON -->
+    <section class="chapter" id="sec-2-4">
+      <div class="chapter-head">
+        <span class="kicker">2.4 · Reducción de redes</span>
+        <h2>Los equivalentes de Thévenin y Norton reducen cualquier red compleja a una sola constante de tiempo</h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          La mayoría de los circuitos de ingeniería contienen múltiples fuentes, divisores resistivos e incluso fuentes dependientes conectadas al capacitor o al inductor. En lugar de plantear un sistema completo de mallas o nodos diferenciales, el método más directo consiste en <strong>retirar el elemento almacenador de energía</strong> y sustituir todo el resto de la red vista desde sus terminales $A\text{–}B$ por su circuito equivalente de <strong>Thévenin</strong> ($V_{Th}, R_{Th}$) o de <strong>Norton</strong> ($I_N, R_{Th}$).
+        </p>
+        <p>
+          Una vez reducido a una única resistencia equivalente $R_{Th}$ vista por el elemento almacenador, la constante de tiempo queda determinada por inspección: $\tau = R_{Th}C$ o $\tau = L/R_{Th}$. Si existen fuentes dependientes, $R_{Th}$ se calcula excitando los terminales con una fuente de prueba ($R_{Th} = v_T / i_T$) tras apagar las fuentes independientes.
+        </p>
+      </div>
+
+      <div class="lab-container">
+        <div class="lab-panel">
+          <div class="btn-row" role="group" aria-label="Selección de caso de reducción">
+            <button type="button" id="btn-24-schaum" class="is-selected" onclick="setCase24('schaum')">Caso A: Red RL con escalón (Schaum Ej. 7.5)</button>
+            <button type="button" id="btn-24-dep" onclick="setCase24('dep')">Caso B: Red RC con fuente dependiente (Dorf)</button>
+          </div>
+
+          <div class="split-layout-wide">
+            <div class="step-list" role="tablist" aria-label="Pasos de reducción Thévenin-Norton">
+              <button type="button" class="step-btn is-selected" id="step-24-0" onclick="setStep24(0)">
+                <span class="step-btn-title">1. Aislar el elemento almacenador en A–B</span>
+                <span class="step-btn-desc" id="step-24-desc0">Se desconecta el inductor L = 5 mH para analizar la red activa a su izquierda vista desde los terminales A y B.</span>
+              </button>
+              <button type="button" class="step-btn" id="step-24-1" onclick="setStep24(1)">
+                <span class="step-btn-title">2. Hallar V_Th (circuito abierto) y R_Th (pasiva)</span>
+                <span class="step-btn-desc" id="step-24-desc1">Se calcula la tensión de circuito abierto V_Th entre A–B y se anulan fuentes independientes para obtener R_Th.</span>
+              </button>
+              <button type="button" class="step-btn" id="step-24-2" onclick="setStep24(2)">
+                <span class="step-btn-title">3. Reconectar el elemento y obtener τ y x(t)</span>
+                <span class="step-btn-desc" id="step-24-desc2">Con el equivalente conectado en serie con L, se lee inmediatamente τ = L / R_Th y la respuesta completa.</span>
+              </button>
+            </div>
+
+            <div class="figure-frame" style="border-top: none; padding-top: 0;">
+              <div class="chart-title" id="title-2-4">Paso 1 · Red original antes de la reducción</div>
+              <div class="schematic-box" id="schematic-2-4" style="min-height: 230px;"></div>
+              <div class="equation-band" id="eq-2-4" style="margin-bottom: 0;"></div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <span class="stat-label">Resistencia R_Th</span>
+              <span class="figure-value" id="stat-24-rth">4.0 Ω</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Tensión V_Th (t &gt; 0)</span>
+              <span class="figure-value" id="stat-24-vth">3.0 V</span>
+              <span class="stat-delta compare" id="stat-24-in">I_N = 0.75 A</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Constante de tiempo τ</span>
+              <span class="figure-value" id="stat-24-tau">1.25 ms</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Respuesta en t &gt; 0</span>
+              <span class="figure-value" id="stat-24-resp" style="font-size: 1.15rem;">0.75(1 − e⁻⁸⁰⁰ᵗ) A</span>
+            </div>
+          </div>
+          <div class="source">Fuentes: Edminister / Schaum (Ej. 7.5, p. 158) y Dorf (Fig. 8.2-1 y Fig. 8.5-2).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.5 EVALUACIÓN Y APLICACIÓN DE CONDICIONES INICIALES -->
+    <section class="chapter" id="sec-2-5">
+      <div class="chapter-head">
+        <span class="kicker">2.5 · Condiciones iniciales</span>
+        <h2>La tensión en capacitores y la corriente en inductores cruzan el instante de conmutación sin saltar</h2>
+      </div>
+
+      <div class="lab-container">
+        <div class="split-layout">
+          <div class="prose-block">
+            <p>
+              Para evaluar las constantes arbitrarias de la solución diferencial se requieren los valores de las variables justo después de accionar el interruptor ($t = 0^+$), partiendo del estado previo al cambio ($t = 0^-$).
+            </p>
+            <p>
+              En ausencia de impulsos ideales, la energía almacenada en cada elemento no puede variar instantáneamente: <strong>la tensión en un capacitor y la corriente en un inductor son continuas</strong> en $t = 0$:
+            </p>
+            <div class="equation-band">
+              $$v_C(0^+) = v_C(0^-) \qquad\qquad i_L(0^+) = i_L(0^-)$$
+              <div class="equation-caption">Invariantes de estado en t = 0 cuando no existen excitaciones tipo impulso sobre el elemento.</div>
+            </div>
+            <p>
+              Gracias a esta propiedad, en $t = 0^+$ un capacitor con tensión inicial $V_0$ se modela como una <strong>fuente independiente de tensión</strong> $V_0$ (o cortocircuito si $V_0 = 0$), y un inductor con corriente inicial $I_0$ se modela como una <strong>fuente independiente de corriente</strong> $I_0$ (o circuito abierto si $I_0 = 0$). Con esa red puramente resistiva se calculan las demás tensiones, corrientes y derivadas iniciales $\frac{dv_C}{dt}(0^+) = \frac{i_C(0^+)}{C}$ y $\frac{di_L}{dt}(0^+) = \frac{v_L(0^+)}{L}$, variables que <em>sí pueden presentar saltos discontinuos</em> en $t = 0$.
+            </p>
+          </div>
+
+          <div class="lab-panel">
+            <div class="btn-row" role="group" aria-label="Instante de análisis del circuito">
+              <button type="button" id="btn-25-m" class="is-selected" onclick="setInstant25('m')">Antes: t = 0⁻ (CD previa)</button>
+              <button type="button" id="btn-25-p" onclick="setInstant25('p')">Conmutación: t = 0⁺</button>
+              <button type="button" id="btn-25-inf" onclick="setInstant25('inf')">Final: t → ∞ (Nueva CD)</button>
+            </div>
+
+            <div class="chart-title" id="title-2-5">Estado previo en t = 0⁻: interruptor cerrado en régimen permanente</div>
+            <div class="chart-sub" id="sub-2-5">Circuito de referencia: fuente de 12 V, R₁ = 4 Ω, R₂ = 6 Ω, L = 2 H y C = 0.1 F en paralelo con R₂.</div>
+            <div class="schematic-box" id="schematic-2-5" style="min-height: 220px;"></div>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Variable</th>
+                    <th>Comportamiento en t = 0</th>
+                    <th class="num">t = 0⁻</th>
+                    <th class="num">t = 0⁺</th>
+                    <th class="num">t → ∞</th>
+                  </tr>
+                </thead>
+                <tbody id="tbody-2-5">
+                  <tr>
+                    <td>Tensión capacitor <strong>v_C</strong></td>
+                    <td><span class="chip chip-positive">Continua</span></td>
+                    <td class="num">7.20 V</td>
+                    <td class="num">7.20 V</td>
+                    <td class="num">0.00 V</td>
+                  </tr>
+                  <tr>
+                    <td>Corriente inductor <strong>i_L</strong></td>
+                    <td><span class="chip chip-positive">Continua</span></td>
+                    <td class="num">1.20 A</td>
+                    <td class="num">1.20 A</td>
+                    <td class="num">0.00 A</td>
+                  </tr>
+                  <tr>
+                    <td>Corriente capacitor <strong>i_C</strong></td>
+                    <td><span class="chip chip-story">Salto discontinuo</span></td>
+                    <td class="num">0.00 A</td>
+                    <td class="num">−2.40 A</td>
+                    <td class="num">0.00 A</td>
+                  </tr>
+                  <tr>
+                    <td>Tensión inductor <strong>v_L</strong></td>
+                    <td><span class="chip chip-story">Salto discontinuo</span></td>
+                    <td class="num">0.00 V</td>
+                    <td class="num">−7.20 V</td>
+                    <td class="num">0.00 V</td>
+                  </tr>
+                  <tr>
+                    <td>Derivada <strong>dv_C/dt</strong></td>
+                    <td><span class="chip chip-compare">i_C(0⁺) / C</span></td>
+                    <td class="num">0.0 V/s</td>
+                    <td class="num">−24.0 V/s</td>
+                    <td class="num">0.0 V/s</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+            <div class="source">Metodología basada en Fraile Mora (Fig. 4.1, p. 395) e Irwin (Cap. 7.3).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.6 CONSTRUCCIÓN Y RESOLUCIÓN DE ECUACIONES DIFERENCIALES -->
+    <section class="chapter" id="sec-2-6">
+      <div class="chapter-head">
+        <span class="kicker">2.6 · Ecuaciones diferenciales y plano complejo s</span>
+        <h2>La posición de las raíces características determina si el circuito oscila o decae monótonamente</h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          La construcción sistemática de la ecuación diferencial parte de LCK, LVK y las relaciones $v\text{–}i$ de cada rama, derivando las ecuaciones integrodiferenciales cuando aparecen integrales. Para redes de <strong>primer orden</strong> excitadas por fuentes constantes de CD, el procedimiento metódico (Irwin / Hayt-Kemmerly-Durbin) resume toda la solución algebraicamente en:
+        </p>
+        <div class="equation-band">
+          $$x(t) = x(\infty) + \big[x(0^+) - x(\infty)\big]\,e^{-t/\tau}, \qquad t \ge 0^+$$
+        </div>
+        <p>
+          Cuando la red contiene dos elementos almacenadores irreducibles ($L$ y $C$), la ecuación diferencial homogénea es de <strong>segundo orden</strong> y adopta la forma canónica $s^2 + 2\alpha s + \omega_0^2 = 0$, cuyas raíces $s_{1,2} = -\alpha \pm \sqrt{\alpha^2 - \omega_0^2}$ definen tres regímenes dinámicos según el balance entre el factor de amortiguamiento $\alpha$ y la frecuencia natural no amortiguada $\omega_0 = 1/\sqrt{LC}$.
+        </p>
+      </div>
+
+      <div class="lab-container">
+        <div class="lab-panel">
+          <div class="btn-row" role="group" aria-label="Topología del circuito RLC">
+            <button type="button" id="btn-26-ser" class="is-selected" onclick="setTopo26('series')">RLC Serie (α = R / 2L)</button>
+            <button type="button" id="btn-26-par" onclick="setTopo26('parallel')">RLC Paralelo (α = 1 / 2RC)</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-field">
+              <label class="control-label" for="num-26-r">
+                <span>Resistencia R</span><span class="mono">Ω</span>
+              </label>
+              <div class="dual-input">
+                <input type="range" id="rng-26-r" min="10" max="400" step="5" value="80" oninput="sync26FromSlider('r', this.value)">
+                <input type="number" id="num-26-r" min="10" max="400" step="5" value="80" oninput="sync26FromNumber('r', this.value)">
+              </div>
+            </div>
+            <div class="control-field">
+              <label class="control-label" for="num-26-l">
+                <span>Inductancia L</span><span class="mono">mH</span>
+              </label>
+              <div class="dual-input">
+                <input type="range" id="rng-26-l" min="20" max="300" step="10" value="100" oninput="sync26FromSlider('l', this.value)">
+                <input type="number" id="num-26-l" min="20" max="300" step="10" value="100" oninput="sync26FromNumber('l', this.value)">
+              </div>
+            </div>
+            <div class="control-field">
+              <label class="control-label" for="num-26-c">
+                <span>Capacitancia C</span><span class="mono">µF</span>
+              </label>
+              <div class="dual-input">
+                <input type="range" id="rng-26-c" min="5" max="100" step="5" value="25" oninput="sync26FromSlider('c', this.value)">
+                <input type="number" id="num-26-c" min="5" max="100" step="5" value="25" oninput="sync26FromNumber('c', this.value)">
+              </div>
+            </div>
+          </div>
+
+          <div class="btn-row" style="align-items: center;">
+            <span class="chip chip-story" id="badge-26-regime">Subamortiguado (α &lt; ω₀)</span>
+            <span class="mono" id="roots-26-text" style="font-size: 0.875rem; color: var(--on-surface-variant);">s₁,₂ = −400 ± j489.9 rad/s</span>
+          </div>
+
+          <div class="split-layout">
+            <div>
+              <div class="chart-title">Plano complejo s (Lugar de las raíces)</div>
+              <div class="chart-sub">Eje real σ (Np/s) vs eje imaginario jω (rad/s); círculo punteado de radio ω₀</div>
+              <div class="chart-box" id="chart-2-6-splane" style="min-height: 280px;"></div>
+            </div>
+            <div>
+              <div class="chart-title">Respuesta libre normalizada v_C(t)</div>
+              <div class="chart-sub">Condición inicial V₀ = 10 V, corriente inicial nula; envolvente exponencial en azul</div>
+              <div class="chart-box" id="chart-2-6-time" style="min-height: 280px;"></div>
+            </div>
+          </div>
+
+          <div class="equation-band" id="eq-2-6" style="margin: 0;"></div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <span class="stat-label">Amortiguamiento α</span>
+              <span class="figure-value" id="stat-26-alpha">400 rad/s</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Frecuencia natural ω₀</span>
+              <span class="figure-value" id="stat-26-w0">632.5 rad/s</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Frecuencia amortiguada ω_d</span>
+              <span class="figure-value" id="stat-26-wd">489.9 rad/s</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Resistencia crítica R_crit</span>
+              <span class="figure-value" id="stat-26-rcrit">126.5 Ω</span>
+            </div>
+          </div>
+          <div class="source">Basado en Close (Fig. 4.4-2, p. 189), Dorf (Cap. 9.3) y Schaum (Cap. 8).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.7 CONDICIONES FINALES EN RÉGIMEN PERMANENTE DE CD -->
+    <section class="chapter" id="sec-2-7">
+      <div class="chapter-head">
+        <span class="kicker">2.7 · Régimen permanente de corriente continua</span>
+        <h2>En estado estacionario de CD, los capacitores se abren y los inductores actúan como cortocircuitos</h2>
+      </div>
+
+      <div class="lab-container">
+        <div class="split-layout">
+          <div class="prose-block">
+            <p>
+              Cuando un circuito estable es alimentado por fuentes constantes de corriente continua y ha transcurrido un tiempo suficientemente largo ($t \to \infty$, en la práctica $t \ge 5\tau$), todas las derivadas temporales se anulan. En consecuencia, las ecuaciones constitutivas de los elementos reactivos dictan su comportamiento límite:
+            </p>
+            <ul>
+              <li><strong>Capacitor</strong>: $i_C(\infty) = C\frac{dv_C}{dt}\big|_{\infty} = 0 \implies$ equivale a un <strong>circuito abierto</strong> que retiene la tensión final $v_C(\infty)$.</li>
+              <li><strong>Inductor</strong>: $v_L(\infty) = L\frac{di_L}{dt}\big|_{\infty} = 0 \implies$ equivale a un <strong>cortocircuito</strong> ideal que conduce la corriente final $i_L(\infty)$.</li>
+            </ul>
+
+            <div class="table-wrap">
+              <table>
+                <thead>
+                  <tr>
+                    <th>Elemento</th>
+                    <th>Relación v–i</th>
+                    <th>En t = 0⁺ (descargado)</th>
+                    <th>En t → ∞ (régimen CD)</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><strong>Resistor R</strong></td>
+                    <td class="mono">$v = R\,i$</td>
+                    <td>Resistor $R$</td>
+                    <td>Resistor $R$</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Capacitor C</strong></td>
+                    <td class="mono">$i = C\,\frac{dv}{dt}$</td>
+                    <td>Cortocircuito ($v_C = 0$)</td>
+                    <td>Circuito abierto ($i_C = 0$)</td>
+                  </tr>
+                  <tr>
+                    <td><strong>Inductor L</strong></td>
+                    <td class="mono">$v = L\,\frac{di}{dt}$</td>
+                    <td>Circuito abierto ($i_L = 0$)</td>
+                    <td>Cortocircuito ($v_L = 0$)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+
+          <div class="lab-panel">
+            <div class="control-field">
+              <label class="control-label" for="rng-27-tau">
+                <span>Evolución temporal del circuito hacia el régimen permanente</span>
+                <span class="mono" id="val-27-tau">t = 1.5 τ</span>
+              </label>
+              <input type="range" id="rng-27-tau" min="0" max="6" step="0.1" value="1.5" oninput="update27(this.value)">
+            </div>
+
+            <div class="chart-title">Convergencia simultánea de i_C(t) → 0 y v_L(t) → 0</div>
+            <div class="chart-sub">Fuente CD de 12 V aplicada en t = 0 a una rama RC y una rama RL en paralelo (cada una con R = 6 Ω, V_f = 12 V, I_f = 2.0 A)</div>
+            <div class="chart-box" id="chart-2-7" style="min-height: 260px;"></div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label">Corriente capacitor i_C(t)</span>
+                <span class="figure-value" id="stat-27-ic">0.446 A</span>
+                <span class="stat-delta" id="stat-27-vc">v_C(t) = 9.32 V → 12.00 V</span>
+                <div class="stat-bar"><span id="bar-27-vc" style="width: 77.7%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Tensión inductor v_L(t)</span>
+                <span class="figure-value" id="stat-27-vl">2.68 V</span>
+                <span class="stat-delta compare" id="stat-27-il">i_L(t) = 1.55 A → 2.00 A</span>
+                <div class="stat-bar"><span class="bar-compare" id="bar-27-il" style="width: 77.7%;"></span></div>
+              </div>
+            </div>
+            <div class="source">Basado en Close (Tabla 4.5-1) y Ed8 (Sección 8.5, p. 306).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.8 CONSERVACIÓN DEL MOMENTO ELÉCTRICO -->
+    <section class="chapter" id="sec-2-8">
+      <div class="chapter-head">
+        <span class="kicker">2.8 · Conservación en conmutación instantánea</span>
+        <h2>Ante un interruptor sin resistencia limitadora se conservan la carga total y el flujo encadenado, pero no la energía</h2>
+      </div>
+
+      <div class="lab-container">
+        <div class="split-layout">
+          <div class="prose-block">
+            <p>
+              El principio de <strong>conservación de la carga eléctrica</strong> ($q = C v_C$) y del <strong>enlace de flujo magnético</strong> o <em>momento eléctrico/inductivo</em> ($\lambda = L i_L$) explica tanto la continuidad ordinaria en $t = 0$ como las redistribuciones impulsivas cuando se conmutan elementos almacenadores directamente entre sí.
+            </p>
+            <ul>
+              <li><strong>Sin impulsos</strong>: Si la corriente $i_C$ y la tensión $v_L$ permanecen finitas, sus integrales en el intervalo $[0^-, 0^+]$ son nulas, conservándose individualmente $q_k(0^+) = q_k(0^-)$ y $\lambda_k(0^+) = \lambda_k(0^-)$.</li>
+              <li><strong>Conmutación impulsiva</strong>: Si se conectan dos capacitores en paralelo mediante un interruptor ideal en $t = 0$ (uno cargado a $V_1$ y otro a $V_2$), aparece un impulso de corriente $i(t) = \Delta q\,\delta(t)$ que iguala instantáneamente las tensiones, conservando estrictamente la <strong>carga total del nodo</strong>:</li>
+            </ul>
+            <div class="equation-band">
+              $$Q_{\text{total}} = C_1 V_1(0^-) + C_2 V_2(0^-) = (C_1 + C_2)\,v(0^+) \implies v(0^+) = \frac{C_1 V_1 + C_2 V_2}{C_1 + C_2}$$
+              $$\Lambda_{\text{total}} = L_1 I_1(0^-) + L_2 I_2(0^-) = (L_1 + L_2)\,i(0^+) \implies i(0^+) = \frac{L_1 I_1 + L_2 I_2}{L_1 + L_2}$$
+              <div class="equation-caption">Dualidad entre conservación de carga en nodos capacitivos y conservación de flujo magnético encadenado en lazos inductivos.</div>
+            </div>
+            <p>
+              En este intercambio instantáneo la energía eléctrica o magnética final $W(0^+)$ es <em>estrictamente menor</em> que $W(0^-)$ siempre que $V_1 \ne V_2$ (o $I_1 \ne I_2$): la diferencia $\Delta W$ se disipa en la resistencia parásita y radiación electromagnética del pulso, sin violar jamás la conservación de carga o flujo.
+            </p>
+          </div>
+
+          <div class="lab-panel">
+            <div class="btn-row" role="group" aria-label="Modo de conservación eléctrica">
+              <button type="button" id="btn-28-cap" class="is-selected" onclick="setMode28('cap')">Dos Capacitores (Conservación de Carga q)</button>
+              <button type="button" id="btn-28-ind" onclick="setMode28('ind')">Dos Inductores (Conservación de Flujo λ)</button>
+            </div>
+
+            <div class="controls-grid">
+              <div class="control-field">
+                <label class="control-label" for="num-28-p1">
+                  <span id="lbl-28-p1">Capacitancia C₁</span><span class="mono" id="unit-28-p1">µF</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-28-p1" min="1" max="20" step="1" value="4" oninput="sync28FromSlider('p1', this.value)">
+                  <input type="number" id="num-28-p1" min="1" max="20" step="1" value="4" oninput="sync28FromNumber('p1', this.value)">
+                </div>
+              </div>
+              <div class="control-field">
+                <label class="control-label" for="num-28-x1">
+                  <span id="lbl-28-x1">Tensión inicial V₁(0⁻)</span><span class="mono" id="unit-28-x1">V</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-28-x1" min="0" max="20" step="1" value="12" oninput="sync28FromSlider('x1', this.value)">
+                  <input type="number" id="num-28-x1" min="0" max="20" step="1" value="12" oninput="sync28FromNumber('x1', this.value)">
+                </div>
+              </div>
+              <div class="control-field">
+                <label class="control-label" for="num-28-p2">
+                  <span id="lbl-28-p2">Capacitancia C₂</span><span class="mono" id="unit-28-p2">µF</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-28-p2" min="1" max="20" step="1" value="8" oninput="sync28FromSlider('p2', this.value)">
+                  <input type="number" id="num-28-p2" min="1" max="20" step="1" value="8" oninput="sync28FromNumber('p2', this.value)">
+                </div>
+              </div>
+              <div class="control-field">
+                <label class="control-label" for="num-28-x2">
+                  <span id="lbl-28-x2">Tensión inicial V₂(0⁻)</span><span class="mono" id="unit-28-x2">V</span>
+                </label>
+                <div class="dual-input">
+                  <input type="range" id="rng-28-x2" min="0" max="20" step="1" value="0" oninput="sync28FromSlider('x2', this.value)">
+                  <input type="number" id="num-28-x2" min="0" max="20" step="1" value="0" oninput="sync28FromNumber('x2', this.value)">
+                </div>
+              </div>
+            </div>
+
+            <div class="btn-row">
+              <button type="button" id="btn-28-sw" class="btn-primary" onclick="toggleSwitch28()">Cerrar interruptor en t = 0</button>
+              <span class="chip chip-positive" id="badge-28-state">Estado: t = 0⁻ (abierto)</span>
+            </div>
+
+            <div class="schematic-box" id="schematic-2-8" style="min-height: 170px;"></div>
+
+            <div class="stats-row">
+              <div class="stat">
+                <span class="stat-label" id="stat-28-lbl-q">Carga total Q (0⁻ → 0⁺)</span>
+                <span class="figure-value" id="stat-28-q">48.0 µC</span>
+                <span class="stat-delta positive">Conservada al 100%</span>
+                <div class="stat-bar"><span class="bar-positive" style="width: 100%;"></span></div>
+              </div>
+              <div class="stat">
+                <span class="stat-label" id="stat-28-lbl-v">Equilibrio final v(0⁺)</span>
+                <span class="figure-value" id="stat-28-v">4.00 V</span>
+                <span class="stat-delta compare" id="stat-28-impulse">Impulso Δq = 32.0 µC</span>
+              </div>
+              <div class="stat">
+                <span class="stat-label">Energía almacenada W</span>
+                <span class="figure-value" id="stat-28-w">288 µJ → 96.0 µJ</span>
+                <span class="stat-delta" id="stat-28-loss">Pérdida en impulso: 66.7%</span>
+                <div class="stat-bar"><span id="bar-28-w" style="width: 33.3%;"></span></div>
+              </div>
+            </div>
+            <div class="source">Basado en Schaum (Cap. 14, λ = Li) y Close (Cap. 3.3 y 4.2, redistribución con impulsos).</div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- 2.9 MODELADO, SIMULACIÓN Y ANÁLISIS POR COMPUTADORA -->
+    <section class="chapter" id="sec-2-9">
+      <div class="chapter-head">
+        <span class="kicker">2.9 · Simulación numérica tipo SPICE</span>
+        <h2>La cláusula UIC y el tamaño de paso Δt deciden si una simulación transitoria respeta la física real</h2>
+      </div>
+
+      <div class="prose-block">
+        <p>
+          En la práctica de ingeniería, las redes con varios lazos y condiciones iniciales se modelan mediante simuladores de circuitos basados en <strong>SPICE / PSpice</strong>. Un archivo de descripción (<em>netlist</em>) enumera cada componente entre sus nodos de conexión (siendo siempre el nodo <code>0</code> la referencia o tierra) e instruye al motor de integración numérica mediante la directiva <code>.TRAN tstep tstop</code>.
+        </p>
+        <p>
+          El análisis de las fuentes bibliográficas destaca dos reglas críticas de simulación:
+        </p>
+        <ol>
+          <li><strong>Condiciones iniciales (<code>IC</code> y <code>UIC</code>)</strong>: Como advierten Irwin (Cap. 7) y Close (Apéndice A5-6), asignar <code>IC=10V</code> en un capacitor no basta por sí solo; si se omite la palabra clave <code>UIC</code> (<em>Use Initial Conditions</em>) en <code>.TRAN</code>, SPICE ejecuta primero un análisis de punto de operación en CD (<code>.OP</code>) en $t = 0$ e ignora el valor inicial manual.</li>
+          <li><strong>Paso máximo de integración (<code>tstep</code>)</strong>: Siguiendo a Boylestad (Fig. 15.109), la ventana <code>tstop</code> debe abarcar al menos $5\tau$ y el tamaño de paso debe ser suficientemente fino ($\Delta t \ll \tau$ o $\Delta t \ll T_{\text{osc}}$) para evitar distorsiones numéricas.</li>
+        </ol>
+      </div>
+
+      <div class="lab-container">
+        <div class="lab-panel">
+          <div class="btn-row" role="group" aria-label="Circuitos de ejemplo en SPICE">
+            <button type="button" id="btn-29-rc" class="is-selected" onclick="setPreset29('rc')">1. Descarga RC (IC = 10 V)</button>
+            <button type="button" id="btn-29-rl" onclick="setPreset29('rl')">2. Escalón RL (Schaum Ej. 7.5)</button>
+            <button type="button" id="btn-29-rlc" onclick="setPreset29('rlc')">3. RLC Subamortiguado</button>
+          </div>
+
+          <div class="controls-grid">
+            <div class="control-field">
+              <label class="control-label" for="num-29-r">
+                <span>Resistencia R</span><span class="mono">Ω</span>
+              </label>
+              <input type="number" id="num-29-r" min="1" max="10000" step="1" value="1000" oninput="runSpice29()">
+            </div>
+            <div class="control-field">
+              <label class="control-label" for="num-29-ic">
+                <span id="lbl-29-ic">Condición inicial IC</span><span class="mono" id="unit-29-ic">V</span>
+              </label>
+              <input type="number" id="num-29-ic" min="-50" max="50" step="0.5" value="10" oninput="runSpice29()">
+            </div>
+            <div class="control-field">
+              <label class="control-label" for="sel-29-step">
+                <span>Paso de simulación (tstep)</span><span class="mono">Δt</span>
+              </label>
+              <select id="sel-29-step" onchange="runSpice29()">
+                <option value="fine">Fino (τ / 40 — Alta precisión)</option>
+                <option value="med" selected>Estándar (τ / 10)</option>
+                <option value="coarse">Grueso (τ / 2.2 — Error numérico visible)</option>
+              </select>
+            </div>
+            <div class="control-field">
+              <label class="control-label" for="chk-29-uic">
+                <span>Directiva .TRAN</span><span class="mono">Opciones</span>
+              </label>
+              <label class="checkbox-field">
+                <input type="checkbox" id="chk-29-uic" checked onchange="runSpice29()">
+                <span>Incluir <code>UIC</code> (Usar IC)</span>
+              </label>
+            </div>
+          </div>
+          <div class="inline-msg" id="msg-29-err"></div>
+
+          <div class="split-layout">
+            <div>
+              <div class="control-label" style="margin-bottom: var(--space-xs);">
+                <span>Netlist SPICE generado</span><span class="mono">CIRCUITO.CIR</span>
+              </div>
+              <pre class="netlist-pre" id="netlist-2-9"></pre>
+              <details class="note-box" style="margin-top: var(--space-md);">
+                <summary>Ver tabla de muestreo numérico (.PRINT TRAN)</summary>
+                <div class="table-wrap">
+                  <table>
+                    <thead>
+                      <tr>
+                        <th>t (ms)</th>
+                        <th class="num">Simulado</th>
+                        <th class="num">Exacto</th>
+                        <th class="num">Error abs.</th>
+                      </tr>
+                    </thead>
+                    <tbody id="tbody-2-9"></tbody>
+                  </table>
+                </div>
+              </details>
+            </div>
+
+            <div>
+              <div class="chart-title" id="title-2-9">Simulación numérica (.TRAN) frente a solución analítica exacta</div>
+              <div class="chart-sub" id="sub-2-9">Trazo naranja: integración numérica discreta (método trapezoidal); línea azul: curva analítica exacta</div>
+              <div class="chart-box" id="chart-2-9" style="min-height: 290px;"></div>
+            </div>
+          </div>
+
+          <div class="stats-row">
+            <div class="stat">
+              <span class="stat-label">Valor inicial simulado</span>
+              <span class="figure-value" id="stat-29-v0">10.00 V</span>
+              <span class="stat-delta" id="stat-29-uic-note">UIC activo: respeta IC</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Error cuadrático medio</span>
+              <span class="figure-value" id="stat-29-rmse">0.012 V</span>
+              <span class="stat-delta compare" id="stat-29-pts">51 pasos evaluados</span>
+            </div>
+            <div class="stat">
+              <span class="stat-label">Valor final (t = tstop)</span>
+              <span class="figure-value" id="stat-29-vend">0.067 V</span>
+              <span class="stat-delta positive" id="stat-29-tstop">tstop = 5.0 ms</span>
+            </div>
+          </div>
+          <div class="source">Sintaxis y reglas basadas en Irwin (Cap. 5 y 7, p. 301), Close (Apéndice A5-6), Ed8 (Fig. 4.33) y Boylestad (Fig. 15.109).</div>
+        </div>
+      </div>
+    </section>
+
+    <!-- FUENTES -->
+    <footer class="sources-footer">
+      <div class="kicker" style="color: var(--on-surface-variant);">Referencias bibliográficas de la unidad</div>
+      <p style="max-width: 78ch; margin-bottom: 0;">
+        Contenido fundamentado en el material de curso: J. A. Edminister, <em>Circuitos Eléctricos</em> (Serie Schaum); J. D. Irwin, <em>Análisis Básico de Circuitos en Ingeniería</em> (5.ª ed.); W. H. Hayt, J. E. Kemmerly y S. M. Durbin, <em>Análisis de Circuitos en Ingeniería</em> (5.ª y 8.ª ed.); C. M. Close, <em>Circuitos Lineares</em>; J. W. Nilsson, <em>Circuitos Eléctricos</em>; R. C. Dorf, <em>Circuitos Eléctricos</em> (8.ª ed.); R. L. Boylestad, <em>Introducción al Análisis de Circuitos</em>; y J. Fraile Mora, <em>Circuitos Eléctricos</em>.
+      </p>
+    </footer>
+
+  </main>
+
+  <script>
+    // =========================================================================
+    // UTILIDADES GENERALES SVG Y FORMATEO
+    // =========================================================================
+    function createSvgEl(tag, attrs) {
+      var el = document.createElementNS('http://www.w3.org/2000/svg', tag);
+      if (attrs) {
+        for (var k in attrs) {
+          if (Object.prototype.hasOwnProperty.call(attrs, k)) {
+            el.setAttribute(k, String(attrs[k]));
+          }
+        }
+      }
+      return el;
+    }
+
+    function fmtNum(val, dec) {
+      if (!isFinite(val)) return '0';
+      return Number(val).toFixed(dec);
+    }
+
+    function renderLatex(el, tex) {
+      if (!el) return;
+      if (typeof katex !== 'undefined') {
+        try {
+          katex.render(tex, el, { throwOnError: false, displayMode: true });
+          return;
+        } catch (e) { /* fallback text */ }
+      }
+      el.textContent = tex;
+    }
+
+    function buildChartSvg(containerId, cfg) {
+      var box = document.getElementById(containerId);
+      if (!box) return;
+      box.innerHTML = '';
+
+      var W = 560;
+      var H = cfg.height || 280;
+      var pad = { top: 24, right: 86, bottom: 36, left: 54 };
+      var plotW = W - pad.left - pad.right;
+      var plotH = H - pad.top - pad.bottom;
+
+      var xMin = cfg.xMin;
+      var xMax = cfg.xMax;
+      var yMin = cfg.yMin;
+      var yMax = cfg.yMax;
+      if (Math.abs(yMax - yMin) < 1e-9) {
+        yMax = yMin + 1;
+      }
+
+      function sx(x) { return pad.left + ((x - xMin) / (xMax - xMin)) * plotW; }
+      function sy(y) { return pad.top + plotH - ((y - yMin) / (yMax - yMin)) * plotH; }
+
+      var svg = createSvgEl('svg', {
+        'class': 'viz',
+        'viewBox': '0 0 ' + W + ' ' + H,
+        'role': 'img',
+        'aria-label': cfg.ariaLabel || 'Gráfico de respuesta del circuito'
+      });
+
+      // Horizontal gridlines
+      var yTicks = cfg.yTicks || 4;
+      for (var i = 0; i <= yTicks; i++) {
+        var yVal = yMin + (i / yTicks) * (yMax - yMin);
+        var py = sy(yVal);
+        var isZero = Math.abs(yVal) < (yMax - yMin) * 0.02;
+        svg.appendChild(createSvgEl('line', {
+          x1: pad.left, y1: py, x2: pad.left + plotW, y2: py,
+          'class': isZero ? 'baseline' : 'gridline'
+        }));
+        var lbl = createSvgEl('text', {
+          x: pad.left - 8, y: py + 4,
+          'text-anchor': 'end',
+          'class': 'axis-tick'
+        });
+        lbl.textContent = cfg.yFmt ? cfg.yFmt(yVal) : fmtNum(yVal, 1);
+        svg.appendChild(lbl);
+      }
+
+      // If zero line wasn't drawn in ticks and yMin < 0 < yMax
+      if (yMin < 0 && yMax > 0) {
+        var py0 = sy(0);
+        svg.appendChild(createSvgEl('line', {
+          x1: pad.left, y1: py0, x2: pad.left + plotW, y2: py0,
+          'class': 'baseline'
+        }));
+      }
+
+      // X ticks
+      var xTicks = cfg.xTicks || [];
+      for (var j = 0; j < xTicks.length; j++) {
+        var xt = xTicks[j];
+        var px = sx(xt.val);
+        svg.appendChild(createSvgEl('line', {
+          x1: px, y1: pad.top, x2: px, y2: pad.top + plotH,
+          'class': xt.strong ? 'annot-leader' : 'gridline',
+          'stroke-dasharray': xt.strong ? '3 3' : '2 3'
+        }));
+        var xLbl = createSvgEl('text', {
+          x: px, y: pad.top + plotH + 18,
+          'text-anchor': 'middle',
+          'class': 'axis-tick'
+        });
+        xLbl.textContent = xt.label;
+        svg.appendChild(xLbl);
+      }
+
+      // Axis unit titles
+      if (cfg.xAxisLabel) {
+        var xl = createSvgEl('text', {
+          x: pad.left + plotW, y: pad.top + plotH + 32,
+          'text-anchor': 'end',
+          'class': 'axis-tick'
+        });
+        xl.textContent = cfg.xAxisLabel;
+        svg.appendChild(xl);
+      }
+      if (cfg.yAxisLabel) {
+        var yl = createSvgEl('text', {
+          x: pad.left, y: pad.top - 9,
+          'text-anchor': 'start',
+          'class': 'axis-tick'
+        });
+        yl.textContent = cfg.yAxisLabel;
+        svg.appendChild(yl);
+      }
+
+      // Series paths
+      var seriesList = cfg.series || [];
+      for (var s = 0; s < seriesList.length; s++) {
+        var ser = seriesList[s];
+        if (!ser.points || ser.points.length === 0) continue;
+        var d = '';
+        for (var p = 0; p < ser.points.length; p++) {
+          var pt = ser.points[p];
+          var cx = sx(pt.x);
+          var cy = sy(Math.max(yMin - (yMax - yMin) * 0.2, Math.min(yMax + (yMax - yMin) * 0.2, pt.y)));
+          d += (p === 0 ? 'M ' : ' L ') + cx.toFixed(2) + ' ' + cy.toFixed(2);
+        }
+        var pathAttrs = { d: d, 'class': ser.cls || 'series-context' };
+        if (ser.dash) pathAttrs['stroke-dasharray'] = ser.dash;
+        svg.appendChild(createSvgEl('path', pathAttrs));
+
+        // End dot & direct label
+        if (ser.endDot) {
+          var lastPt = ser.points[ser.points.length - 1];
+          svg.appendChild(createSvgEl('circle', {
+            cx: sx(lastPt.x),
+            cy: sy(lastPt.y),
+            r: 4,
+            'class': ser.dotCls || 'series-story-end'
+          }));
+        }
+        if (ser.label) {
+          var lPt = ser.labelPt || ser.points[ser.points.length - 1];
+          var lx = sx(lPt.x) + (ser.labelDx !== undefined ? ser.labelDx : 8);
+          var ly = sy(lPt.y) + (ser.labelDy !== undefined ? ser.labelDy : 4);
+          var txt = createSvgEl('text', {
+            x: lx, y: ly,
+            'class': ser.labelCls || 'label-story'
+          });
+          txt.textContent = ser.label;
+          svg.appendChild(txt);
+        }
+      }
+
+      // Annotations
+      var annots = cfg.annotations || [];
+      for (var a = 0; a < annots.length; a++) {
+        var an = annots[a];
+        var ax = sx(an.x);
+        var ay = sy(an.y);
+        svg.appendChild(createSvgEl('circle', {
+          cx: ax, cy: ay, r: 3.5,
+          fill: an.color || 'var(--on-surface)'
+        }));
+        if (an.lx !== undefined && an.ly !== undefined) {
+          svg.appendChild(createSvgEl('line', {
+            x1: ax, y1: ay, x2: sx(an.lx), y2: sy(an.ly),
+            'class': 'annot-leader'
+          }));
+          var at = createSvgEl('text', {
+            x: sx(an.lx) + (an.dx || 4), y: sy(an.ly) + (an.dy || -4),
+            'class': 'annot-text'
+          });
+          at.textContent = an.text;
+          svg.appendChild(at);
+        }
+      }
+
+      box.appendChild(svg);
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.1: GRÁFICO INTRODUCCIÓN (NATURAL + FORZADA = COMPLETA)
+    // =========================================================================
+    function renderSection21() {
+      var ptsTotal = [];
+      var ptsNat = [];
+      var ptsForced = [];
+      var n = 80;
+      for (var i = 0; i <= n; i++) {
+        var t = (i / n) * 5;
+        var xf = 1.0;
+        var xn = -1.0 * Math.exp(-t);
+        ptsForced.push({ x: t, y: xf });
+        ptsNat.push({ x: t, y: xn });
+        ptsTotal.push({ x: t, y: xf + xn });
+      }
+      buildChartSvg('chart-2-1', {
+        ariaLabel: 'Descomposición de respuesta completa en natural y forzada',
+        xMin: 0, xMax: 5, yMin: -1.1, yMax: 1.25,
+        yTicks: 4,
+        yFmt: function(v) { return fmtNum(v, 1); },
+        xTicks: [
+          { val: 0, label: '0' },
+          { val: 1, label: '1τ', strong: true },
+          { val: 2, label: '2τ' },
+          { val: 3, label: '3τ' },
+          { val: 4, label: '4τ' },
+          { val: 5, label: '5τ', strong: true }
+        ],
+        xAxisLabel: 't / τ',
+        yAxisLabel: 'x(t) / X_f',
+        series: [
+          { points: ptsForced, cls: 'series-context', dash: '5 4', label: 'x_f(t)', labelCls: 'label-context', labelDy: -8, labelDx: 6 },
+          { points: ptsNat, cls: 'series-compare', label: 'x_n(t)', labelCls: 'label-compare', labelDy: 4, labelDx: 8 },
+          { points: ptsTotal, cls: 'series-story', endDot: true, label: 'x(t) total', labelCls: 'label-story', labelDy: 10, labelDx: 8 }
+        ],
+        annotations: [
+          { x: 1, y: 1 - Math.exp(-1), lx: 1.35, ly: 0.42, text: '63.2% en 1τ', color: 'var(--data-1)' }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.2: SIMULADOR RL / RC RESPUESTA LIBRE
+    // =========================================================================
+    var state22 = { mode: 'RC', r: 2000, c: 5, l: 100, x0: 10 };
+
+    function setMode22(mode) {
+      state22.mode = mode;
+      var btnRc = document.getElementById('btn-22-rc');
+      var btnRl = document.getElementById('btn-22-rl');
+      var ctrlC = document.getElementById('ctrl-22-c');
+      var ctrlL = document.getElementById('ctrl-22-l');
+      var lblX0 = document.getElementById('lbl-22-x0');
+      var unitX0 = document.getElementById('unit-22-x0');
+      if (btnRc) btnRc.classList.toggle('is-selected', mode === 'RC');
+      if (btnRl) btnRl.classList.toggle('is-selected', mode === 'RL');
+      if (ctrlC) ctrlC.style.display = mode === 'RC' ? 'grid' : 'none';
+      if (ctrlL) ctrlL.style.display = mode === 'RL' ? 'grid' : 'none';
+      if (lblX0) lblX0.textContent = mode === 'RC' ? 'Tensión inicial V₀' : 'Corriente inicial I₀';
+      if (unitX0) unitX0.textContent = mode === 'RC' ? 'V' : 'A';
+      update22();
+    }
+
+    function sync22FromSlider(field, val) {
+      var num = document.getElementById('num-22-' + field);
+      if (num) num.value = val;
+      state22[field] = parseFloat(val);
+      update22();
+    }
+
+    function sync22FromNumber(field, val) {
+      var v = parseFloat(val);
+      if (!isFinite(v)) return;
+      var rng = document.getElementById('rng-22-' + field);
+      if (rng) rng.value = v;
+      state22[field] = v;
+      update22();
+    }
+
+    function update22() {
+      var R = Math.max(10, state22.r);
+      var x0 = Math.max(0.1, state22.x0);
+      var isRC = state22.mode === 'RC';
+      var tauSec = isRC ? R * (state22.c * 1e-6) : (state22.l * 1e-3) / R;
+      var tauMs = tauSec * 1000;
+      var tMax = 6 * tauMs;
+
+      var ptsMain = [];
+      var ptsFast = [];
+      var ptsSlow = [];
+      var ptsTan = [
+        { x: 0, y: x0 },
+        { x: tauMs, y: 0 }
+      ];
+
+      var n = 80;
+      for (var i = 0; i <= n; i++) {
+        var tMs = (i / n) * tMax;
+        ptsMain.push({ x: tMs, y: x0 * Math.exp(-tMs / tauMs) });
+        ptsFast.push({ x: tMs, y: x0 * Math.exp(-tMs / (0.5 * tauMs)) });
+        ptsSlow.push({ x: tMs, y: x0 * Math.exp(-tMs / (2.0 * tauMs)) });
+      }
+
+      var unit = isRC ? 'V' : 'A';
+      var varSym = isRC ? 'v(t)' : 'i(t)';
+      var titleEl = document.getElementById('title-2-2');
+      if (titleEl) {
+        var tauText = tauMs >= 1 ? fmtNum(tauMs, 2) + ' ms' : fmtNum(tauMs * 1000, 1) + ' µs';
+        titleEl.textContent = 'Descarga exponencial ' + state22.mode + ': ' + varSym + ' = ' + fmtNum(x0, 1) + '·e^(-t / ' + tauText + ')';
+      }
+
+      buildChartSvg('chart-2-2', {
+        ariaLabel: 'Respuesta libre exponencial del circuito de primer orden',
+        xMin: 0, xMax: tMax, yMin: 0, yMax: x0 * 1.12,
+        yTicks: 4,
+        yFmt: function(v) { return fmtNum(v, 1); },
+        xTicks: [
+          { val: 0, label: '0' },
+          { val: tauMs, label: '1τ', strong: true },
+          { val: 2 * tauMs, label: '2τ' },
+          { val: 3 * tauMs, label: '3τ' },
+          { val: 5 * tauMs, label: '5τ', strong: true }
+        ],
+        xAxisLabel: 't (ms)',
+        yAxisLabel: varSym + ' (' + unit + ')',
+        series: [
+          { points: ptsFast, cls: 'series-context', label: '0.5τ', labelCls: 'label-context', labelDy: -6, labelDx: 4 },
+          { points: ptsSlow, cls: 'series-context', label: '2.0τ', labelCls: 'label-context', labelDy: -2, labelDx: 4 },
+          { points: ptsTan, cls: 'series-compare', dash: '5 4', label: 'Tangente', labelPt: { x: tauMs, y: 0 }, labelCls: 'label-compare', labelDy: -10, labelDx: 6 },
+          { points: ptsMain, cls: 'series-story', endDot: true, label: varSym, labelCls: 'label-story', labelDy: 4, labelDx: 8 }
+        ],
+        annotations: [
+          { x: tauMs, y: x0 * Math.exp(-1), lx: tauMs * 1.45, ly: x0 * 0.56, text: '36.8% en τ', color: 'var(--data-1)' },
+          { x: 5 * tauMs, y: x0 * Math.exp(-5), lx: 4.3 * tauMs, ly: x0 * 0.22, text: '0.67% en 5τ', color: 'var(--on-surface)' }
+        ]
+      });
+
+      var w0 = isRC ? 0.5 * (state22.c * 1e-6) * x0 * x0 : 0.5 * (state22.l * 1e-3) * x0 * x0;
+      var tauDisplay = tauMs >= 1 ? fmtNum(tauMs, 2) + ' ms' : fmtNum(tauMs * 1000, 1) + ' µs';
+      var slope = -x0 / tauSec;
+
+      var sTau = document.getElementById('stat-22-tau');
+      var sRate = document.getElementById('stat-22-rate');
+      var sT1 = document.getElementById('stat-22-t1');
+      var sT5 = document.getElementById('stat-22-t5');
+      var sW0 = document.getElementById('stat-22-w0');
+
+      if (sTau) sTau.textContent = tauDisplay;
+      if (sRate) sRate.textContent = 'Pendiente: ' + fmtNum(slope, 0) + ' ' + unit + '/s';
+      if (sT1) sT1.textContent = fmtNum(x0 * Math.exp(-1), 2) + ' ' + unit;
+      if (sT5) sT5.textContent = fmtNum(x0 * Math.exp(-5), 3) + ' ' + unit;
+      if (sW0) {
+        sW0.textContent = w0 >= 1e-3 ? fmtNum(w0 * 1e3, 2) + ' mJ' : fmtNum(w0 * 1e6, 1) + ' µJ';
+      }
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.3: FUNCIONES SINGULARES (PULSO → IMPULSO VS ESCALÓN)
+    // =========================================================================
+    var state23 = { mode: 'pulse', delta: 0.45 };
+
+    function setMode23(mode) {
+      state23.mode = mode;
+      var bP = document.getElementById('btn-23-pulse');
+      var bS = document.getElementById('btn-23-step');
+      var cD = document.getElementById('ctrl-23-delta');
+      if (bP) bP.classList.toggle('is-selected', mode === 'pulse');
+      if (bS) bS.classList.toggle('is-selected', mode === 'step');
+      if (cD) cD.style.display = mode === 'pulse' ? 'grid' : 'none';
+      update23();
+    }
+
+    function sync23FromSlider(val) {
+      var n = document.getElementById('num-23-delta');
+      if (n) n.value = val;
+      state23.delta = parseFloat(val);
+      update23();
+    }
+
+    function sync23FromNumber(val) {
+      var v = parseFloat(val);
+      if (!isFinite(v)) return;
+      v = Math.max(0.05, Math.min(1.2, v));
+      var r = document.getElementById('rng-23-delta');
+      if (r) r.value = v;
+      state23.delta = v;
+      update23();
+    }
+
+    function update23() {
+      var tMax = 4.5;
+      var n = 120;
+      var ptsImpulse = [];
+      var ptsPulse = [];
+      var ptsStep = [];
+      var delta = state23.delta;
+      var amp = 1.0 / delta;
+      var vPeak = amp * (1 - Math.exp(-delta));
+
+      for (var i = 0; i <= n; i++) {
+        var t = (i / n) * tMax;
+        ptsImpulse.push({ x: t, y: Math.exp(-t) });
+        ptsStep.push({ x: t, y: 1 - Math.exp(-t) });
+        var vP = (t <= delta)
+          ? amp * (1 - Math.exp(-t))
+          : vPeak * Math.exp(-(t - delta));
+        ptsPulse.push({ x: t, y: vP });
+      }
+
+      var titleEl = document.getElementById('title-2-3');
+      var subEl = document.getElementById('sub-2-3');
+      var l1 = document.getElementById('stat-23-lbl1');
+      var l2 = document.getElementById('stat-23-lbl2');
+      var v1 = document.getElementById('stat-23-v1');
+      var v2 = document.getElementById('stat-23-v2');
+      var d2 = document.getElementById('stat-23-delta2');
+      var v3 = document.getElementById('stat-23-v3');
+
+      if (state23.mode === 'pulse') {
+        if (titleEl) titleEl.textContent = 'Convergencia de un pulso de área unitaria hacia la respuesta libre h(t)';
+        if (subEl) subEl.textContent = 'Circuito RC paralelo (R = 1 Ω, C = 1 F, τ = 1 s). Al reducir Δ, v_C(t) tiende a h(t) = e^(-t).';
+
+        buildChartSvg('chart-2-3', {
+          ariaLabel: 'Comparación entre pulso rectangular finito y respuesta al impulso',
+          xMin: 0, xMax: tMax, yMin: 0, yMax: 1.15,
+          yTicks: 4,
+          yFmt: function(v) { return fmtNum(v, 2); },
+          xTicks: [
+            { val: 0, label: '0' },
+            { val: delta, label: 'Δ=' + fmtNum(delta, 2) + 's', strong: true },
+            { val: 1, label: '1τ' },
+            { val: 2, label: '2τ' },
+            { val: 4, label: '4τ' }
+          ],
+          xAxisLabel: 't (s)',
+          yAxisLabel: 'v_C(t) (V)',
+          series: [
+            { points: ptsImpulse, cls: 'series-compare', dash: '5 3', label: 'h(t) impulso', labelCls: 'label-compare', labelDy: -6, labelDx: 6 },
+            { points: ptsPulse, cls: 'series-story', endDot: true, label: 'Pulso Δ', labelCls: 'label-story', labelDy: 8, labelDx: 6 }
+          ],
+          annotations: [
+            { x: delta, y: vPeak, lx: Math.min(tMax - 0.8, delta + 0.5), ly: Math.min(1.08, vPeak + 0.14), text: 'Pico ' + fmtNum(vPeak, 2) + ' V', color: 'var(--data-1)' }
+          ]
+        });
+
+        if (l1) l1.textContent = 'Amplitud del pulso (1/Δ)';
+        if (v1) v1.textContent = fmtNum(amp, 2) + ' A';
+        if (l2) l2.textContent = 'Pico v_C alcanzado';
+        if (v2) v2.textContent = fmtNum(vPeak, 3) + ' V';
+        if (d2) d2.textContent = 'Límite δ(t): 1.000 V';
+        if (v3) v3.textContent = fmtNum(0.5 * vPeak * vPeak, 3) + ' J';
+      } else {
+        if (titleEl) titleEl.textContent = 'Respuesta al escalón r(t) = 1 − e^(−t) frente a su derivada h(t) = e^(−t)';
+        if (subEl) subEl.textContent = 'Al conectar una corriente constante u(t), v_C(t) sube exponencialmente mientras h(t) = dr/dt decae libremente.';
+
+        buildChartSvg('chart-2-3', {
+          ariaLabel: 'Respuesta al escalón unitario comparada con respuesta al impulso',
+          xMin: 0, xMax: tMax, yMin: 0, yMax: 1.15,
+          yTicks: 4,
+          yFmt: function(v) { return fmtNum(v, 2); },
+          xTicks: [
+            { val: 0, label: '0' },
+            { val: 1, label: '1τ', strong: true },
+            { val: 2, label: '2τ' },
+            { val: 3, label: '3τ' },
+            { val: 4, label: '4τ' }
+          ],
+          xAxisLabel: 't (s)',
+          yAxisLabel: 'Magnitud normalizada',
+          series: [
+            { points: ptsImpulse, cls: 'series-compare', label: 'h(t) = dr/dt', labelCls: 'label-compare', labelDy: 6, labelDx: 6 },
+            { points: ptsStep, cls: 'series-story', endDot: true, label: 'r(t) escalón', labelCls: 'label-story', labelDy: 4, labelDx: 6 }
+          ],
+          annotations: [
+            { x: 1, y: 1 - Math.exp(-1), lx: 1.4, ly: 0.78, text: '63.2% en 1τ', color: 'var(--data-1)' }
+          ]
+        });
+
+        if (l1) l1.textContent = 'Pendiente inicial dr/dt(0⁺)';
+        if (v1) v1.textContent = '1.00 V/s';
+        if (l2) l2.textContent = 'Valor final r(∞)';
+        if (v2) v2.textContent = '1.000 V';
+        if (d2) d2.textContent = 'Régimen permanente u(t)';
+        if (v3) v3.textContent = '0.500 J';
+      }
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.4: THÉVENIN Y NORTON PASO A PASO
+    // =========================================================================
+    var state24 = { kase: 'schaum', step: 0 };
+
+    var cases24Data = {
+      schaum: {
+        rth: '4.0 Ω', vth: '3.0 V', inor: 'I_N = 0.75 A', tau: '1.25 ms', resp: '0.75(1 − e⁻⁸⁰⁰ᵗ) A',
+        descs: [
+          `Se desconecta el inductor L = 5 mH en A–B para analizar la fuente de 9u(t) V con resistencias de 12 Ω y 6 Ω.`,
+          `A circuito abierto, el divisor 6/(12+6)·9 V produce V_Th = 3u(t) V; con la fuente en corto, R_Th = 12 ∥ 6 = 4 Ω.`,
+          `El equivalente de Thévenin (3 V en serie con 4 Ω) alimenta a L = 5 mH: τ = L/R_Th = 1.25 ms e i(t) tiende a 0.75 A.`
+        ],
+        eqs: [
+          `\\text{Red original: } v_s(t) = 9u(t)\\text{ V},\\; R_1 = 12\\,\\Omega,\\; R_2 = 6\\,\\Omega,\\; L = 5\\text{ mH}`,
+          `V_{Th} = 9\\cdot\\frac{6}{12 + 6} = 3\\text{ V},\\qquad R_{Th} = 12\\,\\Omega \\parallel 6\\,\\Omega = 4\\,\\Omega`,
+          `\\tau = \\frac{L}{R_{Th}} = \\frac{5\\text{ mH}}{4\\,\\Omega} = 1.25\\text{ ms},\\qquad i(t) = 0.75\\left(1 - e^{-800t}\\right)\\text{ A}`
+        ]
+      },
+      dep: {
+        rth: '10.0 kΩ', vth: '8.0 V', inor: 'I_N = 0.80 mA', tau: '20.0 ms', resp: '8 − 6·e⁻⁵⁰ᵗ V',
+        descs: [
+          `Se retira el capacitor C = 2 µF en A–B de una red activa con fuente dependiente controlada por corriente.`,
+          `En circuito abierto V_oc = 8.0 V; tras apagar la fuente independiente, una fuente de prueba v_T/i_T entrega R_Th = 10 kΩ.`,
+          `Con v_C(0⁻) = 2 V y C = 2 µF conectado al equivalente (8 V, 10 kΩ), se obtiene τ = R_Th·C = 20 ms.`
+        ],
+        eqs: [
+          `\\text{Condición previa: } v_C(0^-) = 2\\text{ V},\\; C = 2\\,\\mu\\text{F}`,
+          `V_{Th} = V_{oc} = 8.0\\text{ V},\\qquad R_{Th} = \\frac{v_T}{i_T} = 10\\text{ k}\\Omega`,
+          `\\tau = R_{Th}C = 20\\text{ ms},\\qquad v_C(t) = 8 + (2 - 8)e^{-t/20\\text{ ms}} = 8 - 6e^{-50t}\\text{ V}`
+        ]
+      }
+    };
+
+    function setCase24(kase) {
+      state24.kase = kase;
+      var b1 = document.getElementById('btn-24-schaum');
+      var b2 = document.getElementById('btn-24-dep');
+      if (b1) b1.classList.toggle('is-selected', kase === 'schaum');
+      if (b2) b2.classList.toggle('is-selected', kase === 'dep');
+      update24();
+    }
+
+    function setStep24(step) {
+      state24.step = step;
+      for (var i = 0; i < 3; i++) {
+        var btn = document.getElementById('step-24-' + i);
+        if (btn) btn.classList.toggle('is-selected', i === step);
+      }
+      update24();
+    }
+
+    function update24() {
+      var data = cases24Data[state24.kase];
+      if (!data) return;
+      for (var i = 0; i < 3; i++) {
+        var dEl = document.getElementById('step-24-desc' + i);
+        if (dEl) dEl.textContent = data.descs[i];
+      }
+
+      var rthEl = document.getElementById('stat-24-rth');
+      var vthEl = document.getElementById('stat-24-vth');
+      var inEl = document.getElementById('stat-24-in');
+      var tauEl = document.getElementById('stat-24-tau');
+      var respEl = document.getElementById('stat-24-resp');
+      if (rthEl) rthEl.textContent = data.rth;
+      if (vthEl) vthEl.textContent = data.vth;
+      if (inEl) inEl.textContent = data.inor;
+      if (tauEl) tauEl.textContent = data.tau;
+      if (respEl) respEl.textContent = data.resp;
+
+      var titles = [
+        'Paso 1 · Aislamiento de terminales A–B',
+        'Paso 2 · Determinación de V_Th y R_Th',
+        'Paso 3 · Circuito equivalente de primer orden'
+      ];
+      var tEl = document.getElementById('title-2-4');
+      if (tEl) tEl.textContent = titles[state24.step];
+
+      var eqEl = document.getElementById('eq-2-4');
+      renderLatex(eqEl, data.eqs[state24.step]);
+
+      drawSchematic24(state24.kase, state24.step);
+    }
+
+    function drawSchematic24(kase, step) {
+      var box = document.getElementById('schematic-2-4');
+      if (!box) return;
+      box.innerHTML = '';
+      var svg = createSvgEl('svg', { 'class': 'viz', 'viewBox': '0 0 460 210', 'aria-hidden': 'true' });
+
+      if (step === 0) {
+        // Original circuit with A-B dashed cut
+        svg.appendChild(createSvgEl('path', { d: 'M 60 160 L 60 50 L 140 50 M 200 50 L 320 50 M 60 160 L 320 160', 'class': 'ckt-wire' }));
+        // Source
+        svg.appendChild(createSvgEl('circle', { cx: 60, cy: 105, r: 20, 'class': 'ckt-comp' }));
+        var srcTxt = createSvgEl('text', { x: 26, y: 109, 'text-anchor': 'end', 'class': 'ckt-label' });
+        srcTxt.textContent = kase === 'schaum' ? '9u(t)' : 'V_s';
+        svg.appendChild(srcTxt);
+        var pSign = createSvgEl('text', { x: 60, y: 98, 'text-anchor': 'middle', 'class': 'ckt-label' });
+        pSign.textContent = '+';
+        svg.appendChild(pSign);
+
+        // R1 horizontal
+        svg.appendChild(createSvgEl('rect', { x: 140, y: 40, width: 60, height: 20, 'class': 'ckt-comp' }));
+        var r1t = createSvgEl('text', { x: 170, y: 32, 'text-anchor': 'middle', 'class': 'ckt-label' });
+        r1t.textContent = kase === 'schaum' ? '12 Ω' : 'R₁';
+        svg.appendChild(r1t);
+
+        // Parallel branch
+        svg.appendChild(createSvgEl('path', { d: 'M 245 50 L 245 80 M 245 130 L 245 160', 'class': 'ckt-wire' }));
+        svg.appendChild(createSvgEl('rect', { x: 235, y: 80, width: 20, height: 50, 'class': 'ckt-comp' }));
+        var r2t = createSvgEl('text', { x: 226, y: 110, 'text-anchor': 'end', 'class': 'ckt-label' });
+        r2t.textContent = kase === 'schaum' ? '6 Ω' : '2i(t)';
+        svg.appendChild(r2t);
+
+        // Cut line A-B
+        svg.appendChild(createSvgEl('line', { x1: 318, y1: 26, x2: 318, y2: 184, 'class': 'ckt-wire-story', 'stroke-dasharray': '5 4' }));
+        svg.appendChild(createSvgEl('circle', { cx: 320, cy: 50, r: 4, 'class': 'ckt-node' }));
+        svg.appendChild(createSvgEl('circle', { cx: 320, cy: 160, r: 4, 'class': 'ckt-node' }));
+        var ta = createSvgEl('text', { x: 320, y: 20, 'text-anchor': 'middle', 'class': 'label-story' });
+        ta.textContent = 'A–B';
+        svg.appendChild(ta);
+
+        // Element L or C on right
+        svg.appendChild(createSvgEl('path', { d: 'M 320 50 L 385 50 L 385 82 M 385 128 L 385 160 L 320 160', 'class': 'ckt-wire' }));
+        if (kase === 'schaum') {
+          svg.appendChild(createSvgEl('path', { d: 'M 385 82 Q 399 90 385 98 Q 399 106 385 114 Q 399 122 385 128', 'class': 'ckt-wire-compare' }));
+          var lt = createSvgEl('text', { x: 405, y: 109, 'class': 'label-compare' });
+          lt.textContent = '5 mH';
+          svg.appendChild(lt);
+        } else {
+          svg.appendChild(createSvgEl('line', { x1: 368, y1: 98, x2: 402, y2: 98, 'class': 'ckt-wire-compare' }));
+          svg.appendChild(createSvgEl('line', { x1: 368, y1: 112, x2: 402, y2: 112, 'class': 'ckt-wire-compare' }));
+          var ct = createSvgEl('text', { x: 408, y: 109, 'class': 'label-compare' });
+          ct.textContent = '2 µF';
+          svg.appendChild(ct);
+        }
+      } else if (step === 1) {
+        // Passive network for R_Th
+        svg.appendChild(createSvgEl('path', { d: 'M 60 160 L 60 50 L 140 50 M 200 50 L 320 50 M 60 160 L 320 160', 'class': 'ckt-wire' }));
+        // Shorted source
+        svg.appendChild(createSvgEl('line', { x1: 60, y1: 80, x2: 60, y2: 130, 'class': 'ckt-wire-compare' }));
+        var st = createSvgEl('text', { x: 48, y: 109, 'text-anchor': 'end', 'class': 'label-compare' });
+        st.textContent = 'Fuente = 0';
+        svg.appendChild(st);
+
+        svg.appendChild(createSvgEl('rect', { x: 140, y: 40, width: 60, height: 20, 'class': 'ckt-comp' }));
+        var r1b = createSvgEl('text', { x: 170, y: 32, 'text-anchor': 'middle', 'class': 'ckt-label' });
+        r1b.textContent = kase === 'schaum' ? '12 Ω' : 'R₁';
+        svg.appendChild(r1b);
+
+        svg.appendChild(createSvgEl('path', { d: 'M 245 50 L 245 80 M 245 130 L 245 160', 'class': 'ckt-wire' }));
+        svg.appendChild(createSvgEl('rect', { x: 235, y: 80, width: 20, height: 50, 'class': 'ckt-comp' }));
+        var r2b = createSvgEl('text', { x: 226, y: 110, 'text-anchor': 'end', 'class': 'ckt-label' });
+        r2b.textContent = kase === 'schaum' ? '6 Ω' : 'R_dep';
+        svg.appendChild(r2b);
+
+        // Open A-B looking left
+        svg.appendChild(createSvgEl('circle', { cx: 320, cy: 50, r: 4, 'class': 'ckt-node' }));
+        svg.appendChild(createSvgEl('circle', { cx: 320, cy: 160, r: 4, 'class': 'ckt-node' }));
+        svg.appendChild(createSvgEl('path', { d: 'M 365 105 L 330 105 M 338 98 L 330 105 L 338 112', 'class': 'ckt-wire-story' }));
+        var look = createSvgEl('text', { x: 372, y: 109, 'class': 'label-story' });
+        look.textContent = 'R_Th = ' + (kase === 'schaum' ? '4 Ω' : '10 kΩ');
+        svg.appendChild(look);
+      } else {
+        // Reduced Thevenin + element
+        svg.appendChild(createSvgEl('path', { d: 'M 90 160 L 90 50 L 170 50 M 240 50 L 340 50 L 340 82 M 340 128 L 340 160 L 90 160', 'class': 'ckt-wire' }));
+        svg.appendChild(createSvgEl('circle', { cx: 90, cy: 105, r: 22, 'class': 'ckt-comp' }));
+        var vt = createSvgEl('text', { x: 58, y: 109, 'text-anchor': 'end', 'class': 'label-story' });
+        vt.textContent = kase === 'schaum' ? 'V_Th=3V' : 'V_Th=8V';
+        svg.appendChild(vt);
+        var vp = createSvgEl('text', { x: 90, y: 97, 'text-anchor': 'middle', 'class': 'ckt-label' });
+        vp.textContent = '+';
+        svg.appendChild(vp);
+
+        svg.appendChild(createSvgEl('rect', { x: 170, y: 40, width: 70, height: 20, 'class': 'ckt-comp' }));
+        var rt = createSvgEl('text', { x: 205, y: 31, 'text-anchor': 'middle', 'class': 'ckt-label' });
+        rt.textContent = kase === 'schaum' ? 'R_Th = 4 Ω' : 'R_Th = 10 kΩ';
+        svg.appendChild(rt);
+
+        if (kase === 'schaum') {
+          svg.appendChild(createSvgEl('path', { d: 'M 340 82 Q 354 90 340 98 Q 354 106 340 114 Q 354 122 340 128', 'class': 'ckt-wire-compare' }));
+          var lt2 = createSvgEl('text', { x: 362, y: 109, 'class': 'label-compare' });
+          lt2.textContent = 'L = 5 mH';
+          svg.appendChild(lt2);
+        } else {
+          svg.appendChild(createSvgEl('line', { x1: 322, y1: 98, x2: 358, y2: 98, 'class': 'ckt-wire-compare' }));
+          svg.appendChild(createSvgEl('line', { x1: 322, y1: 112, x2: 358, y2: 112, 'class': 'ckt-wire-compare' }));
+          var ct2 = createSvgEl('text', { x: 364, y: 109, 'class': 'label-compare' });
+          ct2.textContent = 'C = 2 µF';
+          svg.appendChild(ct2);
+        }
+      }
+      box.appendChild(svg);
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.5: INSPECTOR DE CONDICIONES INICIALES (0-, 0+, INF)
+    // =========================================================================
+    function setInstant25(inst) {
+      var bm = document.getElementById('btn-25-m');
+      var bp = document.getElementById('btn-25-p');
+      var bi = document.getElementById('btn-25-inf');
+      if (bm) bm.classList.toggle('is-selected', inst === 'm');
+      if (bp) bp.classList.toggle('is-selected', inst === 'p');
+      if (bi) bi.classList.toggle('is-selected', inst === 'inf');
+
+      var title = document.getElementById('title-2-5');
+      if (title) {
+        if (inst === 'm') title.textContent = 'Estado previo en t = 0⁻: interruptor cerrado en régimen permanente';
+        else if (inst === 'p') title.textContent = 'Instante t = 0⁺: fuente desconectada; C y L sustituidos por sus fuentes iniciales';
+        else title.textContent = 'Régimen final t → ∞: toda la energía almacenada se ha disipado en R₂';
+      }
+
+      var box = document.getElementById('schematic-2-5');
+      if (!box) return;
+      box.innerHTML = '';
+      var svg = createSvgEl('svg', { 'class': 'viz', 'viewBox': '0 0 460 205', 'aria-hidden': 'true' });
+
+      // Common right loop (R2 || C || L)
+      svg.appendChild(createSvgEl('path', { d: 'M 180 45 L 410 45 M 180 165 L 410 165', 'class': 'ckt-wire' }));
+
+      // Left source + switch
+      if (inst === 'm') {
+        svg.appendChild(createSvgEl('path', { d: 'M 50 165 L 50 45 L 180 45 M 50 165 L 180 165', 'class': 'ckt-wire' }));
+        svg.appendChild(createSvgEl('circle', { cx: 50, cy: 105, r: 18, 'class': 'ckt-comp' }));
+        var vs = createSvgEl('text', { x: 24, y: 109, 'text-anchor': 'end', 'class': 'ckt-label' });
+        vs.textContent = '12 V';
+        svg.appendChild(vs);
+        svg.appendChild(createSvgEl('rect', { x: 100, y: 36, width: 46, height: 18, 'class': 'ckt-comp' }));
+        var r1 = createSvgEl('text', { x: 123, y: 28, 'text-anchor': 'middle', 'class': 'ckt-label' });
+        r1.textContent = '4 Ω';
+        svg.appendChild(r1);
+      } else {
+        svg.appendChild(createSvgEl('path', { d: 'M 50 165 L 50 45 L 145 45 M 168 35 L 145 45', 'class': 'ckt-wire-muted' }));
+        var swTxt = createSvgEl('text', { x: 115, y: 28, 'text-anchor': 'middle', 'class': 'label-story' });
+        swTxt.textContent = 'Interruptor abierto';
+        svg.appendChild(swTxt);
+      }
+
+      // R2 = 6 Ohm
+      svg.appendChild(createSvgEl('path', { d: 'M 195 45 L 195 75 M 195 135 L 195 165', 'class': 'ckt-wire' }));
+      svg.appendChild(createSvgEl('rect', { x: 185, y: 75, width: 20, height: 60, 'class': 'ckt-comp' }));
+      var r2 = createSvgEl('text', { x: 177, y: 109, 'text-anchor': 'end', 'class': 'ckt-label' });
+      r2.textContent = '6 Ω';
+      svg.appendChild(r2);
+
+      // Capacitor branch at x=295
+      if (inst === 'm' || inst === 'inf') {
+        svg.appendChild(createSvgEl('path', { d: 'M 295 45 L 295 88 M 295 122 L 295 165', 'class': 'ckt-wire-compare' }));
+        svg.appendChild(createSvgEl('circle', { cx: 295, cy: 88, r: 3.5, fill: 'var(--data-2)' }));
+        svg.appendChild(createSvgEl('circle', { cx: 295, cy: 122, r: 3.5, fill: 'var(--data-2)' }));
+        var ct = createSvgEl('text', { x: 306, y: 109, 'class': 'label-compare' });
+        ct.textContent = inst === 'm' ? 'C: Abierto (7.2 V)' : 'C: Abierto (0 V)';
+        svg.appendChild(ct);
+      } else {
+        svg.appendChild(createSvgEl('path', { d: 'M 295 45 L 295 165', 'class': 'ckt-wire-story' }));
+        svg.appendChild(createSvgEl('circle', { cx: 295, cy: 105, r: 19, fill: 'var(--background)', stroke: 'var(--data-1)', 'stroke-width': 2 }));
+        var cp = createSvgEl('text', { x: 295, y: 99, 'text-anchor': 'middle', 'class': 'label-story' });
+        cp.textContent = '+';
+        svg.appendChild(cp);
+        var cl = createSvgEl('text', { x: 320, y: 109, 'class': 'label-story' });
+        cl.textContent = '7.20 V';
+        svg.appendChild(cl);
+      }
+
+      // Inductor branch at x=410
+      if (inst === 'm' || inst === 'inf') {
+        svg.appendChild(createSvgEl('path', { d: 'M 410 45 L 410 165', 'class': 'ckt-wire-compare' }));
+        var il = createSvgEl('text', { x: 400, y: 109, 'text-anchor': 'end', 'class': 'label-compare' });
+        il.textContent = inst === 'm' ? 'L: Corto (1.2 A)' : 'L: Corto (0 A)';
+        svg.appendChild(il);
+      } else {
+        svg.appendChild(createSvgEl('path', { d: 'M 410 45 L 410 165', 'class': 'ckt-wire-story' }));
+        svg.appendChild(createSvgEl('circle', { cx: 410, cy: 105, r: 19, fill: 'var(--background)', stroke: 'var(--data-1)', 'stroke-width': 2 }));
+        svg.appendChild(createSvgEl('path', { d: 'M 410 94 L 410 116 M 404 110 L 410 116 L 416 110', 'class': 'ckt-wire-story' }));
+        var il2 = createSvgEl('text', { x: 384, y: 109, 'text-anchor': 'end', 'class': 'label-story' });
+        il2.textContent = '1.20 A';
+        svg.appendChild(il2);
+      }
+
+      box.appendChild(svg);
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.6: ECUACIONES DIFERENCIALES RLC & PLANO S
+    // =========================================================================
+    var state26 = { topo: 'series', r: 80, l: 100, c: 25 };
+
+    function setTopo26(topo) {
+      state26.topo = topo;
+      var bs = document.getElementById('btn-26-ser');
+      var bp = document.getElementById('btn-26-par');
+      if (bs) bs.classList.toggle('is-selected', topo === 'series');
+      if (bp) bp.classList.toggle('is-selected', topo === 'parallel');
+      update26();
+    }
+
+    function sync26FromSlider(field, val) {
+      var n = document.getElementById('num-26-' + field);
+      if (n) n.value = val;
+      state26[field] = parseFloat(val);
+      update26();
+    }
+
+    function sync26FromNumber(field, val) {
+      var v = parseFloat(val);
+      if (!isFinite(v)) return;
+      var r = document.getElementById('rng-26-' + field);
+      if (r) r.value = v;
+      state26[field] = v;
+      update26();
+    }
+
+    function update26() {
+      var R = Math.max(1, state26.r);
+      var L = Math.max(1e-3, state26.l * 1e-3);
+      var C = Math.max(1e-6, state26.c * 1e-6);
+
+      var w0 = 1 / Math.sqrt(L * C);
+      var alpha = state26.topo === 'series' ? R / (2 * L) : 1 / (2 * R * C);
+      var rCrit = state26.topo === 'series' ? 2 * Math.sqrt(L / C) : 0.5 * Math.sqrt(L / C);
+
+      var diff = alpha * alpha - w0 * w0;
+      var tol = w0 * w0 * 0.008;
+
+      var regime = '';
+      var rootsText = '';
+      var wd = 0;
+      var eqTex = '';
+      var s1 = { re: 0, im: 0 };
+      var s2 = { re: 0, im: 0 };
+
+      if (Math.abs(diff) <= tol) {
+        regime = 'Críticamente amortiguado (α ≈ ω₀)';
+        s1 = { re: -alpha, im: 0 };
+        s2 = { re: -alpha, im: 0 };
+        rootsText = 's₁ = s₂ = −' + fmtNum(alpha, 1) + ' rad/s (raíz doble)';
+        eqTex = 'v_C(t) = 10\\,(1 + ' + fmtNum(alpha, 0) + 't)\\,e^{-' + fmtNum(alpha, 0) + 't}\\text{ V}';
+      } else if (diff > tol) {
+        regime = 'Sobreamortiguado (α > ω₀)';
+        var sq = Math.sqrt(diff);
+        s1 = { re: -alpha + sq, im: 0 };
+        s2 = { re: -alpha - sq, im: 0 };
+        rootsText = 's₁ = ' + fmtNum(s1.re, 1) + ', s₂ = ' + fmtNum(s2.re, 1) + ' rad/s';
+        var A1 = (10 * s2.re) / (s2.re - s1.re);
+        var A2 = (-10 * s1.re) / (s2.re - s1.re);
+        eqTex = 'v_C(t) = ' + fmtNum(A1, 2) + '\\,e^{' + fmtNum(s1.re, 0) + 't} ' + (A2 >= 0 ? '+ ' : '') + fmtNum(A2, 2) + '\\,e^{' + fmtNum(s2.re, 0) + 't}\\text{ V}';
+      } else {
+        regime = 'Subamortiguado (α < ω₀)';
+        wd = Math.sqrt(w0 * w0 - alpha * alpha);
+        s1 = { re: -alpha, im: wd };
+        s2 = { re: -alpha, im: -wd };
+        rootsText = 's₁,₂ = −' + fmtNum(alpha, 1) + ' ± j' + fmtNum(wd, 1) + ' rad/s';
+        eqTex = 'v_C(t) = 10\\,e^{-' + fmtNum(alpha, 0) + 't}\\left(\\cos(' + fmtNum(wd, 0) + 't) + ' + fmtNum(alpha / wd, 2) + '\\operatorname{sen}(' + fmtNum(wd, 0) + 't)\\right)\\text{ V}';
+      }
+
+      var bReg = document.getElementById('badge-26-regime');
+      var rTxt = document.getElementById('roots-26-text');
+      if (bReg) {
+        bReg.textContent = regime;
+        bReg.className = 'chip ' + (diff < -tol ? 'chip-story' : (diff > tol ? 'chip-compare' : 'chip-positive'));
+      }
+      if (rTxt) rTxt.textContent = rootsText;
+
+      renderLatex(document.getElementById('eq-2-6'), eqTex);
+
+      var sA = document.getElementById('stat-26-alpha');
+      var sW0 = document.getElementById('stat-26-w0');
+      var sWd = document.getElementById('stat-26-wd');
+      var sRc = document.getElementById('stat-26-rcrit');
+      if (sA) sA.textContent = fmtNum(alpha, 1) + ' Np/s';
+      if (sW0) sW0.textContent = fmtNum(w0, 1) + ' rad/s';
+      if (sWd) sWd.textContent = wd > 0 ? fmtNum(wd, 1) + ' rad/s' : '0 (sin oscilación)';
+      if (sRc) sRc.textContent = fmtNum(rCrit, 1) + ' Ω';
+
+      // Draw s-plane
+      drawSPlane26(s1, s2, w0, alpha);
+
+      // Draw time response
+      var tMax = Math.min(0.06, Math.max(0.015, 6 / Math.max(100, Math.min(alpha, w0))));
+      var ptsV = [];
+      var ptsEnvPos = [];
+      var ptsEnvNeg = [];
+      var n = 120;
+      for (var i = 0; i <= n; i++) {
+        var t = (i / n) * tMax;
+        var val = 0;
+        if (Math.abs(diff) <= tol) {
+          val = 10 * (1 + alpha * t) * Math.exp(-alpha * t);
+        } else if (diff > tol) {
+          var a1 = (10 * s2.re) / (s2.re - s1.re);
+          var a2 = (-10 * s1.re) / (s2.re - s1.re);
+          val = a1 * Math.exp(s1.re * t) + a2 * Math.exp(s2.re * t);
+        } else {
+          val = 10 * Math.exp(-alpha * t) * (Math.cos(wd * t) + (alpha / wd) * Math.sin(wd * t));
+          var env = 10 * Math.sqrt(1 + (alpha / wd) * (alpha / wd)) * Math.exp(-alpha * t);
+          ptsEnvPos.push({ x: t * 1000, y: env });
+          ptsEnvNeg.push({ x: t * 1000, y: -env });
+        }
+        ptsV.push({ x: t * 1000, y: val });
+      }
+
+      var seriesTime = [];
+      if (ptsEnvPos.length > 0) {
+        seriesTime.push({ points: ptsEnvPos, cls: 'series-compare', dash: '4 3', label: 'Envolvente', labelCls: 'label-compare', labelDy: -6, labelDx: 4 });
+        seriesTime.push({ points: ptsEnvNeg, cls: 'series-compare', dash: '4 3' });
+      }
+      seriesTime.push({ points: ptsV, cls: 'series-story', endDot: true, label: 'v_C(t)', labelCls: 'label-story', labelDy: 4, labelDx: 6 });
+
+      buildChartSvg('chart-2-6-time', {
+        ariaLabel: 'Respuesta temporal RLC de segundo orden',
+        xMin: 0, xMax: tMax * 1000,
+        yMin: ptsEnvNeg.length > 0 ? -7 : -1,
+        yMax: 12,
+        yTicks: 4,
+        yFmt: function(v) { return fmtNum(v, 0); },
+        xTicks: [
+          { val: 0, label: '0' },
+          { val: tMax * 250, label: fmtNum(tMax * 250, 1) },
+          { val: tMax * 500, label: fmtNum(tMax * 500, 1) },
+          { val: tMax * 1000, label: fmtNum(tMax * 1000, 1) }
+        ],
+        xAxisLabel: 't (ms)',
+        yAxisLabel: 'v_C(t) (V)',
+        series: seriesTime
+      });
+    }
+
+    function drawSPlane26(s1, s2, w0, alpha) {
+      var box = document.getElementById('chart-2-6-splane');
+      if (!box) return;
+      box.innerHTML = '';
+      var W = 440;
+      var H = 280;
+      var maxScale = Math.max(w0 * 1.45, Math.abs(s2.re) * 1.18, 1200);
+      var pad = { top: 20, right: 30, bottom: 30, left: 48 };
+      var pW = W - pad.left - pad.right;
+      var pH = H - pad.top - pad.bottom;
+
+      function sx(re) { return pad.left + ((re + maxScale) / (maxScale * 1.15)) * pW; }
+      function sy(im) { return pad.top + pH / 2 - (im / maxScale) * (pH / 2); }
+
+      var svg = createSvgEl('svg', { 'class': 'viz', 'viewBox': '0 0 ' + W + ' ' + H, 'role': 'img', 'aria-label': 'Plano complejo s de polos característicos' });
+
+      // jw axis & sigma axis
+      var x0 = sx(0);
+      var y0 = sy(0);
+      svg.appendChild(createSvgEl('line', { x1: pad.left, y1: y0, x2: pad.left + pW, y2: y0, 'class': 'baseline' }));
+      svg.appendChild(createSvgEl('line', { x1: x0, y1: pad.top, x2: x0, y2: pad.top + pH, 'class': 'baseline' }));
+
+      // Dashed circle of radius w0 (left half-plane)
+      var rPxX = Math.abs(sx(0) - sx(-w0));
+      var rPxY = Math.abs(sy(w0) - sy(0));
+      svg.appendChild(createSvgEl('ellipse', {
+        cx: x0, cy: y0, rx: rPxX, ry: rPxY,
+        fill: 'none', stroke: 'var(--data-context)', 'stroke-width': 1.4, 'stroke-dasharray': '4 3'
+      }));
+
+      // Labels
+      var lIm = createSvgEl('text', { x: x0 + 6, y: pad.top + 10, 'class': 'axis-tick' });
+      lIm.textContent = 'jω';
+      svg.appendChild(lIm);
+      var lRe = createSvgEl('text', { x: pad.left, y: y0 - 6, 'class': 'axis-tick' });
+      lRe.textContent = '−σ (Np/s)';
+      svg.appendChild(lRe);
+      var lW0 = createSvgEl('text', { x: sx(-w0 * 0.7), y: sy(w0 * 0.78), 'text-anchor': 'end', 'class': 'label-context' });
+      lW0.textContent = 'ω₀=' + fmtNum(w0, 0);
+      svg.appendChild(lW0);
+
+      // Draw poles as X marks
+      var poles = [s1, s2];
+      for (var i = 0; i < poles.length; i++) {
+        var px = sx(poles[i].re);
+        var py = sy(poles[i].im);
+        svg.appendChild(createSvgEl('path', {
+          d: 'M ' + (px - 6) + ' ' + (py - 6) + ' L ' + (px + 6) + ' ' + (py + 6) + ' M ' + (px - 6) + ' ' + (py + 6) + ' L ' + (px + 6) + ' ' + (py - 6),
+          stroke: 'var(--data-1)', 'stroke-width': 2.5, 'stroke-linecap': 'round'
+        }));
+      }
+      var pLbl = createSvgEl('text', { x: sx(s1.re) - 8, y: sy(s1.im) - 10, 'text-anchor': 'end', 'class': 'label-story' });
+      pLbl.textContent = 's₁';
+      svg.appendChild(pLbl);
+
+      box.appendChild(svg);
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.7: CONVERGENCIA AL RÉGIMEN PERMANENTE DE CD
+    // =========================================================================
+    function update27(val) {
+      var tTau = parseFloat(val);
+      var lbl = document.getElementById('val-27-tau');
+      if (lbl) lbl.textContent = 't = ' + fmtNum(tTau, 1) + ' τ';
+
+      var ptsIc = [];
+      var ptsVl = [];
+      var n = 80;
+      for (var i = 0; i <= n; i++) {
+        var x = (i / n) * 6;
+        ptsIc.push({ x: x, y: 2.0 * Math.exp(-x) }); // I_max = 2 A -> 0 A
+        ptsVl.push({ x: x, y: 12.0 * Math.exp(-x) / 6.0 }); // normalized to 2.0 scale or plotted separately
+      }
+
+      var icNow = 2.0 * Math.exp(-tTau);
+      var vcNow = 12.0 * (1 - Math.exp(-tTau));
+      var vlNow = 12.0 * Math.exp(-tTau);
+      var ilNow = 2.0 * (1 - Math.exp(-tTau));
+
+      var sIc = document.getElementById('stat-27-ic');
+      var sVc = document.getElementById('stat-27-vc');
+      var sVl = document.getElementById('stat-27-vl');
+      var sIl = document.getElementById('stat-27-il');
+      var bVc = document.getElementById('bar-27-vc');
+      var bIl = document.getElementById('bar-27-il');
+
+      if (sIc) sIc.textContent = fmtNum(icNow, 3) + ' A';
+      if (sVc) sVc.textContent = 'v_C(t) = ' + fmtNum(vcNow, 2) + ' V → 12.00 V';
+      if (sVl) sVl.textContent = fmtNum(vlNow, 2) + ' V';
+      if (sIl) sIl.textContent = 'i_L(t) = ' + fmtNum(ilNow, 2) + ' A → 2.00 A';
+      var pct = (1 - Math.exp(-tTau)) * 100;
+      if (bVc) bVc.style.width = fmtNum(pct, 1) + '%';
+      if (bIl) bIl.style.width = fmtNum(pct, 1) + '%';
+
+      buildChartSvg('chart-2-7', {
+        ariaLabel: 'Decaimiento de corriente en capacitor y tensión en inductor hacia el estado estable CD',
+        height: 250,
+        xMin: 0, xMax: 6, yMin: 0, yMax: 1.12,
+        yTicks: 4,
+        yFmt: function(v) { return fmtNum(v * 100, 0) + '%'; },
+        xTicks: [
+          { val: 0, label: '0' },
+          { val: 1, label: '1τ' },
+          { val: 3, label: '3τ' },
+          { val: 5, label: '5τ', strong: true },
+          { val: 6, label: '6τ' }
+        ],
+        xAxisLabel: 't / τ',
+        yAxisLabel: '% del valor inicial',
+        series: [
+          {
+            points: ptsIc.map(function(p) { return { x: p.x, y: p.y / 2.0 }; }),
+            cls: 'series-story', endDot: true,
+            label: 'i_C(t) y v_L(t) → 0', labelCls: 'label-story', labelDy: -6, labelDx: 6
+          }
+        ],
+        annotations: [
+          { x: tTau, y: Math.exp(-tTau), lx: Math.min(5.2, tTau + 0.6), ly: Math.min(0.98, Math.exp(-tTau) + 0.16), text: 't = ' + fmtNum(tTau, 1) + 'τ', color: 'var(--data-1)' }
+        ]
+      });
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.8: CONSERVACIÓN DEL MOMENTO ELÉCTRICO (CARGA Y FLUJO)
+    // =========================================================================
+    var state28 = { mode: 'cap', closed: false, p1: 4, x1: 12, p2: 8, x2: 0 };
+
+    function setMode28(mode) {
+      state28.mode = mode;
+      state28.closed = false;
+      var bc = document.getElementById('btn-28-cap');
+      var bi = document.getElementById('btn-28-ind');
+      if (bc) bc.classList.toggle('is-selected', mode === 'cap');
+      if (bi) bi.classList.toggle('is-selected', mode === 'ind');
+
+      var lp1 = document.getElementById('lbl-28-p1');
+      var up1 = document.getElementById('unit-28-p1');
+      var lx1 = document.getElementById('lbl-28-x1');
+      var ux1 = document.getElementById('unit-28-x1');
+      var lp2 = document.getElementById('lbl-28-p2');
+      var up2 = document.getElementById('unit-28-p2');
+      var lx2 = document.getElementById('lbl-28-x2');
+      var ux2 = document.getElementById('unit-28-x2');
+
+      if (mode === 'cap') {
+        if (lp1) lp1.textContent = 'Capacitancia C₁';
+        if (up1) up1.textContent = 'µF';
+        if (lx1) lx1.textContent = 'Tensión V₁(0⁻)';
+        if (ux1) ux1.textContent = 'V';
+        if (lp2) lp2.textContent = 'Capacitancia C₂';
+        if (up2) up2.textContent = 'µF';
+        if (lx2) lx2.textContent = 'Tensión V₂(0⁻)';
+        if (ux2) ux2.textContent = 'V';
+      } else {
+        if (lp1) lp1.textContent = 'Inductancia L₁';
+        if (up1) up1.textContent = 'mH';
+        if (lx1) lx1.textContent = 'Corriente I₁(0⁻)';
+        if (ux1) ux1.textContent = 'A';
+        if (lp2) lp2.textContent = 'Inductancia L₂';
+        if (up2) up2.textContent = 'mH';
+        if (lx2) lx2.textContent = 'Corriente I₂(0⁻)';
+        if (ux2) ux2.textContent = 'A';
+      }
+      update28();
+    }
+
+    function sync28FromSlider(field, val) {
+      var n = document.getElementById('num-28-' + field);
+      if (n) n.value = val;
+      state28[field] = parseFloat(val);
+      update28();
+    }
+
+    function sync28FromNumber(field, val) {
+      var v = parseFloat(val);
+      if (!isFinite(v)) return;
+      var r = document.getElementById('rng-28-' + field);
+      if (r) r.value = v;
+      state28[field] = v;
+      update28();
+    }
+
+    function toggleSwitch28() {
+      state28.closed = !state28.closed;
+      update28();
+    }
+
+    function update28() {
+      var isCap = state28.mode === 'cap';
+      var p1 = Math.max(0.5, state28.p1);
+      var p2 = Math.max(0.5, state28.p2);
+      var x1 = state28.x1;
+      var x2 = state28.x2;
+
+      var qTot = p1 * x1 + p2 * x2; // µC or mWb
+      var xFinal = qTot / (p1 + p2);
+      var dq = Math.abs(p1 * (x1 - xFinal));
+      var wInit = 0.5 * p1 * x1 * x1 + 0.5 * p2 * x2 * x2; // µJ or mJ
+      var wFinal = 0.5 * (p1 + p2) * xFinal * xFinal;
+      var lossPct = wInit > 0 ? ((wInit - wFinal) / wInit) * 100 : 0;
+      var keepPct = wInit > 0 ? (wFinal / wInit) * 100 : 100;
+
+      var btnSw = document.getElementById('btn-28-sw');
+      var badge = document.getElementById('badge-28-state');
+      if (btnSw) btnSw.textContent = state28.closed ? 'Reiniciar interruptor (t = 0⁻)' : 'Cerrar interruptor en t = 0';
+      if (badge) {
+        badge.textContent = state28.closed ? 'Estado: t = 0⁺ (conmutado)' : 'Estado: t = 0⁻ (previo)';
+        badge.className = 'chip ' + (state28.closed ? 'chip-story' : 'chip-positive');
+      }
+
+      var lq = document.getElementById('stat-28-lbl-q');
+      var sq = document.getElementById('stat-28-q');
+      var lv = document.getElementById('stat-28-lbl-v');
+      var sv = document.getElementById('stat-28-v');
+      var si = document.getElementById('stat-28-impulse');
+      var sw = document.getElementById('stat-28-w');
+      var sl = document.getElementById('stat-28-loss');
+      var bw = document.getElementById('bar-28-w');
+
+      if (lq) lq.textContent = isCap ? 'Carga total Q (0⁻ → 0⁺)' : 'Flujo total λ (0⁻ → 0⁺)';
+      if (sq) sq.textContent = fmtNum(qTot, 1) + (isCap ? ' µC' : ' mWb');
+      if (lv) lv.textContent = isCap ? 'Tensión común v(0⁺)' : 'Corriente común i(0⁺)';
+      if (sv) sv.textContent = (state28.closed ? fmtNum(xFinal, 2) : fmtNum(x1, 1) + ' / ' + fmtNum(x2, 1)) + (isCap ? ' V' : ' A');
+      if (si) si.textContent = (isCap ? 'Impulso Δq = ' : 'Impulso Δλ = ') + fmtNum(dq, 1) + (isCap ? ' µC' : ' mWb');
+      if (sw) sw.textContent = fmtNum(wInit, 1) + ' → ' + fmtNum(wFinal, 1) + (isCap ? ' µJ' : ' mJ');
+      if (sl) sl.textContent = 'Disipada en impulso: ' + fmtNum(lossPct, 1) + '%';
+      if (bw) bw.style.width = fmtNum(state28.closed ? keepPct : 100, 1) + '%';
+
+      drawSchematic28(isCap, state28.closed, p1, x1, p2, x2, xFinal);
+    }
+
+    function drawSchematic28(isCap, closed, p1, x1, p2, x2, xFinal) {
+      var box = document.getElementById('schematic-2-8');
+      if (!box) return;
+      box.innerHTML = '';
+      var svg = createSvgEl('svg', { 'class': 'viz', 'viewBox': '0 0 460 165', 'aria-hidden': 'true' });
+
+      // Top & bottom buses
+      svg.appendChild(createSvgEl('path', { d: 'M 110 40 L 195 40 M 255 40 L 340 40 M 110 135 L 340 135', 'class': 'ckt-wire' }));
+
+      // Switch
+      svg.appendChild(createSvgEl('circle', { cx: 195, cy: 40, r: 3.5, 'class': 'ckt-node' }));
+      svg.appendChild(createSvgEl('circle', { cx: 255, cy: 40, r: 3.5, 'class': 'ckt-node' }));
+      svg.appendChild(createSvgEl('line', {
+        x1: 195, y1: 40,
+        x2: 255, y2: closed ? 40 : 18,
+        'class': closed ? 'ckt-wire-story' : 'ckt-wire'
+      }));
+      var swLbl = createSvgEl('text', { x: 225, y: 15, 'text-anchor': 'middle', 'class': closed ? 'label-story' : 'ckt-sub' });
+      swLbl.textContent = closed ? 'Cerrado (t=0⁺)' : 'Abierto (t=0⁻)';
+      svg.appendChild(swLbl);
+
+      // Left element
+      svg.appendChild(createSvgEl('path', { d: 'M 110 40 L 110 75 M 110 100 L 110 135', 'class': 'ckt-wire' }));
+      if (isCap) {
+        svg.appendChild(createSvgEl('line', { x1: 92, y1: 80, x2: 128, y2: 80, 'class': 'ckt-wire' }));
+        svg.appendChild(createSvgEl('line', { x1: 92, y1: 95, x2: 128, y2: 95, 'class': 'ckt-wire' }));
+      } else {
+        svg.appendChild(createSvgEl('path', { d: 'M 110 70 Q 124 77 110 84 Q 124 91 110 98 Q 124 105 110 112', 'class': 'ckt-wire' }));
+      }
+      var l1 = createSvgEl('text', { x: 82, y: 84, 'text-anchor': 'end', 'class': 'ckt-label' });
+      l1.textContent = (isCap ? 'C₁=' : 'L₁=') + fmtNum(p1, 0) + (isCap ? 'µF' : 'mH');
+      svg.appendChild(l1);
+      var v1 = createSvgEl('text', { x: 82, y: 102, 'text-anchor': 'end', 'class': closed ? 'label-story' : 'label-compare' });
+      v1.textContent = fmtNum(closed ? xFinal : x1, 2) + (isCap ? ' V' : ' A');
+      svg.appendChild(v1);
+
+      // Right element
+      svg.appendChild(createSvgEl('path', { d: 'M 340 40 L 340 75 M 340 100 L 340 135', 'class': 'ckt-wire' }));
+      if (isCap) {
+        svg.appendChild(createSvgEl('line', { x1: 322, y1: 80, x2: 358, y2: 80, 'class': 'ckt-wire' }));
+        svg.appendChild(createSvgEl('line', { x1: 322, y1: 95, x2: 358, y2: 95, 'class': 'ckt-wire' }));
+      } else {
+        svg.appendChild(createSvgEl('path', { d: 'M 340 70 Q 354 77 340 84 Q 354 91 340 98 Q 354 105 340 112', 'class': 'ckt-wire' }));
+      }
+      var l2 = createSvgEl('text', { x: 368, y: 84, 'class': 'ckt-label' });
+      l2.textContent = (isCap ? 'C₂=' : 'L₂=') + fmtNum(p2, 0) + (isCap ? 'µF' : 'mH');
+      svg.appendChild(l2);
+      var v2 = createSvgEl('text', { x: 368, y: 102, 'class': closed ? 'label-story' : 'label-compare' });
+      v2.textContent = fmtNum(closed ? xFinal : x2, 2) + (isCap ? ' V' : ' A');
+      svg.appendChild(v2);
+
+      box.appendChild(svg);
+    }
+
+    // =========================================================================
+    // SECCIÓN 2.9: SIMULADOR NUMÉRICO TIPO SPICE (.TRAN)
+    // =========================================================================
+    var state29 = { preset: 'rc' };
+
+    function setPreset29(preset) {
+      state29.preset = preset;
+      var bRc = document.getElementById('btn-29-rc');
+      var bRl = document.getElementById('btn-29-rl');
+      var bRlc = document.getElementById('btn-29-rlc');
+      if (bRc) bRc.classList.toggle('is-selected', preset === 'rc');
+      if (bRl) bRl.classList.toggle('is-selected', preset === 'rl');
+      if (bRlc) bRlc.classList.toggle('is-selected', preset === 'rlc');
+
+      var numR = document.getElementById('num-29-r');
+      var numIc = document.getElementById('num-29-ic');
+      var lblIc = document.getElementById('lbl-29-ic');
+      var unitIc = document.getElementById('unit-29-ic');
+      var chkUic = document.getElementById('chk-29-uic');
+
+      if (preset === 'rc') {
+        if (numR) numR.value = 1000;
+        if (numIc) numIc.value = 10;
+        if (lblIc) lblIc.textContent = 'Condición inicial IC (v_C)';
+        if (unitIc) unitIc.textContent = 'V';
+        if (chkUic) chkUic.checked = true;
+      } else if (preset === 'rl') {
+        if (numR) numR.value = 4;
+        if (numIc) numIc.value = 0;
+        if (lblIc) lblIc.textContent = 'Corriente inicial IC (i_L)';
+        if (unitIc) unitIc.textContent = 'A';
+        if (chkUic) chkUic.checked = true;
+      } else {
+        if (numR) numR.value = 25;
+        if (numIc) numIc.value = 10;
+        if (lblIc) lblIc.textContent = 'Tensión inicial IC (v_C)';
+        if (unitIc) unitIc.textContent = 'V';
+        if (chkUic) chkUic.checked = true;
+      }
+      runSpice29();
+    }
+
+    function runSpice29() {
+      var errEl = document.getElementById('msg-29-err');
+      var rEl = document.getElementById('num-29-r');
+      var icEl = document.getElementById('num-29-ic');
+      var stepEl = document.getElementById('sel-29-step');
+      var uicEl = document.getElementById('chk-29-uic');
+
+      var R = rEl ? parseFloat(rEl.value) : 1000;
+      var IC = icEl ? parseFloat(icEl.value) : 10;
+      var stepMode = stepEl ? stepEl.value : 'med';
+      var useUic = uicEl ? uicEl.checked : true;
+
+      if (!isFinite(R) || R <= 0) {
+        if (errEl) errEl.textContent = 'Error de parámetro: R debe ser un número positivo mayor que 0 Ω.';
+        return;
+      }
+      if (!isFinite(IC)) {
+        if (errEl) errEl.textContent = 'Error de parámetro: ingrese un valor numérico válido para IC.';
+        return;
+      }
+      if (errEl) errEl.textContent = '';
+
+      var preset = state29.preset;
+      var dtDiv = stepMode === 'fine' ? 40 : (stepMode === 'med' ? 10 : 2.2);
+
+      var tau = 0.001;
+      var tStop = 0.005;
+      var y0 = 0;
+      var exactFn = function(t) { return 0; };
+      var simPts = [];
+      var exactPts = [];
+      var unit = 'V';
+      var netlist = '';
+
+      if (preset === 'rc') {
+        var C = 1e-6;
+        tau = R * C;
+        tStop = 5 * tau;
+        y0 = useUic ? IC : 0; // .OP without sources gives 0 V
+        exactFn = function(t) { return y0 * Math.exp(-t / tau); };
+        var dt = tau / dtDiv;
+        var steps = Math.max(4, Math.round(tStop / dt));
+        dt = tStop / steps;
+        var y = y0;
+        // Trapezoidal integration: y_{n+1} = y_n * (1 - dt/(2tau)) / (1 + dt/(2tau))
+        var fac = (1 - dt / (2 * tau)) / (1 + dt / (2 * tau));
+        for (var k = 0; k <= steps; k++) {
+          var t = k * dt;
+          simPts.push({ x: t * 1000, y: y });
+          y = y * fac;
+        }
+        unit = 'V';
+        netlist =
+          `* Descarga natural RC (Irwin Cap. 7)\n` +
+          `R1 1 0 ` + R + `\n` +
+          `C1 1 0 1u IC=` + IC + `V\n` +
+          `.TRAN ` + fmtNum(dt * 1000, 3) + `m ` + fmtNum(tStop * 1000, 2) + `m` + (useUic ? ` UIC` : ``) + `\n` +
+          `.PRINT TRAN V(1)\n.END`;
+      } else if (preset === 'rl') {
+        var L = 5e-3;
+        var Vth = 3.0;
+        tau = L / R;
+        tStop = 5 * tau;
+        var iSS = Vth / R;
+        // Without UIC, SPICE .OP computes steady-state DC i(0) = Vth/R immediately!
+        y0 = useUic ? IC : iSS;
+        exactFn = function(t) { return iSS + (y0 - iSS) * Math.exp(-t / tau); };
+        var dtRl = tau / dtDiv;
+        var stepsRl = Math.max(4, Math.round(tStop / dtRl));
+        dtRl = tStop / stepsRl;
+        var yRl = y0;
+        var cTrap = dtRl / (2 * tau);
+        for (var k2 = 0; k2 <= stepsRl; k2++) {
+          var t2 = k2 * dtRl;
+          simPts.push({ x: t2 * 1000, y: yRl });
+          yRl = (yRl * (1 - cTrap) + 2 * cTrap * iSS) / (1 + cTrap);
+        }
+        unit = 'A';
+        netlist =
+          `* Equivalente RL escalon (Schaum Ej. 7.5)\n` +
+          `VTH 1 0 DC ` + Vth + `V\n` +
+          `RTH 1 2 ` + R + `\n` +
+          `L1 2 0 5mH IC=` + IC + `A\n` +
+          `.TRAN ` + fmtNum(dtRl * 1000, 3) + `m ` + fmtNum(tStop * 1000, 2) + `m` + (useUic ? ` UIC` : ``) + `\n` +
+          `.PRINT TRAN I(L1)\n.END`;
+      } else {
+        // RLC series free/step discharge: R, L=50mH, C=20uF -> w0 = 1000 rad/s
+        var Lc = 50e-3;
+        var Cc = 20e-6;
+        var alpha = R / (2 * Lc);
+        var w0 = 1 / Math.sqrt(Lc * Cc);
+        tau = 1 / Math.max(50, alpha);
+        tStop = Math.min(0.05, 5 * tau);
+        y0 = useUic ? IC : 0;
+        var dtRlc = (1 / Math.max(alpha, w0)) / (dtDiv * 0.8);
+        var stepsRlc = Math.max(10, Math.min(400, Math.round(tStop / dtRlc)));
+        dtRlc = tStop / stepsRlc;
+
+        exactFn = function(t) {
+          var d = alpha * alpha - w0 * w0;
+          if (d < -1) {
+            var wd = Math.sqrt(-d);
+            return y0 * Math.exp(-alpha * t) * (Math.cos(wd * t) + (alpha / wd) * Math.sin(wd * t));
+          } else if (d > 1) {
+            var sq = Math.sqrt(d);
+            var s1 = -alpha + sq;
+            var s2 = -alpha - sq;
+            return y0 * ((s2 * Math.exp(s1 * t) - s1 * Math.exp(s2 * t)) / (s2 - s1));
+          } else {
+            return y0 * (1 + alpha * t) * Math.exp(-alpha * t);
+          }
+        };
+
+        // Trapezoidal integration on state space [vc, il]
+        var vc = y0;
+        var il = 0;
+        for (var k3 = 0; k3 <= stepsRlc; k3++) {
+          var t3 = k3 * dtRlc;
+          simPts.push({ x: t3 * 1000, y: vc });
+          // RK2 midpoint for clean visible step-size error in coarse mode
+          var dvc1 = -il / Cc;
+          var dil1 = (vc - R * il) / Lc;
+          var vcMid = vc + 0.5 * dtRlc * dvc1;
+          var ilMid = il + 0.5 * dtRlc * dil1;
+          vc = vc + dtRlc * (-ilMid / Cc);
+          il = il + dtRlc * ((vcMid - R * ilMid) / Lc);
+        }
+        unit = 'V';
+        netlist =
+          `* Circuito RLC serie (Simulacion .TRAN)\n` +
+          `R1 1 2 ` + R + `\n` +
+          `L1 2 0 50mH IC=0A\n` +
+          `C1 1 0 20uF IC=` + IC + `V\n` +
+          `.TRAN ` + fmtNum(dtRlc * 1000, 3) + `m ` + fmtNum(tStop * 1000, 2) + `m` + (useUic ? ` UIC` : ``) + `\n` +
+          `.PRINT TRAN V(1)\n.END`;
+      }
+
+      var netEl = document.getElementById('netlist-2-9');
+      if (netEl) netEl.textContent = netlist;
+
+      // Exact curve with 120 samples
+      var yMin = 0;
+      var yMax = 0.5;
+      for (var m = 0; m <= 120; m++) {
+        var tm = (m / 120) * tStop;
+        var ye = exactFn(tm);
+        exactPts.push({ x: tm * 1000, y: ye });
+        if (ye < yMin) yMin = ye;
+        if (ye > yMax) yMax = ye;
+      }
+      for (var s = 0; s < simPts.length; s++) {
+        if (simPts[s].y < yMin) yMin = simPts[s].y;
+        if (simPts[s].y > yMax) yMax = simPts[s].y;
+      }
+      if (Math.abs(yMax - yMin) < 0.1) { yMax += 1; yMin -= 0.2; }
+
+      buildChartSvg('chart-2-9', {
+        ariaLabel: 'Comparación entre simulación numérica SPICE y solución exacta',
+        xMin: 0, xMax: tStop * 1000,
+        yMin: yMin < 0 ? yMin * 1.15 : 0,
+        yMax: yMax * 1.15,
+        yTicks: 4,
+        yFmt: function(v) { return fmtNum(v, 2); },
+        xTicks: [
+          { val: 0, label: '0' },
+          { val: tStop * 250, label: fmtNum(tStop * 250, 1) },
+          { val: tStop * 500, label: fmtNum(tStop * 500, 1) },
+          { val: tStop * 1000, label: fmtNum(tStop * 1000, 1) }
+        ],
+        xAxisLabel: 't (ms)',
+        yAxisLabel: 'Salida (' + unit + ')',
+        series: [
+          { points: exactPts, cls: 'series-compare', label: 'Analítica', labelCls: 'label-compare', labelDy: -6, labelDx: 6 },
+          { points: simPts, cls: 'series-story', endDot: true, label: 'SPICE', labelCls: 'label-story', labelDy: 8, labelDx: 6 }
+        ]
+      });
+
+      // RMSE & table
+      var sqSum = 0;
+      var tbody = document.getElementById('tbody-2-9');
+      if (tbody) tbody.innerHTML = '';
+      var stride = Math.max(1, Math.floor(simPts.length / 8));
+      for (var p = 0; p < simPts.length; p++) {
+        var sp = simPts[p];
+        var exVal = exactFn(sp.x / 1000);
+        var err = Math.abs(sp.y - exVal);
+        sqSum += err * err;
+        if (tbody && (p % stride === 0 || p === simPts.length - 1)) {
+          var tr = document.createElement('tr');
+          tr.innerHTML =
+            '<td class="mono">' + fmtNum(sp.x, 3) + '</td>' +
+            '<td class="num">' + fmtNum(sp.y, 4) + ' ' + unit + '</td>' +
+            '<td class="num">' + fmtNum(exVal, 4) + ' ' + unit + '</td>' +
+            '<td class="num">' + fmtNum(err, 4) + '</td>';
+          tbody.appendChild(tr);
+        }
+      }
+      var rmse = Math.sqrt(sqSum / Math.max(1, simPts.length));
+      var sv0 = document.getElementById('stat-29-v0');
+      var suic = document.getElementById('stat-29-uic-note');
+      var srmse = document.getElementById('stat-29-rmse');
+      var spts = document.getElementById('stat-29-pts');
+      var svend = document.getElementById('stat-29-vend');
+      var ststop = document.getElementById('stat-29-tstop');
+
+      if (sv0) sv0.textContent = fmtNum(simPts[0].y, 2) + ' ' + unit;
+      if (suic) {
+        suic.textContent = useUic ? 'UIC activo: respeta IC' : 'Sin UIC: .OP ignoró IC';
+        suic.className = 'stat-delta ' + (useUic ? 'positive' : '');
+      }
+      if (srmse) srmse.textContent = fmtNum(rmse, 4) + ' ' + unit;
+      if (spts) spts.textContent = simPts.length + ' muestras evaluadas';
+      if (svend) svend.textContent = fmtNum(simPts[simPts.length - 1].y, 3) + ' ' + unit;
+      if (ststop) ststop.textContent = 'tstop = ' + fmtNum(tStop * 1000, 2) + ' ms';
+    }
+
+    // =========================================================================
+    // INICIALIZACIÓN SEGURA
+    // =========================================================================
+    document.addEventListener('DOMContentLoaded', function() {
+      if (typeof renderMathInElement === 'function') {
+        try {
+          renderMathInElement(document.body, {
+            delimiters: [
+              { left: '$$', right: '$$', display: true },
+              { left: '$', right: '$', display: false }
+            ],
+            throwOnError: false
+          });
+        } catch (e) { /* keep graceful fallback */ }
+      }
+      renderSection21();
+      update22();
+      update23();
+      update24();
+      setInstant25('m');
+      update26();
+      update27(1.5);
+      update28();
+      runSpice29();
+    });
+  </script>
+</body>
+</html>
